@@ -441,6 +441,14 @@ class Addon(amo.models.ModelBase):
         else:
             return {}
 
+    def incompatible_latest_apps(self):
+        """Returns a list of applications with which this add-on is
+        incompatible (based on the latest version).
+
+        """
+        return [app for app, versions in self.compatible_apps.items()
+                    if versions.max.version < app.latest_version]
+
     @caching.cached_method
     def has_author(self, user, roles=None):
         """True if ``user`` is an author with any of the specified ``roles``.
