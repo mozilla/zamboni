@@ -10,7 +10,7 @@
 
 {% block content %}
 <header>
-  {{ dev_breadcrumbs(items=[(None, _('Submit Add-on'))]) }}
+  {{ dev_breadcrumbs(items=[(url('devhub.addons'), _('My Add-ons')), (None, _('Submit Add-on'))]) }}
   <h2>{{ title }}</h2>
 </header>
 <section class="primary addon-submission-process" role="main">

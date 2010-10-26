@@ -5,7 +5,7 @@
 
 {% block content %}
 <header>
-  {{ dev_breadcrumbs(addon) }}
+  {{ dev_breadcrumbs(addon, items=[(url('devhub.addons'), _('My Add-ons')),]) }}
   <h2>{{ title }}</h2>
 </header>
 <section class="primary payments" role="main" id="edit-addon">

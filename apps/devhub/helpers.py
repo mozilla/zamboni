@@ -35,8 +35,7 @@ def dev_breadcrumbs(context, addon=None, items=None, add_default=False):
     to ``items`` argument, and ``add_default`` argument defaults to False.
     Accepts: [(url, label)]
     """
-    crumbs = [(reverse('devhub.index'), _('Developer Hub')),
-              (reverse('devhub.addons'), _('My Add-ons'))]
+    crumbs = [(reverse('devhub.index'), _('Developer Hub')),]
     if items:
         crumbs.extend(items)
     if addon:
