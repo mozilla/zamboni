@@ -21,11 +21,13 @@
           <strong>{{ _('Status:') }}</strong>
           {% if addon.inactive %}
             <span class="inactive-1">{{ _('Inactive') }}</span>
+          {% elif addon.status == amo.STATUS_NULL %}
+            <span class="inactive-1">{{ _('Incomplete/Inactive') }}</span>
           {% else %}
             <span class="inactive-0">{{ _('Active') }}</span>
           {% endif %}
           {% trans status_key=addon.status,
-                   status_value=amo.STATUS_CHOICES[addon.status] %}
+                   status_value=dev_addon_status(addon) %}
             and <span class="status-{{ status_key }}">{{ status_value }}</span>
           {% endtrans %}
         </li>

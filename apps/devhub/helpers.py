@@ -4,6 +4,7 @@ import jinja2
 from jingo import env, register
 from tower import ugettext as _
 
+import amo
 from amo.urlresolvers import reverse
 from amo.helpers import breadcrumbs, page_title
 from addons.helpers import new_context
@@ -14,6 +15,13 @@ from addons.helpers import new_context
 def dev_addon_listing_items(context, addons, src=None, notes={}):
     return new_context(**locals())
 
+
+@register.function
+@jinja2.contextfunction
+def dev_addon_status(context, addon=None):
+    if addon.status == amo.STATUS_NULL:
+        return _('Disabled')
+    return amo.STATUS_CHOICES[addon.status]
 
 @register.function
 @jinja2.contextfunction
