@@ -14,11 +14,13 @@ from discovery import views
 from discovery.forms import DiscoveryModuleForm
 from discovery.models import DiscoveryModule
 from discovery.modules import registry
+from users.models import UserProfile
 
 
 class RecsTest(test_utils.TestCase):
-    fixtures = ['base/apps', 'base/appversion', 'base/addon-recs',
-                'base/addon_5299_gcal', 'base/category', 'base/featured']
+    fixtures = ('base/apps', 'base/appversion', 'base/addon-recs',
+                'base/addon_5299_gcal', 'base/category', 'base/featured',
+                'base/users')
 
     @classmethod
     def setup_class(cls):
@@ -34,6 +36,7 @@ class RecsTest(test_utils.TestCase):
         self.json = json.dumps({'guids': self.guids})
         # Found in bandwagon.TestRecommendations.expected_recs.
         self.expected_recs = [6249, 7661, 6665, 4781, 6366]
+        amo.set_user(UserProfile.objects.get(pk=999))
 
     def test_get(self):
         """GET should find method not allowed."""
@@ -180,7 +183,6 @@ class TestModuleAdmin(test_utils.TestCase):
         d = dict(app=1, module='xx', locales='fake')
         form = DiscoveryModuleForm(d)
         assert form.errors['locales']
-
 
     def test_discovery_module_form_dedupe(self):
         d = dict(app=amo.FIREFOX.id, module='xx', locales='en-US he he fa fa')
