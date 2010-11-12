@@ -1,7 +1,7 @@
 """
 Miscellaneous helpers that make Django compatible with AMO.
 """
-from django.utils.thread_support import currentThread
+import threading
 
 import commonware.log
 from product_details import firefox_versions, thunderbird_versions
@@ -12,15 +12,16 @@ from .log import LOG, LOG_BY_ID, LOG_KEEP, log
 
 logger_log = commonware.log.getLogger('z.amo')
 
-_user = {}
+_locals = threading.local()
+_locals.user = None
 
 
 def get_user():
-    return _user.get(currentThread())
+    return _locals.user
 
 
 def set_user(user):
-    _user[currentThread()] = user
+    _locals.user = user
 
 
 def cached_property(*args, **kw):

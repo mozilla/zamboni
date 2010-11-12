@@ -24,3 +24,10 @@ class ACLMiddleware(object):
 
             if acl.action_allowed(request, 'Admin', '%'):
                 request.user.is_staff = True
+
+    def process_response(self, request, response):
+        amo.set_user(None)
+        return response
+
+    def process_exception(self, request, exception):
+        amo.set_user(None)

@@ -25,6 +25,9 @@ class TestActivityLog(test_utils.TestCase):
         self.request.amo_user = u
         amo.set_user(u)
 
+    def tearDown(self):
+        amo.set_user(None)
+
     def test_basic(self):
         a = Addon.objects.get()
         amo.log(amo.LOG['CREATE_ADDON'], a)
@@ -33,6 +36,12 @@ class TestActivityLog(test_utils.TestCase):
         eq_(entries[0].arguments[0], a)
         for x in ('Delicious Bookmarks', 'was created.'):
             assert x in unicode(entries[0])
+
+    def test_no_user(self):
+        amo.set_user(None)
+        count = ActivityLog.objects.count()
+        amo.log(amo.LOG.CUSTOM_TEXT, 'hi')
+        eq_(count, ActivityLog.objects.count())
 
     def test_pseudo_objects(self):
         """

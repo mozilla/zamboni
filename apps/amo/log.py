@@ -277,7 +277,7 @@ LOG = AttributeDict((l.__name__, l) for l in LOGS)
 LOG_KEEP = (l.id for l in LOGS if hasattr(l, 'keep'))
 
 
-def log(action, *arguments):
+def log(action, *args):
     """
     e.g. amo.log(amo.LOG.CREATE_ADDON, []),
          amo.log(amo.LOG.ADD_FILE_TO_VERSION, file, version)
@@ -285,17 +285,19 @@ def log(action, *arguments):
     from devhub.models import ActivityLog, AddonLog, UserLog
     from addons.models import Addon
     from users.models import UserProfile
-    from amo import get_user
+    from amo import get_user, logger_log
 
     user = get_user()
 
+    if not user:
+        logger_log.warning('Activity log called with no user: %s' % action.id)
+        return
+
     al = ActivityLog(user=user, action=action.id)
-    al.arguments = arguments
+    al.arguments = args
     al.save()
 
-    if not isinstance(arguments, (list, tuple)):
-        arguments = (arguments,)
-    for arg in arguments:
+    for arg in args:
         if isinstance(arg, Addon):
             AddonLog(addon=arg, activity_log=al).save()
         elif isinstance(arg, UserProfile):
