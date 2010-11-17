@@ -704,13 +704,13 @@ a.extra {
     text-transform: lowercase;
 }
 
-.version-status.version-unreviewed span,
-.version-status.version-beta span {
+.version-status.version-1 span,
+.version-status.version-7 span {
     color: #4C8B97;
 }
 
-.version-status.version-disabled span,
-.version-status.version-null span,
+.version-status.version-5 span,
+.version-status.version-0 span,
 .version-status.version-disabled-by-admins{
     color: #991B0F;
 }

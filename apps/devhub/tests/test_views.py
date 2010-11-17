@@ -1414,6 +1414,27 @@ def initial(form):
     return data
 
 
+class TestVersion(test_utils.TestCase):
+    fixtures = ['base/users',
+                'base/addon_3615']
+
+    def setUp(self):
+        assert self.client.login(username='del@icio.us', password='password')
+        self.addon = Addon.objects.get(id=3615)
+        self.url = reverse('devhub.versions', args=[3615])
+
+    def testVersionStatusPublic(self):
+        res = self.client.get(self.url)
+        doc = pq(res.content)
+        assert doc('.version-status.version-%s' % amo.STATUS_PUBLIC)
+
+        self.addon.status = amo.STATUS_DISABLED
+        self.addon.save()
+        res = self.client.get(self.url)
+        doc = pq(res.content)
+        assert doc('.version-status.version-%s' % amo.STATUS_DISABLED)
+
+
 class TestVersionEdit(test_utils.TestCase):
     fixtures = ['base/apps', 'base/users', 'base/addon_3615',
                 'base/thunderbird', 'base/platforms']
