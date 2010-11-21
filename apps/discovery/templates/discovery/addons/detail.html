@@ -1,0 +1,142 @@
+{% extends "discovery/addons/base.html" %}
+
+{% block main %}
+<p>{{ addon.summary }}</p>
+
+<ul id="install">
+<!-- If we can install now, show an add button
+    Needs empty b for the icon, span around the text for the border. -->
+  <li><a href="#" class="button add"><b></b><span>{{ _('Add to Firefox') }}</span></a></li>
+
+<!-- If we have to download or accept a eula, show an action button
+    These don't need the b or span. .action makes it blue. -->
+  <li><a href="#" class="button action">{{ _('Continue to Download') }}</a></li>
+
+<!-- Generic (non-action) buttons are colorless. -->
+  <li><a href="#" class="button">{{ _('Learn More') }}</a></li>
+
+  <li><a href="#">{{ _('View Privacy Policy') }}</a></li>
+</ul>
+
+{% set previews = addon.previews.all() %}
+{% if previews|length > 1 %}
+  <div id="images">
+    <ul class="nav-images">
+      <li class="nav-prev"><a href="#" class="prev">{{ _('Previous') }}</a></li>
+      <li class="nav-next"><a href="#" class="next">{{ _('Next') }}</a></li>
+    </ul>
+
+    <ul class="slider">
+      <li class="panel">
+        <a href="{{ MEDIA_URL }}img/zamboni/discovery_pane/logo-addons.png"
+           class="screenshot thumbnail" rel="jquery-lightbox" title="Description XXX">
+          <img src="{{ MEDIA_URL }}img/zamboni/discovery_pane/logo-addons.png" alt="">
+        </a>
+      </li>
+      <li class="panel">
+        <a href="{{ MEDIA_URL }}img/zamboni/discovery_pane/bg-ryff.jpg"
+           class="screenshot thumbnail" rel="jquery-lightbox" title="Description YYY">
+          <img src="{{ MEDIA_URL }}img/zamboni/discovery_pane/bg-ryff.jpg" alt="">
+        </a>
+      </li>
+      <li class="panel">
+        <a href="{{ MEDIA_URL }}img/zamboni/discovery_pane/logo-addons.png"
+           class="screenshot thumbnail" rel="jquery-lightbox" title="Description XXX">
+          <img src="{{ MEDIA_URL }}img/zamboni/discovery_pane/logo-addons.png" alt="">
+        </a>
+      </li>
+      <li class="panel">
+        <a href="{{ MEDIA_URL }}img/zamboni/discovery_pane/bg-moreaddons.jpg"
+           class="screenshot thumbnail" rel="jquery-lightbox" title="Description ZZZ">
+          <img src="{{ MEDIA_URL }}img/zamboni/discovery_pane/bg-moreaddons.jpg" alt="">
+        </a>
+      </li>
+      <!--
+      {% for preview in previews[1:] %}
+        <li class="panel">
+          <a class="screenshot thumbnail" rel="jquery-lightbox"
+             href="{{ preview.image_url }}" title="{{ preview.caption }}">
+            <img src="{{ preview.thumbnail_url }}" alt="">
+          </a>
+        </li>
+      {% endfor %}
+      -->
+    </ul>
+  </div>
+{% endif %}
+
+<ul class="addon-info">
+  <li>
+    <h3>{{ _('Rating') }}</h3>
+    <p class="addon-rating">
+      <span title="Rated 4 out of 5 stars" class="stars stars-4">
+        Rated <span itemprop="rating">4</span> out of 5 stars
+      </span>
+      <a href="#">978 reviews</a>
+    </p>
+  </li>
+  <li>
+    <h3>{{ _('Active Users') }}</h3>
+    <p><strong>1,234</strong> this week</p>
+  </li>
+  <li>
+    <h3>{{ _('Last Updated') }}</h3>
+    <p><time datetime="2010-08-01T03:47:08Z">August  1, 2010</time></p>
+  </li>
+  <li>
+    <h3>{{ _('Website') }}</h3>
+    <p><a href="http://testpilot.mozillalabs.com">testpilot.mozillalabs.com</a></p>
+  </li>
+</ul>
+{% endblock %}
+
+{% block secondary %}
+<section id="reviews">
+  <h2>{{ _('Reviews') }}</h2>
+  <ul id="reviews-list">
+    <li class="review">
+      <h2 class="rev-title">
+        Best! Add-on! Ever!
+        <span title="Rated 5 out of 5 stars" class="stars stars-5">
+          Rated <span itemprop="rating">5</span> out of 5 stars
+        </span>
+      </h2>
+      <h3 class="rev-author">
+        by <cite>Krosis</cite>
+        on <time datetime="2010-04-01T12:00:01Z">April  1, 2010</time>
+      </h3>
+      <p>Review text (if any).</p>
+    </li>
+    <li class="review">
+      <h2 class="rev-title">
+        meh
+        <span title="Rated 3 out of 5 stars" class="stars stars-3">
+          Rated <span itemprop="rating">3</span> out of 5 stars
+        </span>
+      </h2>
+      <h3 class="rev-author">
+        by <cite>Lore</cite>
+        on <time datetime="2010-04-01T12:00:01Z">April  1, 2010</time>
+      </h3>
+      <p>Review text.</p>
+    </li>
+    <li class="review">
+      <h2 class="rev-title">
+        <!-- no title, just stars... the rating acts as the title in this case -->
+        <span title="Rated 5 out of 5 stars" class="stars stars-5">
+          Rated <span itemprop="rating">5</span> out of 5 stars
+        </span>
+      </h2>
+      <h3 class="rev-author">
+        by <cite>Anonymous</cite>
+        on <time datetime="2010-04-01T12:00:01Z">April  1, 2010</time>
+      </h3>
+      <p>Reviews can consist of more than one paragraph.</p>
+      <p>Like this one.</p>
+    </li>
+    <li class="all">
+      <a href="#">See all 978 reviews of this add-on&hellip;</a>
+    </li>
+  </ul>
+</section>
+{% endblock %}

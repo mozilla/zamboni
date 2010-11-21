@@ -1,8 +1,3 @@
-@font-face { font-family: 'MetaWebPro-Book'; src:
-    url('https://www.mozilla.com/img/fonts/MetaWebPro-Book.woff') format('woff'); font-weight: normal; font-style: normal; }
-@font-face { font-family: 'MetaWebPro-Bold'; src:
-    url('https://www.mozilla.com/img/fonts/MetaWebPro-Bold.woff') format('woff'); font-weight: bold; font-style: normal; }
-
 /* @Reset *********/
 header, hgroup, nav, section, article, aside, footer { display: block; }
 html, body, form, fieldset, legend, h1, h2, h3, h4, h5, h6, dt, dd { margin: 0; padding: 0; }
@@ -21,7 +16,7 @@ html {
 }
 
 body {
-    font: 12px/1.33 Helvetica, "Helvetica Neue", Arial, sans-serif;
+    font: 12px/1.33 "Lucida Grande", "Lucida Sans", Helvetica, Arial, sans-serif;
     padding: 0 10px 3em;
     margin: 0 auto;
     color: #373d48;
@@ -31,7 +26,6 @@ body {
 }
 
 h1, h2, h3 {
-    font-family: MetaWebPro-Book, "Trebuchet MS", sans-serif;
     font-weight: normal;
 }
 
@@ -180,7 +174,7 @@ header:after,
 
 #mission p,
 #my-account p {
-    font: 15px/1.1 MetaWebPro-Book, "Trebuchet MS", sans-serif;
+    font: 15px/1.1 "Lucida Grande", "Lucida Sans", sans-serif;
     margin: 0 0 .5em;
 }
 
@@ -188,7 +182,6 @@ header:after,
 #mission strong,
 #my-account a,
 #my-account strong {
-    font-family: MetaWebPro-Bold, "Trebuchet MS", sans-serif;
     font-weight: bold;
 }
 
@@ -279,36 +272,45 @@ header:after,
     outline: 0;
 }
 
-#nav-prev a {
+.nav-prev a,
+#lightbox-nav a#lightbox-nav-btnPrev {
     left: 0;
     border-radius: 8px 0 0 8px;
-    background: url("../../img/zamboni/discovery_pane/arrow-left.png") no-repeat center center, -moz-linear-gradient(left, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0.5) 80%);
+    background: url("../../img/zamboni/discovery_pane/arrow-left.png") no-repeat center center, -moz-linear-gradient(left, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0.5) 80%) !important;
     box-shadow: inset rgba(255,255,255,0.1) 0px 0px 6px, rgba(125,125,125, 0.1) 1px 0px 3px;
 }
 
-.html-rtl #nav-prev a {
+.html-rtl .nav-prev a,
+.html-rtl #lightbox-nav a#lightbox-nav-btnPrev {
     border-radius: 0 8px 8px 0;
 }
 
-#nav-prev a:hover,
-#nav-prev a:active {
+.nav-prev a:hover,
+.nav-prev a:active {
     box-shadow: inset rgba(255,255,255,0.4) 0px 0px 6px, rgba(125,125,125,0.1) 2px 0px 3px;
 }
 
-#nav-next a {
+.nav-next a,
+#lightbox-nav a#lightbox-nav-btnNext {
     right: 0;
     border-radius: 0 8px 8px 0;
-    background: url("../../img/zamboni/discovery_pane/arrow-right.png") no-repeat center center, -moz-linear-gradient(right, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0.5) 80%);
+    background: url("../../img/zamboni/discovery_pane/arrow-right.png") no-repeat center center, -moz-linear-gradient(right, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0.5) 80%) !important;
     box-shadow: inset rgba(255,255,255,0.1) 0px 0px 6px, rgba(125,125,125, 0.1) -1px 0px 3px;
 }
 
-.html-rtl #nav-next a {
+.html-rtl .nav-next a,
+.html-rtl #lightbox-nav a#lightbox-nav-btnNext {
     border-radius: 8px 0 0 8px;
 }
 
-#nav-next a:hover,
-#nav-next a:active {
+.nav-next a:hover,
+.nav-next a:active {
     box-shadow: inset rgba(255,255,255,0.4) 0px 0px 6px, rgba(125,125,125,0.1) -2px 0px 3px;
+}
+
+.nav-prev .disabled,
+.nav-next .disabled {
+    visibility: hidden;
 }
 
 /* @Rock Your Firefox (@RYFF) *********/
@@ -327,7 +329,9 @@ header:after,
 
 .ryff h3 {
     margin: 15px 0 .25em;
-    font: bold 36px/1.1 MetaWebPro-Bold, "Trebuchet MS", sans-serif;
+    font-size: 36px;
+    font-weight: bold;
+    line-height: 1.1;
 }
 
 .ryff h3 a {
@@ -434,7 +438,7 @@ ul.addons {
 
 .addons p.desc {
     -moz-box-flex:1;
-    overflow:hidden;
+    overflow: hidden;
     font-size: 11px;
     text-align: left;
     color: #373d48;
@@ -650,7 +654,8 @@ h1.addon .icon {
 }
 
 h2.author {
-    font: bold 1em Helvetica, "Helvetica Neue", Arial, sans-serif;
+    font-size: 1em;
+    font-weight: bold;
 }
 
 #install li {
@@ -659,8 +664,8 @@ h2.author {
     font-weight: bold;
 }
 
-.html-rtl #install li { 
-    margin: 0 0 0 10px; 
+.html-rtl #install li {
+    margin: 0 0 0 10px;
 }
 
 .addon-info li {
@@ -681,12 +686,14 @@ h2.author {
     border: 0;
 }
 
-.addon-info h3 { 
-    font: bold 1em/1.3 Helvetica, "Helvetica Neue", Arial, sans-serif;
-    color: #76787b; 
+.addon-info h3 {
+    color: #76787b;
+    font-size: 1em;
+    font-weight: bold;
+    line-height: 1.3;
     width: 100px;
     float: left;
-    margin-left: -110px; 
+    margin-left: -110px;
 }
 
 .html-rtl .addon-info h3 {
@@ -709,7 +716,8 @@ h2.author {
 }
 
 /* @Reviews *********/
-#reviews h1 {
+#reviews h2,
+body.eula h3 {
     background: #e0e8f3;
     padding-right: 8px;
     position: relative;
@@ -717,12 +725,14 @@ h2.author {
     float: left;
 }
 
-.html-rtl #reviews h1 {
+.html-rtl #reviews h2,
+.html-rtl body.eula h3 {
     float: right;
     padding: 0 0 0 8px;
 }
 
-#reviews #reviews-list {
+#reviews #reviews-list,
+body.eula h3 + p {
     border-top: 2px groove rgba(255,255,255,.25);
     padding-top: 1.75em;
     clear: both;
@@ -737,7 +747,8 @@ h2.author {
 }
 
 #reviews .rev-title {
-    font: bold 1em Helvetica, "Helvetica Neue", Arial, sans-serif;
+    font-weight: bold;
+    font-size: 1em;
     margin: 0 0 .25em;
 }
 
@@ -749,7 +760,7 @@ h2.author {
 }
 
 #reviews .rev-author {
-    font: 1em Helvetica, "Helvetica Neue", Arial, sans-serif;
+    font-size: 1em;
     color: #76787b;
     margin: 0 0 .5em;
 }
@@ -761,7 +772,7 @@ h2.author {
 /* @Star ratings *********/
 .stars {
     text-indent: -999em;
-    background: url(img/stars.png) 0 50% no-repeat;
+    background: url(../../img/amo2009/icons/stars.png) 0 50% no-repeat;
     margin-right: .5em;
     width: 65px;
     float: left;
@@ -852,12 +863,22 @@ a.button.add:active {
 
 /* @Images *********/
 #images {
-    margin: 0 0 1.6em;
+    margin: 0 0 16px;
     background: rgba(255,255,255,0.35) no-repeat;
     border: 1px solid #a8b8d1;
     box-shadow: inset 0 1px 3px rgba(58,78,103,0.15), 0 1px 0 rgba(255,255,255,0.5);
-    min-height: 140px;
+    max-height: 140px;
+    display: none;
+    overflow: hidden;
     border-radius: 8px;
+}
+
+#images + .addon-info {
+    margin-top: 174px;
+}
+
+#images + .addon-info.js {
+    margin-top: 0;
 }
 
 #images.js {
@@ -896,17 +917,18 @@ a.button.add:active {
     border-color: inherit;
 }
 
-#nav-images {
+#images .nav-images {
     height: 0;
     margin: 0;
     display: none;
 }
 
-#images.js #nav-images {
+#images.js .nav-images {
     display: block;
 }
 
-#nav-images a {
+.nav-images a,
+#lightbox-nav a {
     position: absolute;
     top: 0;
     margin: 1px;
@@ -922,33 +944,47 @@ a.button.add:active {
     -moz-transition-duration: 0.5s;
     -moz-transition-timing-function: ease-out;
 }
+#lightbox-nav a {
+    min-width: 3em;
+}
 
-#nav-images a:hover,
-#nav-images a:active {
+.nav-images a:hover,
+.nav-images a:active,
+#lightbox-nav a:hover,
+#lightbox-nav a:active {
     opacity: 1;
     width: 7%;
     -moz-transition-property: opacity, width, background-color;
     -moz-transition-duration: 0.2s;
     -moz-transition-timing-function: ease-out;
 }
-
-#nav-images a:focus {
+#lightbox-nav a:hover,
+#lightbox-nav a:active {
+    min-width: 4em;
+}
+.nav-images a:focus {
     outline: 0;
 }
 
-body.eula { 
-  height: 80%; 
+body.eula {
+    height: 80%;
 }
 
 body.eula #main {
-  height: 80%;
+    height: 80%;
 }
 
 #eula {
+    clear: both;
     padding: 15px;
     margin: 0 0 1.6em;
     overflow: auto;
     max-height: 80%;
     background: #f3f8fb;
-    -moz-border-radius: 8px;
+    border-radius: 8px;
+    border: 2px groove rgba(255,255,255,.25);
+}
+
+#eula p:last-child {
+    margin-bottom: 0;
 }

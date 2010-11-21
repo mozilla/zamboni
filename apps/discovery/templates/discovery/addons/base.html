@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="{{ LANG }}" dir="{{ DIR }}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=770">
+    <title>{% block title %}{{ page_title(addon.name) }}{% endblock %}</title>
+    {{ css('zamboni/discovery-pane') }}
+    <base target="_blank" href="{{ settings.SITE_URL }}">
+  </head>
+  <body class="html-{{ DIR }} detail {% block bodyclass %}{% endblock %}"
+        data-media-url="{{ MEDIA_URL }}">
+    <section id="main">
+      <hgroup>
+        <h1 class="addon">
+          <img class="icon" width="32" height="32" src="{{ addon.icon_url }}"
+              alt="{{ addon.name }}">
+          {{ addon.name }}
+          <span class="version">{{ addon.current_version }}</span>
+        </h1>
+        <h2 class="author">
+          {% trans users=users_list(addon.listed_authors, size=2) %}
+            by {{ users }}
+          {% endtrans %}
+        </h2>
+      </hgroup>
+      {% block main %}{% endblock %}
+    </section><!-- /description -->
+    {% block secondary %}{% endblock %}
+    {{ js('zamboni/discovery-pane') }}
+  </body>
+</html>

@@ -20,6 +20,7 @@ from .models import DiscoveryModule
 from .forms import DiscoveryModuleForm
 from .modules import registry as module_registry
 
+
 def pane(request, version, platform):
 
     def from_api(list_type):
@@ -145,6 +146,18 @@ def _recommendations(request, limit, token, recs):
                        for pk in ids]}
     content = json.dumps(data, cls=amo.utils.JSONEncoder)
     return http.HttpResponse(content, content_type='application/json')
+
+
+def detail(request, addon_id):
+    addon = Addon.objects.get(pk=addon_id)
+    return jingo.render(request, 'discovery/addons/detail.html',
+                        {'addon': addon})
+
+
+def eula(request, addon_id):
+    addon = Addon.objects.get(pk=addon_id)
+    return jingo.render(request, 'discovery/addons/eula.html',
+                        {'addon': addon})
 
 
 def get_addon_ids(guids):

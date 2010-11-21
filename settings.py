@@ -351,6 +351,7 @@ MINIFY_BUNDLES = {
         ),
         'zamboni/discovery-pane': (
             'css/zamboni/discovery-pane.css',
+            'css/jquery-lightbox.css',
         ),
         'zamboni/devhub': (
             'css/zamboni/developers.css',
@@ -400,6 +401,8 @@ MINIFY_BUNDLES = {
         ),
         'zamboni/discovery-pane': (
             'js/zamboni/jquery-1.4.2.min.js',
+            'js/zamboni/jquery-ui/custom-1.8.5.min.js',
+            'js/jquery-ui/ui.lightbox.js',
             'js/zamboni/discovery_pane.js',
         ),
         'zamboni/devhub': (

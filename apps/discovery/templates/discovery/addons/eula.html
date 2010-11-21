@@ -1,0 +1,25 @@
+{% extends "discovery/addons/base.html" %}
+
+{% block title %}
+{# L10n: {0} is an add-on name. #}
+{{ page_title(_('{0} :: User License Agreement')|f(addon.name)) }}
+{% endblock %}
+
+{% block bodyclass %}eula{% endblock %}
+
+{% block main %}
+<h3>{{ _('End-User License Agreement') }}</h3>
+<p>
+  {% trans addon_name=addon.name %}
+    {{ addon_name }} requires that you accept the following End-User License
+    Agreement before installation can proceed:
+  {% endtrans %}
+</p>
+<article id="eula">
+  <p>Full text of EULA. Box will scroll when it overflows.</p>
+</article>
+<ul id="install">
+  <li><a href="#" class="button add">{{ _('Accept and Install') }}</a></li>
+  <li><a href="#" class="button">{{ _('Cancel Installation') }}</a></li>
+</ul>
+{% endblock %}
