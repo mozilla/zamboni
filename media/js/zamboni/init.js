@@ -19,9 +19,10 @@ $(document).ready(function(){
     // Initialize email links
     $('span.emaillink').each(function() {
         $(this).find('.i').remove();
-        em = $(this).text().split('').reverse().join('');
-        a = $('<a>').attr('href', 'mailto:' + em)
-            .text(em);
+        var text = $(this).prev('a').text(),
+            em = $(this).text().split('').reverse().join(''),
+            a = $('<a>').attr('href', 'mailto:' + em).text(text);
+        $(this).prev('a').remove();
         $(this).replaceWith(a);
     });
 

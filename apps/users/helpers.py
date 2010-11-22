@@ -8,6 +8,11 @@ from tower import ugettext as _
 
 @register.filter
 def emaillink(email):
+    return emailtext(email, email)
+
+
+@register.filter
+def emailtext(email, text=''):
     if not email:
         return ""
 
@@ -20,7 +25,8 @@ def emaillink(email):
     # replace @ and .
     fallback = fallback.replace('@', '&#x0040;').replace('.', '&#x002E;')
 
-    node = u'<span class="emaillink">%s</span>' % fallback
+    node = u'<a href="#">%s</a><span class="emaillink js-hidden">%s</span>' % (
+        jinja2.escape(text), fallback)
     return jinja2.Markup(node)
 
 
