@@ -24,18 +24,18 @@ def build_reverse_name_lookup():
     """Builds a Reverse Name lookup table in REDIS."""
 
     # Get all add-on name ids
-    names = (Addon.objects.filter(name__isnull=False,
-             type__in=[amo.ADDON_EXTENSION, amo.ADDON_THEME])
-             .values_list('name_id', 'id'))
+    names = (Addon.objects.filter(
+        name__isnull=False, type__in=[amo.ADDON_EXTENSION, amo.ADDON_THEME])
+        .values_list('name_id', 'id'))
 
     for chunk in chunked(names, 100):
         _build_reverse_name_lookup.delay(dict(chunk))
 
 
-@task(rate_limit='20/m')
+@task
 def _build_reverse_name_lookup(names, **kw):
     clear = kw.get('clear', False)
-    translations = (Translation.objects.filter(id__in=names.keys())
+    translations = (Translation.objects.filter(id__in=names)
                     .values_list('id', 'localized_string'))
 
     if clear:

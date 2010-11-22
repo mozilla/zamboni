@@ -19,13 +19,24 @@ def add_redis(f):
     """
     @functools.wraps(f)
     def wrapper(cls, *args, **kw):
+        return_pipe = False
+        if 'return_pipe' in kw and kw['return_pipe']:
+            return_pipe = True
+
         try:
             import redisutils
             redis = redisutils.connections['master']
         except AttributeError:
             log.warning('Redis not available for %s' % f)
             return
-        return f(cls, redis, *args, **kw)
+
+        pipe = redis.pipeline(transaction=True)
+        ret = f(cls, redis, pipe, *args, **kw)
+        if return_pipe:
+            return pipe
+        else:
+            pipe.execute()
+            return ret
     return wrapper
 
 
@@ -34,47 +45,33 @@ class ReverseNameLookup(object):
 
     @classmethod
     @add_redis
-    def add(cls, redis, name, addon_id, return_pipe=None):
+    def add(cls, redis, pipe, name, addon_id):
         hash = safe_key(name)
-        if return_pipe:
-            pipe = return_pipe
-        else:
-            pipe = redis.pipeline(transaction=True)
         pipe.set('%s:%s' % (cls.prefix, hash), addon_id)
         pipe.sadd('%s:%d' % (cls.prefix, addon_id), hash)
-        if return_pipe:
-            return pipe
-        pipe.execute()
 
     @classmethod
     @add_redis
-    def get(cls, redis, key):
-        return redis.get('%s:%s' % (cls.prefix, safe_key(key)))
+    def get(cls, redis, pipe, key):
+        val = redis.get('%s:%s' % (cls.prefix, safe_key(key)))
+        if val:
+            return int(val)
 
     @classmethod
     @add_redis
-    def update(cls, redis, addon):
-        pipe = redis.pipeline(transaction=True)
-        cls.delete(addon.id, return_pipe=pipe)
+    def update(cls, redis, pipe, addon):
+        cls.delete(addon.id, return_pipe=True)
         translations = (Translation.objects.filter(id=addon.name_id)
                         .values('localized_string', flat=True))
         for translation in translations:
             if translation:
                 cls.add(translation.localized_string, addon.id,
-                        return_pipe=pipe)
-        pipe.execute()
+                        return_pipe=True)
 
     @classmethod
     @add_redis
-    def delete(cls, redis, addon_id, return_pipe=None):
-        if return_pipe:
-            pipe = return_pipe
-        else:
-            pipe = redis.pipeline(transaction=True)
+    def delete(cls, redis, pipe, addon_id):
         hashes = redis.smembers('%s:%d' % (cls.prefix, addon_id))
         for hash in hashes:
             pipe.delete('%s:%s' % (cls.prefix, hash))
         pipe.delete('%s:%d' % (cls.prefix, addon_id))
-        if return_pipe:
-            return pipe
-        pipe.execute()

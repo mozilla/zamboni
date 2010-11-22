@@ -45,9 +45,10 @@ class AddonFormBasic(AddonFormBase):
                                                 self.instance.tags.all())
         # Do not simply append validators, as validators will persist between
         # instances.
-        name_validators = self.fields['name'].validators
         validate_name = lambda x: clean_name(x, self.instance)
-        self.fields['name'].validators = (name_validators[0], validate_name)
+        name_validators = list(self.fields['name'].validators)
+        name_validators.append(validate_name)
+        self.fields['name'].validators = name_validators
 
     def save(self, addon, commit=False):
         tags_new = self.cleaned_data['tags']
