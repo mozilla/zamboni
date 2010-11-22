@@ -4,7 +4,7 @@ import uuid
 from django import http
 from django.contrib import admin
 from django.forms.models import modelformset_factory
-from django.shortcuts import redirect
+from django.shortcuts import get_object_or_404, redirect
 from django.views.decorators.csrf import csrf_exempt
 
 import jingo
@@ -149,13 +149,13 @@ def _recommendations(request, limit, token, recs):
 
 
 def detail(request, addon_id):
-    addon = Addon.objects.get(pk=addon_id)
+    addon = get_object_or_404(Addon.objects.valid(), id=addon_id)
     return jingo.render(request, 'discovery/addons/detail.html',
                         {'addon': addon})
 
 
 def eula(request, addon_id):
-    addon = Addon.objects.get(pk=addon_id)
+    addon = get_object_or_404(Addon.objects.valid(), id=addon_id)
     return jingo.render(request, 'discovery/addons/eula.html',
                         {'addon': addon})
 
