@@ -351,6 +351,7 @@ MINIFY_BUNDLES = {
             'css/zamboni/tags.css',
             'css/zamboni/tabs.css',
             'css/global/headerfooter.css',
+            'css/zamboni/headerfooter.css',
         ),
         'zamboni/discovery-pane': (
             'css/zamboni/discovery-pane.css',

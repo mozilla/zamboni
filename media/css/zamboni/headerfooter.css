@@ -1,0 +1,173 @@
+/* Header */
+
+.amo-header {
+    height: 128px;
+    font-family: Georgia;
+}
+
+.amo-header a {
+    color: #3d6db5;
+}
+
+/** Search */
+
+div.header-search {
+    margin: 0;
+    width: 380px;
+    clear: right;
+    float: right;
+}
+
+.html-rtl div.header-search {
+    clear: left;
+    float: left;
+}
+
+div.header-search span.wrap {
+    width: 288px;
+}
+
+div.header-search form {
+    margin: 0;
+    border-radius: 6px;
+    -moz-border-radius: 6px;
+    -webkit-border-radius: 6px;
+    padding: 6px;
+}
+
+div.header-search span.wrap {
+    background: #fff url(../../img/zamboni/global/icon-search.png) no-repeat 7px center;
+    border-radius: 5px;
+    -moz-border-radius: 5px;
+    -webkit-border-radius: 5px;
+    float: left;
+    padding: 2px 0 0 36px;
+}
+
+div.header-search input.text {
+    border: none;
+    outline: none;
+    box-shadow: none;
+    font-size: 16px;
+    width: 270px;
+    height: 26px;
+    line-height: 25px;
+}
+
+div.header-search input.submit {
+    box-shadow: none;
+    float: left;
+    height: 33px;
+    margin: 0 0 0 6px;
+    width: 37px;
+}
+
+.site-title {
+    padding-top: 20px;
+}
+
+.site-title a,
+.site-title a:visited,
+.site-title a:hover,
+.site-title a:focus {
+    font-family: MetaBlack, 'Trebuchet MS', sans-serif;
+    font-weight: bold;
+    color: #444;
+    font-size: 48px;
+    line-height: 60px;
+    text-decoration: none;
+    text-transform: uppercase;
+    vertical-align: top;
+}
+
+.site-title img {
+    vertical-align: bottom;
+}
+
+/* Footer */
+
+#footer .section {
+    min-height: 0;
+    padding-bottom: 20px;
+}
+
+#footer-content {
+    margin-top: 10px;
+}
+
+#footer-logo {
+    margin-left: 3px;
+    width: 10%;
+}
+#footer-menu {
+    display: table;
+    width: 70%;
+}
+#footer-menu ul {
+    display: table-row;
+}
+#footer-menu li {
+    display: table-cell;
+    width: 10%;
+    padding-top: 11px;
+    float: none;
+}
+
+.footer-devhub-link {
+    width: 25%;
+}
+
+#footer-right img {
+    position: absolute;
+    right: 25px;
+    top: -64px;
+}
+
+.html-rtl #footer-right img {
+    right: auto;
+    left: 25px;
+}
+
+#social-footer {
+    height: 68px;
+    margin-bottom: 4px;
+    display: table;
+    font-size: 18px;
+    font-style: italic;
+    width: 80%;
+    color: white;
+}
+
+#social-footer a:after {
+    content: ' \00bb';
+}
+
+#social-footer a:link,
+#social-footer a:visited {
+    color: white;
+}
+
+#social-footer ul {
+    display: table-row;
+}
+
+#social-footer ul li {
+    display: table-cell;
+    vertical-align: middle;
+    text-align: center;
+}
+
+#social-footer ul li:first-child {
+    line-height: 1.2em;
+    font-size: 17px;
+    width: 128px;
+}
+
+#social-footer ul li:first-child b {
+    display: block;
+    font-family: MetaBlack;
+    font-style: normal;
+    font-size: 22px;
+    text-transform: uppercase;
+}
+
