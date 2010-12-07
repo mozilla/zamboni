@@ -1,0 +1,71 @@
+[
+    {
+        "pk": 5497308,
+        "model": "auth.user",
+        "fields": {
+            "username": "invalid-xpi-owner@mozilla.org",
+            "first_name": "",
+            "last_name": "",
+            "is_active": true,
+            "is_superuser": true,
+            "is_staff": true,
+            "last_login": "2010-11-30 14:44:15",
+            "groups": [],
+            "user_permissions": [],
+            "password": "notused",
+            "email": "invalid-xpi-owner@mozilla.org",
+            "date_joined": "2010-10-19 13:02:25"
+        }
+    },
+    {
+        "pk": 5497308,
+        "model": "users.userprofile",
+        "fields": {
+            "sandboxshown": false,
+            "display_collections_fav": false,
+            "display_collections": false,
+            "occupation": "",
+            "display_name": "",
+            "confirmationcode": "",
+            "location": "",
+            "picture_type": "",
+            "averagerating": "",
+            "homepage": "",
+            "email": "invalid-xpi-owner@mozilla.org",
+            "notifycompat": false,
+            "username": "kumartest",
+            "bio": null,
+            "failed_login_attempts": 0,
+            "firstname": "",
+            "deleted": false,
+            "lastname": "",
+            "emailhidden": false,
+            "last_login_attempt_ip": "127.0.0.1",
+            "last_login_attempt": "2010-11-16 10:51:34",
+            "password": "notused",
+            "nickname": "invalidxpiowner",
+            "resetcode_expires": "2010-10-19 13:02:25",
+            "resetcode": "",
+            "created": "2010-10-19 13:02:25",
+            "notes": "",
+            "modified": "2010-11-16 10:51:34",
+            "last_login_ip": "127.0.0.1",
+            "notifyevents": false,
+            "user": 5497308
+        }
+    },
+    {
+        "pk": "2f95a03a22f94aad8fb42274a09e9109",
+        "model": "files.fileupload",
+        "fields": {
+            "task_error": null,
+            "hash": "sha256:96704ffb5f1acf602bda4715b3409fbe21fb39b461f0aac5a82940cfac62c9ec",
+            "name": "invalid-id-20101206.xpi",
+            "created": "2010-12-06 14:04:46",
+            "modified": "2010-12-06 14:04:46",
+            "user": 5497308,
+            "path": "/Users/kumar/dev/zamboni/tmp/addons/temp/db8366bd8ce04ed8a607e44809a63d52.xpi",
+            "validation": "{\"errors\": 1, \"detected_type\": \"extension\", \"success\": false, \"warnings\": 0, \"message_tree\": {\"testcases_targetapplication\": {\"__warnings\": 0, \"__errors\": 1, \"__messages\": [], \"__infos\": 0, \"test_targetedapplications\": {\"__warnings\": 0, \"__errors\": 1, \"__messages\": [], \"__infos\": 0, \"invalid_min_version\": {\"__warnings\": 0, \"__errors\": 1, \"__messages\": [\"d67edb08018411e09b13c42c0301fe38\"], \"__infos\": 0}}}}, \"infos\": 0, \"messages\": [{\"uid\": \"d67edb08018411e09b13c42c0301fe38\", \"id\": [\"testcases_targetapplication\", \"test_targetedapplications\", \"invalid_min_version\"], \"file\": \"install.rdf\", \"message\": \"The value of <em:id> is invalid.\", \"type\": \"error\", \"line\": 0, \"description\": [\"The minimum version that was specified is not an acceptable version number for the Mozilla product that it corresponds with.\", \"Version \\\"3.0b3\\\" isn't compatible with {ec8030f7-c20a-464f-9b0e-13a3a9e97384}.\"]}], \"rejected\": false}\n"
+        }
+    }
+]
