@@ -7,3 +7,9 @@
 [submodule "locale"]
 	path = locale
 	url = git://github.com/jbalogh/amo-locales2
+[submodule "templates/global"]
+	path = templates/global
+	url = git://github.com/mozilla/django-moz-header.git
+[submodule "media/css/global"]
+	path = media/css/global
+	url = git://github.com/mozilla/django-moz-header.git

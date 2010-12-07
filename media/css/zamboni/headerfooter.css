@@ -1,4 +1,27 @@
+.amo-header:after,
+.header-search form:after {
+    content: ".";
+    display: block;
+    clear: both;
+    height: 0;
+    visibility: hidden;
+}
+
+#header h1 a {
+    background: url(../../img/zamboni/global/header-logos.png) 15px 0 no-repeat;
+}
+
+#header h1 a:hover,
+#header h1 a:active {
+    background: -moz-radial-gradient(center 45deg, ellipse closest-side, rgba(255,255,255,0.3) 0%, rgba(255,255,255,0) 100%),
+        url(../../img/zamboni/global/header-logos.png) 15px 0 no-repeat;
+}
+
 /* Header */
+
+#header a.mozilla span {
+    background: url(../../img/zamboni/global/header-logos.png) 1px -73px no-repeat;
+}
 
 .amo-header {
     height: 128px;
@@ -86,6 +109,11 @@ div.header-search input.submit {
 
 /* Footer */
 
+#footer {
+    padding: 123px 0 5px 0;
+    background: #33559b url(../../img/zamboni/global/bg-footer.png) 0 0 repeat-x;
+}
+
 #footer .section {
     min-height: 0;
     padding-bottom: 20px;
@@ -93,6 +121,16 @@ div.header-search input.submit {
 
 #footer-content {
     margin-top: 10px;
+}
+
+#footer-logo a {
+    background: url(../../img/zamboni/global/header-logos.png) 15px 0 no-repeat;
+}
+
+#footer-logo a:hover,
+#footer-logo a:active {
+    background: -moz-radial-gradient(center 45deg, ellipse closest-side, rgba(255,255,255,0.3) 0%, rgba(255,255,255,0) 100%),
+                url(../../img/zamboni/global/header-logos.png) 15px 0 no-repeat;
 }
 
 #footer-logo {
