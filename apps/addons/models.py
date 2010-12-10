@@ -474,17 +474,26 @@ class Addon(amo.models.ModelBase):
         return self._current_version
 
     def update_status(self, using=None):
-        if not self.versions.using(using).exists():
-            self.update(status=amo.STATUS_NULL)
-        elif not (self.versions.using(using)
-                      .filter(files__isnull=False).exists()):
-            self.update(status=amo.STATUS_NULL)
-        elif not (self.versions.using(using)
-                      .filter(files__status=amo.STATUS_PUBLIC).exists()):
-            self.update(status=amo.STATUS_UNREVIEWED)
-        else:
+        if self.status in (amo.STATUS_NULL, amo.STATUS_UNREVIEWED):
             return
-        amo.log(amo.LOG.CHANGE_STATUS, self.get_status_display(), self)
+
+        if (not self.versions.using(using).exists()
+            and self.status != amo.STATUS_NULL):
+            self.update(status=amo.STATUS_NULL)
+            amo.log(amo.LOG.CHANGE_STATUS, self.get_status_display(), self)
+
+        elif (not self.versions.using(using)
+                      .filter(files__isnull=False).exists()
+              and self.status != amo.STATUS_NULL):
+            self.update(status=amo.STATUS_NULL)
+            amo.log(amo.LOG.CHANGE_STATUS, self.get_status_display(), self)
+
+        elif (not self.versions.using(using)
+                      .filter(files__status=amo.STATUS_PUBLIC).exists()
+              and self.status != amo.STATUS_UNREVIEWED):
+            self.update(status=amo.STATUS_UNREVIEWED)
+            amo.log(amo.LOG.CHANGE_STATUS, self.get_status_display(), self)
+
 
     @staticmethod
     def transformer(addons):
