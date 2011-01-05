@@ -4,11 +4,11 @@ import json
 import os
 import operator
 import time
-from datetime import date, datetime, timedelta
+from datetime import datetime, timedelta
 
 from django.conf import settings
 from django.db import models, transaction
-from django.db.models import Q, Sum, Max, signals as dbsignals
+from django.db.models import Q, Max, signals as dbsignals
 from django.utils.translation import trans_real as translation
 
 import caching.base as caching
@@ -24,8 +24,7 @@ from amo.urlresolvers import reverse
 from addons.utils import ReverseNameLookup
 from files.models import File
 from reviews.models import Review
-from stats.models import (Contribution as ContributionStats,
-                          AddonShareCountTotal)
+from stats.models import AddonShareCountTotal
 from translations.fields import TranslatedField, PurifiedField, LinkifiedField
 from users.models import UserProfile, PersonaAuthor, UserForeignKey
 from versions.compare import version_int
@@ -516,7 +515,7 @@ class Addon(amo.models.ModelBase):
             self.update(status=amo.STATUS_NULL)
             amo.log(amo.LOG.CHANGE_STATUS, self.get_status_display(), self)
 
-        elif (self.status != amo.STATUS_UNREVIEWED and
+        elif (self.status not in (amo.STATUS_LITE, amo.STATUS_UNREVIEWED) and
               not self.versions.using(using)
                       .filter(files__status=amo.STATUS_PUBLIC).exists()):
             self.update(status=amo.STATUS_UNREVIEWED)
