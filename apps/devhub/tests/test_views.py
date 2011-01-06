@@ -1015,14 +1015,16 @@ class TestEdit(test_utils.TestCase):
         url = reverse('devhub.addons.edit', args=['a3615'])
         self.assertRedirects(r, url, 301)
 
+    def get_dict(self, **kw):
+        result = {'name': 'new name', 'slug': 'test_slug',
+                  'summary': 'new summary', 'categories': ['22'],
+                  'tags': ', '.join(self.tags) }
+        result.update(**kw)
+        return result
+
     def test_edit_basic(self):
         old_name = self.addon.name
-
-        data = dict(name='new name',
-                    slug='test_addon',
-                    summary='new summary',
-                    categories=['22'],
-                    tags=', '.join(self.tags))
+        data = self.get_dict()
 
         r = self.client.post(self.get_url('basic', True), data)
         eq_(r.status_code, 200)
@@ -1037,50 +1039,28 @@ class TestEdit(test_utils.TestCase):
         eq_([unicode(t) for t in addon.tags.all()], sorted(self.tags))
 
     def test_edit_basic_name_required(self):
-        data = dict(name='',
-                    slug='test_addon',
-                    summary='new summary',
-                    categories=['22'],
-                    tags=', '.join(self.tags))
-
+        data = self.get_dict(name='', slug='test_addon')
         r = self.client.post(self.get_url('basic', True), data)
         eq_(r.status_code, 200)
         self.assertFormError(r, 'form', 'name', 'This field is required.')
 
     def test_edit_basic_name_spaces(self):
-        data = dict(name='    ',
-                    slug='test_addon',
-                    summary='new summary',
-                    categories=['22'],
-                    tags=', '.join(self.tags))
-
+        data = self.get_dict(name='    ', slug='test_addon')
         r = self.client.post(self.get_url('basic', True), data)
         eq_(r.status_code, 200)
         self.assertFormError(r, 'form', 'name', 'This field is required.')
 
     def test_edit_basic_slugs_unique(self):
         Addon.objects.get(id=5579).update(slug='test_slug')
-
-        data = dict(name='new name',
-                    slug='test_slug',
-                    summary='new summary',
-                    categories=['22'],
-                    tags=','.join(self.tags))
-
+        data = self.get_dict()
         r = self.client.post(self.get_url('basic', True), data)
         eq_(r.status_code, 200)
-
         self.assertFormError(r, 'form', 'slug', 'This slug is already in use.')
 
     def test_edit_basic_add_tag(self):
         count = ActivityLog.objects.all().count()
         self.tags.insert(0, 'tag4')
-        data = dict(name='new name',
-                    slug='test_slug',
-                    summary='new summary',
-                    categories=['22'],
-                    tags=', '.join(self.tags))
-
+        data = self.get_dict()
         r = self.client.post(self.get_url('basic', True), data)
         eq_(r.status_code, 200)
 
@@ -1095,64 +1075,40 @@ class TestEdit(test_utils.TestCase):
                                         count + 1)
 
     def test_edit_basic_blacklisted_tag(self):
-        Tag.objects.get_or_create(tag_text='..', blacklisted=True)
-
-        data = dict(name='new name',
-                    slug='test_slug',
-                    summary='new summary',
-                    categories=['22'],
-                    tags='..')
-
+        Tag.objects.get_or_create(tag_text='blue', blacklisted=True)
+        data = self.get_dict(tags='blue')
         r = self.client.post(self.get_url('basic', True), data)
         eq_(r.status_code, 200)
 
-        error = "The tag '..' isn't allowed."
+        error = "The tag 'blue' isn't allowed."
         self.assertFormError(r, 'form', 'tags', error)
 
     def test_edit_basic_blacklisted_tags_2(self):
-        Tag.objects.get_or_create(tag_text='..', blacklisted=True)
+        Tag.objects.get_or_create(tag_text='blue', blacklisted=True)
         Tag.objects.get_or_create(tag_text='darn', blacklisted=True)
-
-        data = dict(name='new name',
-                    slug='test_slug',
-                    summary='new summary',
-                    categories=['22'],
-                    tags='.., darn, swearword')
-
+        data = self.get_dict(tags='blue, darn, swearword')
         r = self.client.post(self.get_url('basic', True), data)
         eq_(r.status_code, 200)
 
-        error = "The tags '..' and 'darn' aren't allowed."
+        error = "The tags 'blue' and 'darn' aren't allowed."
         self.assertFormError(r, 'form', 'tags', error)
 
     def test_edit_basic_blacklisted_tags_3(self):
-        Tag.objects.get_or_create(tag_text='..', blacklisted=True)
+        Tag.objects.get_or_create(tag_text='blue', blacklisted=True)
         Tag.objects.get_or_create(tag_text='darn', blacklisted=True)
         Tag.objects.get_or_create(tag_text='swearword', blacklisted=True)
-
-        data = dict(name='new name',
-                    slug='test_slug',
-                    summary='new summary',
-                    categories=['22'],
-                    tags='.., darn, swearword')
-
+        data = self.get_dict(tags='blue, darn, swearword')
         r = self.client.post(self.get_url('basic', True), data)
         eq_(r.status_code, 200)
 
-        error = "The tags '..', 'darn' and 'swearword' aren't allowed."
+        error = "The tags 'blue', 'darn' and 'swearword' aren't allowed."
         self.assertFormError(r, 'form', 'tags', error)
 
     def test_edit_basic_remove_tag(self):
         self.tags.remove('tag2')
 
         count = ActivityLog.objects.all().count()
-
-        data = dict(name='new name',
-                    slug='test_slug',
-                    summary='new summary',
-                    categories=['22'],
-                    tags=', '.join(self.tags))
-
+        data = self.get_dict()
         r = self.client.post(self.get_url('basic', True), data)
         eq_(r.status_code, 200)
 
@@ -1166,13 +1122,7 @@ class TestEdit(test_utils.TestCase):
     def test_edit_basic_minlength_tags(self):
         tags = self.tags
         tags.append('a' * (amo.MIN_TAG_LENGTH - 1))
-
-        data = dict(name='new name',
-                    slug='test_slug',
-                    summary='new summary',
-                    categories=[22],
-                    tags=', '.join(tags))
-
+        data = self.get_dict()
         r = self.client.post(self.get_url('basic', True), data)
         eq_(r.status_code, 200)
 
@@ -1186,15 +1136,18 @@ class TestEdit(test_utils.TestCase):
         for i in range(amo.MAX_TAGS + 1):
             tags.append('test%d' % i)
 
-        data = dict(name='new name',
-                    slug='test_slug',
-                    summary='new summary',
-                    categories=[22],
-                    tags=', '.join(tags))
-
+        data = self.get_dict()
         r = self.client.post(self.get_url('basic', True), data)
         self.assertFormError(r, 'form', 'tags', 'You have %d too many tags.' %
                                                  (len(tags) - amo.MAX_TAGS))
+
+    def test_edit_tag_empty_after_slug(self):
+        start = Tag.objects.all().count()
+        data = self.get_dict(tags='>>')
+        self.client.post(self.get_url('basic', True), data)
+
+        # Check that the tag did not get created.
+        eq_(start, Tag.objects.all().count())
 
     def test_edit_basic_categories_add(self):
         eq_([c.id for c in self.get_addon().categories.all()], [22])
