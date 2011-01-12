@@ -50,3 +50,5 @@ SESSION_COOKIE_DOMAIN = None
 
 # Run tasks immediately, don't try using the queue.
 CELERY_ALWAYS_EAGER = True
+
+NOSE_PLUGINS = ['amo.tests.DjangoUnderTest']
