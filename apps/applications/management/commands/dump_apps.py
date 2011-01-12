@@ -15,7 +15,10 @@ log = commonware.log.getLogger('z.cron')
 class Command(BaseCommand):
     help = 'Dump a json file containing AMO apps and versions.'
 
-    JSON_PATH = os.path.join(settings.NETAPP_STORAGE, 'apps.json')
+    if settings.UNDER_TEST:
+        JSON_PATH = os.path.join(settings.NETAPP_STORAGE, 'test-apps.json')
+    else:
+        JSON_PATH = os.path.join(settings.NETAPP_STORAGE, 'apps.json')
 
     def handle(self, *args, **kw):
         apps = {}

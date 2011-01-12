@@ -699,3 +699,7 @@ VALIDATE_ADDONS = True
 # Feature flags
 SEARCH_EXCLUDE_PERSONAS = True
 UNLINK_SITE_STATS = True
+
+# True if the app is running from the test suite.
+# This gets set automatically by a Nose plugin.
+UNDER_TEST = False
