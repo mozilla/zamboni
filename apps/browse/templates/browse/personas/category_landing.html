@@ -51,7 +51,7 @@
         <ul class="persona-list-3col">
           {% cache addons %}
             {% for addon in addons %}
-              <li>{{ persona_preview(addon.persona, size='small') }}</li>
+              <li>{{ persona_preview(addon.persona) }}</li>
             {% endfor %}
           {% endcache %}
         </ul>
