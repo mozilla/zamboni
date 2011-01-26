@@ -3,16 +3,26 @@
 {% block content %}
 
 <ul class="tabnav">
-  <li><a href="{{ url('editors.queue_pending') }}">
-      {{ _('Full Reviews') }}</a></li>
-  <li class="selected"><a href="{{ url('editors.queue_pending') }}">
+  <li class="{% if tab=='nominated' %}selected{% endif %}"><a href="{{ url('editors.queue_nominated') }}">
+      {# L10n: first argument is number of add-ons in the queue #}
+      {{ ngettext('Full Review ({0})',
+                  'Full Reviews ({0})',
+                  queue_counts['nominated'])|f(queue_counts['nominated']) }}</a></li>
+  <li class="{% if tab=='pending' %}selected{% endif %}"><a href="{{ url('editors.queue_pending') }}">
+      {# L10n: first argument is number of add-ons in the queue #}
       {{ ngettext('Pending Update ({0})',
                   'Pending Updates ({0})',
-                  queue_count)|f(queue_count) }}</a></li>
-  <li><a href="{{ url('editors.queue_pending') }}">
-      {{ _('Preliminary Reviews') }}</a></li>
-  <li><a href="{{ url('editors.queue_pending') }}">
-      {{ _('Moderated Reviews') }}</a></li>
+                  queue_counts['pending'])|f(queue_counts['pending']) }}</a></li>
+  <li class="{% if tab=='prelim' %}selected{% endif %}"><a href="{{ url('editors.queue_prelim') }}">
+      {# L10n: first argument is number of add-ons in the queue #}
+      {{ ngettext('Preliminary Review ({0})',
+                  'Preliminary Reviews ({0})',
+                  queue_counts['prelim'])|f(queue_counts['prelim']) }}</a></li>
+  <li class="{% if tab=='moderated' %}selected{% endif %}"><a href="{{ url('editors.queue_moderated') }}">
+      {# L10n: first argument is number of add-ons in the queue #}
+      {{ ngettext('Moderated Review ({0})',
+                  'Moderated Reviews ({0})',
+                  queue_counts['moderated'])|f(queue_counts['moderated']) }}</a></li>
 </ul>
 
 <div class="queue-outer">
