@@ -729,7 +729,7 @@ function uploadFile(domFile, file, url) {
         }
     }, false);
 
-    var token = $("#create-addon input[name=csrfmiddlewaretoken]").val(),
+    var token = $("input[name=csrfmiddlewaretoken]", $('form#upload-file, form#create-addon')).val(),
         formData = new z.FormData();
 
     formData.open("POST", format('{0}?_={1}', [url, (new Date).getTime()]), true);
@@ -1014,7 +1014,7 @@ function initPayments() {
         moz = $("input[value=moz]");
     img.hide().appendTo($("body"));
     moz.parent().after(
-        $("<a class='extra' target='_blank' href='http://www.mozilla.org/foundation/donate.html'>"+gettext('Learn more')+"</a>"));
+        $("<a class='extra' target='_blank' href='http://www.mozilla.org/foundation/'>"+gettext('Learn more')+"</a>"));
     $(".nag li label").each(function (i,v) {
         var pl = new Image();
         pl.src = media_url + previews[i];
