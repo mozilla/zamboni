@@ -659,10 +659,8 @@ CSP_FRAME_ANCESTORS = ("'none'",)  # We also send x-frame-options:DENY
 
 # Should robots.txt deny everything or disallow a calculated list of URLs we
 # don't want to be crawled?  Default is false, disallow everything.
-ENGAGE_ROBOTS = False
-# We use a noindex meta tag in the base template to prevent a page's contents 
-# from being listed in the Google web index when other sites link to it, 
 # http://www.google.com/support/webmasters/bin/answer.py?answer=93710
+ENGAGE_ROBOTS = False 
 
 # Read-only mode setup.
 READ_ONLY = False
