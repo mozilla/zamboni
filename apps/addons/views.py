@@ -38,6 +38,7 @@ from versions.models import Version
 from .models import Addon, MiniAddon
 from .forms import UpdateForm
 from .decorators import addon_view_factory
+from .utils import order_by_ids
 
 log = commonware.log.getLogger('z.addons')
 addon_view = addon_view_factory(qs=Addon.objects.valid)
@@ -234,7 +235,11 @@ class BaseFilter(object):
 
     def filter(self, field):
         """Get the queryset for the given field."""
-        return self._filter(field) & self.base_queryset
+        filter = self._filter(field) & self.base_queryset
+        order = getattr(self, 'order_%s' % field, None)
+        if order:
+            return order(filter)
+        return filter
 
     def _filter(self, field):
         return getattr(self, 'filter_%s' % field)()
@@ -267,10 +272,15 @@ class HomepageFilter(BaseFilter):
 
     filter_new = BaseFilter.filter_created
 
+    def __init__(self, *args, **kw):
+        self.featured_ids = Addon.objects.featured_ids(args[0].APP)
+        super(HomepageFilter, self).__init__(*args, **kw)
+
     def filter_featured(self):
-        # It's ok to cache this for a while...it'll expire eventually.
-        return Addon.objects.featured(self.request.APP,
-                                      by_locale=amo.LOCALE_ALL)
+        return Addon.objects.filter(pk__in=self.featured_ids)
+
+    def order_featured(self, filter):
+        return order_by_ids(filter, self.featured_ids)
 
 
 def home(request):
@@ -278,8 +288,6 @@ def home(request):
     base = Addon.objects.listed(request.APP).exclude(type=amo.ADDON_PERSONA)
     filter = HomepageFilter(request, base, key='browse', default='featured')
     addon_sets = dict((key, qs[:4]) for key, qs in filter.all().items())
-    boundary = (Addon.objects.featured(request.APP,
-                                       by_locale=amo.LOCALE_CURRENT).count())
 
     # Collections.
     q = Collection.objects.filter(listed=True, application=request.APP.id)
@@ -300,8 +308,7 @@ def home(request):
     return jingo.render(request, 'addons/home.html',
                         {'downloads': downloads, 'top_tags': top_tags,
                          'filter': filter, 'addon_sets': addon_sets,
-                         'collections': collections, 'promobox': promobox,
-                         'boundary': boundary})
+                         'collections': collections, 'promobox': promobox})
 
 
 @dec.mobilized(home)
