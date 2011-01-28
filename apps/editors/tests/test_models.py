@@ -7,7 +7,8 @@ from addons.models import Addon
 from versions.models import Version, ApplicationsVersions
 from files.models import Platform, File
 from applications.models import Application, AppVersion
-from editors.models import ViewPendingQueue, ViewFullReviewQueue
+from editors.models import (ViewPendingQueue, ViewFullReviewQueue,
+                            ViewPreliminaryQueue)
 
 
 def create_addon_file(name, version_str, addon_status, file_status,
@@ -130,3 +131,26 @@ class TestFullReviewQueue(TestQueue):
                           amo.STATUS_UNREVIEWED)
         eq_(sorted(q.addon_name for q in self.Queue.objects.all()),
             ['Full', 'Lite'])
+
+
+class TestPreliminaryQueue(TestQueue):
+    __test__ = True
+    Queue = ViewPreliminaryQueue
+
+    def new_file(self, name=u'Preliminary', version=u'1.0', **kw):
+        return create_addon_file(name, version,
+                                 amo.STATUS_LITE, amo.STATUS_UNREVIEWED,
+                                 **kw)
+
+    def new_search_ext(self, name, version, **kw):
+        return create_search_ext(name, version,
+                                 amo.STATUS_LITE, amo.STATUS_UNREVIEWED,
+                                 **kw)
+
+    def test_unreviewed_addons_are_in_q(self):
+        create_addon_file('Lite', '0.1',
+                          amo.STATUS_LITE, amo.STATUS_UNREVIEWED)
+        create_addon_file('Unreviewed', '0.1',
+                          amo.STATUS_UNREVIEWED, amo.STATUS_UNREVIEWED)
+        eq_(sorted(q.addon_name for q in self.Queue.objects.all()),
+            ['Lite', 'Unreviewed'])
