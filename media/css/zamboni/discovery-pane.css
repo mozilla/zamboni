@@ -17,7 +17,7 @@ html {
 
 body {
     font: 12px/1.33 "Lucida Grande", "Lucida Sans", Helvetica, Arial, sans-serif;
-    padding: 0 10px 3em;
+    padding: 10px 10px 3em;
     margin: 0 auto;
     color: #373d48;
     text-shadow: 0 1px 0 rgba(255,255,255,0.3);
@@ -66,7 +66,8 @@ section > section {
     float: right;
 }
 
-#main > section {
+#main > section,
+#sub > section {
     padding: 10px;
     margin: 0 0 10px;
     border-radius: 8px;
@@ -81,20 +82,25 @@ section > section {
     float: left;
 }
 
-#sub > section {
-    padding: 10px;
-    margin: 0 0 10px;
-    border-radius: 8px;
-}
-
 header {
     display: block;
     margin: 0 0 10px;
-    border: solid #a8b8d1;
-    border-width: 0 1px;
-    border-radius: 0 0 8px 8px;
+    border: 1px solid #a8b8d1;
+    border-bottom-width: 0;
+    border-radius: 8px;
     background: -moz-linear-gradient(top, #fff 0, #ecf1f7 100%);
     box-shadow: inset 0 -3px 0 rgba(58,78,103,0.05), 0 3px 0 rgba(175,195,220,.3);
+}
+
+.recs header {
+    margin-top: -1px;
+    float: right;
+    width: 24%;
+    width: -moz-calc(24% - 2px);
+}
+
+.html-rtl .recs header {
+    float: left;
 }
 
 /* @Clear floats *********/
@@ -122,6 +128,10 @@ header:after,
     float: right;
     border-right: 0;
     border-left: 1px inset rgba(0,0,0,0.25);
+}
+
+.recs #intro {
+    display: none;
 }
 
 #intro h1 {
@@ -159,17 +169,73 @@ header:after,
     left: 0;
 }
 
+/* @group Recommendations */
+#main #recs {
+    display: none;
+    min-height: 140px;
+    padding: 0;
+}
+.recs #main #recs {
+    display: block;
+    margin-top: -1px;
+}
+
+.recs #recs .gallery {
+    background-color: #d4edea;
+}
+
+.recs #recs .msg {
+    display: table;
+    height: 140px;
+    width: 100%;
+}
+.recs #recs .msg p {
+    display: table-cell;
+    font-size: 15px;
+    line-height: 1.3;
+    text-align: center;
+    vertical-align: middle;
+}
+.recs #recs .loading p {
+    /* TODO(cvan): get functional .gif from chowse. */
+    background: url(../../img/zamboni/discovery_pane/loading.gif) no-repeat 50% 0;
+    padding-top: 40px;
+}
+/* @end */
+
 /* @Mission, @My-account *********/
+/* TODO(cvan): Add narrow styles for Mission / My Account. */
 #mission, #my-account {
-    padding: 30px 2% 10px;
-    margin: 0;
+    border-left: 1px inset rgba(0,0,0,0.25);
+    padding: 10px 10px 10px 16px;
+    margin: 0 0 0 -10px;
     float: right;
-    width: 20%;
+    width: 22%;
+    width: -moz-calc(24% - 22px);
+}
+
+#my-account {
+    background: url(../../img/zamboni/discovery_pane/bg-home.png) no-repeat 100% 100%,
+        -moz-linear-gradient(top, #fff 0, #ecf1f7 100%);
+    border-left-width: 0;
+    padding-left: 10px;
+    margin-left: 0;
+}
+
+.recs #mission,
+.recs #my-account {
+    float: left;
+    width: auto;
 }
 
 .html-rtl #mission,
 .html-rtl #my-account {
     float: left;
+}
+
+.html-rtl .recs #mission,
+.html-rtl .recs #my-account {
+    float: right;
 }
 
 #mission p,
@@ -179,15 +245,24 @@ header:after,
     margin: 0 0 .5em;
 }
 
+#my-account ul {
+    color: #76787b;
+    line-height: 1.5;
+    list-style: disc inside;
+}
+
+#my-account p#logout {
+    font-size: 11px;
+    margin: 0 0 10px 13px;
+}
+
 #mission a,
 #mission strong,
-#my-account a,
 #my-account strong {
     font-weight: bold;
 }
 
-#mission #download-count,
-#my-account #download-count {
+#mission #download-count {
     font-size: 1em;
 }
 
@@ -241,17 +316,21 @@ header:after,
     top: 0;
 }
 
-#nav-features {
+#nav-features,
+#nav-recs {
     height: 0;
     margin: 0;
     display: none;
+    position: relative;
 }
 
-#main-feature.js #nav-features {
+#main-feature.js #nav-features,
+.recs #recs .gallery.js #nav-recs {
     display: block;
 }
 
-#nav-features a {
+#nav-features a,
+#nav-recs a {
     position: absolute;
     top: 0;
     margin: 1px;
@@ -268,8 +347,14 @@ header:after,
     -moz-transition-timing-function: ease-out;
 }
 
+#nav-recs a {
+    height: 138px;
+}
+
 #nav-features a:hover,
-#nav-features a:active {
+#nav-features a:active,
+#nav-recs a:hover,
+#nav-recs a:active {
     opacity: 1;
     width: 7%;
     -moz-transition-property: opacity, width, background-color;
@@ -277,7 +362,8 @@ header:after,
     -moz-transition-timing-function: ease-out;
 }
 
-#nav-features a:focus {
+#nav-features a:focus,
+#nav-recs a:focus {
     outline: 0;
 }
 
@@ -356,9 +442,16 @@ header:after,
 
 /* @Collection *********/
 .collection h2,
-#featured-addons h2 {
+#featured-addons h2,
+#recs .header h2,
+#recs .gallery-addons {
     max-width: 650px;
     margin: 10px auto;
+}
+
+#recs .header h2,
+#recs .gallery-addons {
+    margin: 0 auto;
 }
 
 .collection .more {
@@ -400,7 +493,8 @@ ul.addons {
     margin-right: 0;
 }
 
-.addons li > a {
+.addons li > a,
+.rec-addons li > a {
     display: block;
     display: -moz-box;
     -moz-box-orient: vertical;
@@ -420,6 +514,10 @@ ul.addons {
     -moz-transition-timing-function: ease-out;
 }
 
+.rec-addons li > a {
+/*    width: 80%; */
+}
+
 .addons li > a:hover,
 .addons li > a:focus,
 .addons li > a:active {
@@ -431,7 +529,8 @@ ul.addons {
     text-decoration: none;
 }
 
-.addons h3 {
+.addons h3,
+.rec-addons h3 {
     font-size: 14px;
     line-height: 1.1;
     font-weight: bold;
@@ -441,12 +540,16 @@ ul.addons {
 
 .addons li > a:hover h3,
 .addons li > a:focus h3,
-.addons li > a:active h3 {
+.addons li > a:active h3,
+.rec-addons li > a:hover h3,
+.rec-addons li > a:focus h3,
+.rec-addons li > a:active h3 {
     text-decoration: underline;
 }
 
-.addons p.desc {
-    -moz-box-flex:1;
+.addons p.desc,
+.rec-addons p.desc {
+    -moz-box-flex: 1;
     overflow: hidden;
     font-size: 11px;
     text-align: left;
@@ -454,11 +557,13 @@ ul.addons {
     margin: 0;
 }
 
-.html-rtl .addons p.desc {
+.html-rtl .addons p.desc,
+.html-rtl .rec-addons p.desc {
     text-align: right;
 }
 
-.addons img {
+.addons img,
+.rec-addons img {
     max-width: 50px;
 }
 
@@ -467,10 +572,11 @@ ul.addons {
     position: relative;
 }
 
+#recs .header,
 #sub .featured h2,
 #more-ways h2 {
     margin: -10px -10px 0;
-    padding: .45em 10px .45em 10px;
+    padding: 0.45em 10px;
     background: -moz-linear-gradient(top, #fff 0, #ecf1f7 100%);
     box-shadow: inset 0 -3px 0 rgba(58,78,103,0.05), 0 3px 0 rgba(175,195,220,.3);
     border-radius: 8px 8px 0 0;
@@ -478,7 +584,14 @@ ul.addons {
     overflow: hidden;
 }
 
-#sub .featured ul {
+#recs .header {
+    margin: 0;
+    padding: 0.45em 0;
+    width: 100%;
+}
+
+#sub .featured ul,
+#more-ways ul {
     margin: 0 0 -10px;
 }
 
@@ -491,7 +604,8 @@ ul.addons {
 #sub #featured-personas li {
     border-bottom-color: #666;
 }
-#sub .featured li:last-child {
+#sub .featured li:last-child,
+#more-ways ul li:last-child {
     border-bottom-width: 0;
 }
 
@@ -562,12 +676,28 @@ ul.addons {
     margin: 0 8px 0 0;
 }
 
-#sub .featured .all {
-    float: right;
-    display: block;
+#sub .featured .all,
+#recs .header h2 a {
     line-height: 24px;
     font-size: 13px;
 }
+
+#sub .featured .all {
+    display: block;
+    float: right;
+}
+
+#recs .header h2 a {
+    display: inline-block;
+    margin-left: 10px;
+}
+.html-rtl #recs .header h2 a {
+    float: left;
+    height: 18px;
+    line-height: 25px;
+    margin: 0 10px 0 0;
+}
+
 /* @end */
 
 /* @group Personas */
@@ -588,7 +718,6 @@ ul.addons {
 
 /* @More ways to customize *********/
 #more-ways ul {
-    margin: 0;
     font-size: 13px;
     clear: right;
 }
@@ -620,14 +749,6 @@ ul.addons {
 
 #more-ways #more-personas {
     background: transparent url("../../img/zamboni/discovery_pane/bg-morepersonas.jpg") 70% 50% no-repeat;
-}
-
-#more-ways .help {
-    margin: 0 -10px -10px;
-    padding: .75em 12px;
-    background: -moz-linear-gradient(top, #fff 0, #ecf1f7 100%);
-    box-shadow: inset 0 -3px 0 rgba(58,78,103,0.05);
-    border-radius: 0 0 8px 8px;
 }
 
 /* @Narrow *********/
@@ -674,7 +795,6 @@ ul.addons {
         margin-right: 0;
         width: -moz-calc(100% / 3 - 22px - 1%);
     }
-
 }
 
 /* @Detail page *********/
@@ -1020,6 +1140,12 @@ a#lightbox-secNav-btnClose {
     border-radius: 8px;
 }
 
+.recs #recs .gallery {
+    padding-bottom: 16px;
+    overflow: hidden;
+    max-height: 140px;
+}
+
 #images + .addon-info {
     margin-top: 158px;
 }
@@ -1028,19 +1154,21 @@ a#lightbox-secNav-btnClose {
     margin-top: 0;
 }
 
-#images.js {
+#images.js,
+.recs #recs .gallery.js {
     height: 140px;
     overflow: hidden;
 }
 
-#images .panel {
+#images .panel,
+.recs #recs .panel {
     width: 33%;
     float: left;
     margin: 0 0 10px;
-    top: 0;
 }
 
-#images.js .panel {
+#images.js .panel,
+.recs #recs .gallery.js .panel {
     width: 33%;
     margin: 0 -3px;
     padding: 15px 0;
@@ -1049,6 +1177,11 @@ a#lightbox-secNav-btnClose {
     position: relative;
     overflow: hidden;
     box-shadow: none;
+}
+
+.recs #recs .gallery.js .panel {
+    width: 30%;
+    margin: 0 5% 0 0;
 }
 
 #images a img {

@@ -63,20 +63,20 @@ $.fn.jCarouselLite = function(o) {
         div.css(sizeCss, divSize+"px");                     // Width of the DIV. length of visible images
 
         if(o.btnPrev) {
-            $(o.btnPrev).click(function() {
+            $(o.btnPrev, div).click(function() {
                 return go(curr-o.scroll);
             });
             if (!o.circular) {
-                $(o.btnPrev).addClass("disabled");
+                $(o.btnPrev, div).addClass("disabled");
             }
         }
 
         if(o.btnNext) {
-            $(o.btnNext).click(function() {
+            $(o.btnNext, div).click(function() {
                 return go(curr+o.scroll);
             });
             if (!o.circular && itemLength < o.visible) {
-                $(o.btnNext).addClass("disabled");
+                $(o.btnNext, div).addClass("disabled");
             }
         }
 
@@ -134,8 +134,8 @@ $.fn.jCarouselLite = function(o) {
                 );
                 // Disable buttons when the carousel reaches the last/first, and enable when not
                 if(!o.circular) {
-                    $(o.btnPrev + "," + o.btnNext).removeClass("disabled");
-                    $( (curr-o.scroll<0 && o.btnPrev)
+                    $(o.btnPrev + "," + o.btnNext, div).removeClass("disabled");
+                    div.find( (curr-o.scroll<0 && o.btnPrev)
                         ||
                        (curr+o.scroll > itemLength-v && o.btnNext)
                         ||
@@ -151,7 +151,10 @@ $.fn.jCarouselLite = function(o) {
         $(window).resize(function(){
             panelWidth = $("#main").width();
             $("#main-feature, #main-feature .panel, #images").css({width: panelWidth});
-            $("#images .panel").css({width: panelWidth/3 - 10});
+            $("#recs .gallery").css({width: panelWidth - 2});
+            $("#recs .gallery .panel, #images .panel").css({width: panelWidth/3 - 10});
+            var galleryWidth = $("#recs .gallery-addons").width();
+            $("#recs .gallery .panel").css({width: galleryWidth*0.3 - 16});
             liSize = o.vertical ? height(li) : width(li);
             ul.css(sizeCss, ulSize+"px").css(animCss, -(curr*liSize));
         });
@@ -160,13 +163,19 @@ $.fn.jCarouselLite = function(o) {
 };
 
 function css(el, prop) {
-    return parseInt($.css(el[0], prop)) || 0;
+    if (el[0] !== undefined) {
+        return parseInt($.css(el[0], prop)) || 0;
+    }
 };
 function width(el) {
-    return el[0].offsetWidth + css(el, 'marginLeft') + css(el, 'marginRight');
+    if (el[0] !== undefined) {
+        return el[0].offsetWidth + css(el, 'marginLeft') + css(el, 'marginRight');
+    }
 };
 function height(el) {
-    return el[0].offsetHeight + css(el, 'marginTop') + css(el, 'marginBottom');
+    if (el[0] !== undefined) {
+        return el[0].offsetHeight + css(el, 'marginTop') + css(el, 'marginBottom');
+    }
 };
 
 })(jQuery);
@@ -223,6 +232,6 @@ function debounce(fn, ms, ctxt) {
         clearTimeout(to);
         to = setTimeout(function() {
             fun.apply(ctx, args);
-        },del);
+        }, del);
     };
 }
