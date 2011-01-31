@@ -59,6 +59,20 @@ class FormsTest(test_utils.TestCase):
         form = forms.AddonFormDetails(request={})
         eq_(form.fields['default_locale'].choices[0][0], 'af')
 
+    def test_slug_blacklist(self):
+        delicious = Addon.objects.get()
+        form = forms.AddonFormBasic({'slug': 'submit'}, request=None,
+                                    instance=delicious)
+        assert not form.is_valid()
+        assert 'slug' in form.errors
+
+    def test_slug_isdigit(self):
+        delicious = Addon.objects.get()
+        form = forms.AddonFormBasic({'slug': '123'}, request=None,
+                                    instance=delicious)
+        assert not form.is_valid()
+        assert 'slug' in form.errors
+
 
 class TestTagsForm(test_utils.TestCase):
     fixtures = ['base/addon_3615', 'base/platforms', 'base/users']
