@@ -35,10 +35,16 @@ $.fn.jCarouselLite = function(o) {
         afterEnd: null
     }, o || {});
 
-    return this.each(function() {                           // Returns the element collection. Chainable.
+    return this.each(function() {                       // Returns the element collection. Chainable.
 
-        var running = false, animCss=o.vertical?"top":"left", sizeCss=o.vertical?"height":"width";
-        var div = $(this), ul = $(".slider", div), tLi = $(".panel", ul), tl = tLi.size(), v = o.visible;
+        var running = false,
+            animCss = o.vertical ? "top" : "left",
+            sizeCss = o.vertical ? "height" : "width";
+        var div = $(this),
+            ul = $(".slider", div),
+            tLi = $(".panel", ul),
+            tl = tLi.size(),
+            v = o.visible;
 
         if(o.circular) {
             ul.prepend(tLi.slice(tl-v-1+1).clone())
@@ -136,7 +142,8 @@ $.fn.jCarouselLite = function(o) {
                         running = false;
                     }
                 );
-                // Disable buttons when the carousel reaches the last/first, and enable when not
+                // Disable buttons when the carousel reaches the last/first,
+                // and enable when not.
                 if(!o.circular) {
                     $(o.btnPrev + "," + o.btnNext).removeClass("disabled");
                     $( (curr-o.scroll<0 && o.btnPrev)
@@ -153,17 +160,7 @@ $.fn.jCarouselLite = function(o) {
 
         // Change panel widths on resize to keep the page liquid
         $(window).resize(function(){
-            panelWidth = $("#main").width();
-            $("#main-feature, #main-feature .panel, #images").css({width: panelWidth});
-            $("#recs .gallery").css({width: panelWidth - 2});
-            $("#recs .gallery .panel, #images .panel").css({width: panelWidth / 3 - 10});
-            if ($(".pane").length) {
-                var galleryWidth = $("#recs .gallery").width();
-                $("#recs .gallery .panel").css({
-                    'width': 0.3 * galleryWidth,
-                    'margin-right': 0.05 * galleryWidth
-                });
-            }
+            setPanelWidth("both");
             liSize = o.vertical ? outHeight(li) : outWidth(li);
             ul.css(sizeCss, ulSize+"px").css(animCss, -(curr*liSize));
         });
@@ -175,14 +172,14 @@ function css(el, prop) {
     return parseInt($.css(el[0], prop)) || 0;
 };
 
-// jQuery's .outerWidth() and .outerWidth() methods include padding,
-// which we don't want.
+// jQuery's `outerWidth` and `outerHeight` methods include padding, which we
+// don't want.
 function outWidth(el) {
-    return el[0].offsetWidth + css(el, 'marginLeft') + css(el, 'marginRight');
+    return el[0].offsetWidth + css(el, "marginLeft") + css(el, "marginRight");
 };
 
 function outHeight(el) {
-    return el[0].offsetHeight + css(el, 'marginTop') + css(el, 'marginBottom');
+    return el[0].offsetHeight + css(el, "marginTop") + css(el, "marginBottom");
 };
 
 })(jQuery);
@@ -191,7 +188,6 @@ function outHeight(el) {
 $(document).ready(function(){
     $(".install-action a").attr("target", "_self");
 
-    // Set up the carousel.
     $("#main-feature").fadeIn("slow").addClass("js").jCarouselLite({
         btnNext: "#main-feature .nav-next a",
         btnPrev: "#main-feature .nav-prev a",
@@ -200,12 +196,10 @@ $(document).ready(function(){
     $("#images").fadeIn("slow").addClass("js").jCarouselLite({
         btnNext: "#images .nav-next a",
         btnPrev: "#images .nav-prev a",
-        visible: 3,
         circular: false
     });
     $(".addon-info").addClass("js");
 
-    // Set up the lightbox.
     var lb_baseurl = document.body.getAttribute("data-media-url") + "img/jquery-lightbox/";
     $("#images li.panel a[rel=jquery-lightbox]").lightBox({
         overlayOpacity: 0.6,
@@ -217,13 +211,7 @@ $(document).ready(function(){
         containerResizeSpeed: 350
     });
 
-    // Set the width of panels (jCarousel requires a pixel width but our page
-    // is liquid, so we'll set the width in px on pageload and on resize).
-    var panelWidth = $("#main").width();
-    $("#main-feature, #main-feature .panel, #images").css({width: panelWidth});
-    // We show three images at a time, so the width of each is 1/3 minus a
-    // right margin of 10px.
-    $("#images .panel").css({width: panelWidth / 3 - 10});
+    setPanelWidth("detail");
 });
 
 
@@ -237,4 +225,24 @@ function debounce(fn, ms, ctxt) {
             fun.apply(ctx, args);
         }, del);
     };
+}
+
+
+function setPanelWidth(section) {
+    // Set the width of panels (jCarousel requires a pixel width but our page
+    // is liquid, so we'll set the width in px on pageload and on resize).
+    if (section == "both" || section == "detail") {
+        var panelWidth = $("#main").width();
+        $("#main-feature, #main-feature .panel, #images").css({width: panelWidth});
+        // We show three images at a time, so the width of each is 1/3 minus a
+        // right margin of 10px.
+        $("#images .panel").css({width: panelWidth / 3 - 10});
+    }
+    if (section == "both" || section == "pane") {
+        var galleryWidth = $("#recs .gallery").width();
+        $("#recs .gallery .panel").css({
+            "width": 0.3 * galleryWidth,
+            "margin-right": 0.05 * galleryWidth
+        });
+    }
 }
