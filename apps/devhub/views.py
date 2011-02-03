@@ -7,6 +7,7 @@ import path
 import sys
 import traceback
 import uuid
+import operator
 
 from django import http
 from django.conf import settings
@@ -38,8 +39,9 @@ from files.models import File, FileUpload
 from files.utils import parse_addon
 from translations.models import delete_translation
 from versions.models import License, Version
+from product_details import get_regions
 
-from . import forms, tasks, feeds
+from . import forms, tasks, feeds, responsys
 
 log = commonware.log.getLogger('z.devhub')
 
@@ -1028,8 +1030,29 @@ def request_review(request, addon_id, addon, status):
     amo.log(amo.LOG.CHANGE_STATUS, addon.get_status_display(), addon)
     return redirect('devhub.versions', addon.slug)
 
-
 # TODO(kumar): Remove when the editor tools are in zamboni.
 def validator_redirect(request, version_id):
     v = get_object_or_404(Version, id=version_id)
     return redirect('devhub.versions', v.addon_id, permanent=True)
+
+# Newsletter details & signup
+def newsletter(request):
+    regions = get_regions(getattr(request, 'LANG', settings.LANGUAGE_CODE))
+    form = forms.NewsletterForm(request.POST or None, 
+                                regions=sorted(regions.iteritems(),
+                                               key=operator.itemgetter(1)))
+
+    if request.method == 'POST':
+        if form.is_valid():
+            data = form.cleaned_data
+            responsys.subscribe('ABOUT_ADDONS', 
+                                data['email'],
+                                data['format'],
+                                responsys.make_source_url(request),
+                                request.LANG,
+                                data['region'])
+            messages.success(request, _('Thanks for subscribing!'))
+            return redirect('devhub.community.newsletter')
+
+    return jingo.render(request, 'devhub/newsletter.html', 
+                        { 'newsletter_form': form })
