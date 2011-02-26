@@ -73,6 +73,7 @@
                 </h3>
                 <p>{{ addon.summary|truncate(80) }}</p>
                 {{ install_button(addon, src='homepagepromo') }}
+                {{ backup_install_button(addon, src='homepagepromo') }}
               </div>
             </div>
           {% endfor %}

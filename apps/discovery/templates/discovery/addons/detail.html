@@ -22,6 +22,7 @@
          {{ _('Continue to Download&nbsp;&rarr;')|safe }}</a>
     {% else %}
       {{ install_button(addon, show_contrib=False, show_warning=False) }}
+      {{ backup_install_button(addon, show_contrib=False, show_warning=False) }}
     {% endif %}</li>
   <li><a href="{{ url('addons.detail', addon.slug, src='discovery-learnmore') }}"
          class="button">{{ _('Learn More') }}</a></li>

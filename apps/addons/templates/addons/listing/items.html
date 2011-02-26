@@ -7,6 +7,7 @@
     {{ heading(addon, collection=collection) }}
     <div class="item-info">
       {{ install_button(addon, collection=collection) }}
+      {{ backup_install_button(addon, collection=collection) }}
       {{ item_info(addon, amo, show_date) }}
       {% if request.user.is_authenticated() %}
         <div class="collection_widgets widgets condensed">

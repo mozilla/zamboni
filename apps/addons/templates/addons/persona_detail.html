@@ -38,6 +38,7 @@
           <p{{ addon.summary|locale_html }}>{{ addon.summary|nl2br }}</p>
 
           {{ big_install_button(addon, show_warning=False) }}
+          {{ backup_big_install_button(addon, show_warning=False) }}
 
           <div class="widgets">
             {{ favorites_widget(addon) }}
