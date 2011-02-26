@@ -233,6 +233,7 @@ class FIREFOX:
     min_display_version = 3.0
     # These versions were relabeled and should not be displayed.
     exclude_versions = (3.1, 3.7)
+    backup_version = 3079900200100L  #  version_int(3.7.*)
     latest_version = firefox_versions['LATEST_FIREFOX_VERSION']
     user_agent_string = 'Firefox'
 

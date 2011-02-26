@@ -41,6 +41,17 @@ def install_button(context, addon, version=None, show_eula=True,
 
 
 @jinja2.contextfunction
+def backup_install_button(context, addon, **kwargs):
+    backup = addon.backup_version
+    if backup:
+        b = install_button(context, addon, version=backup, detailed=True,
+                           size='prominent', **kwargs)
+        s = u'<div class="backup-button hidden install-wrapper">%s</div>'
+        return jinja2.Markup(s % b)
+    return ''
+
+
+@jinja2.contextfunction
 def big_install_button(context, addon, **kwargs):
     from addons.helpers import statusflags
     b = install_button(context, addon, detailed=True, size='prominent',
@@ -48,6 +59,19 @@ def big_install_button(context, addon, **kwargs):
     flags = jinja2.escape(statusflags(context, addon))
     s = u'<div class="install-wrapper %s">%s</div>'
     return jinja2.Markup(s % (flags, b))
+
+
+@jinja2.contextfunction
+def backup_big_install_button(context, addon, **kwargs):
+    from addons.helpers import statusflags
+    backup = addon.backup_version
+    if backup:
+        b = install_button(context, addon, version=backup, detailed=True,
+                           size='prominent', **kwargs)
+        flags = jinja2.escape(statusflags(context, addon))
+        s = u'<div class="backup-button hidden install-wrapper %s">%s</div>'
+        return jinja2.Markup(s % (flags, b))
+    return ''
 
 
 @jinja2.contextfunction

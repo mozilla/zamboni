@@ -49,6 +49,7 @@
           {% endwith %}
 
           {{ big_install_button(addon, show_warning=False) }}
+          {{ backup_big_install_button(addon, show_warning=False) }}
 
           {% if settings.PERF_THRESHOLD and addon.ts_slowness >= settings.PERF_THRESHOLD %}
             {{ performance_note(amount=addon.ts_slowness) }}
