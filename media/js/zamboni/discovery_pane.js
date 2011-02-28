@@ -194,50 +194,12 @@ function css(el, prop) {
 })(jQuery);
 
 
-var hasLocalStorage = ("localStorage" in window) && window["localStorage"] !== null;
-
-
 $(document).ready(function(){
+    $(".install-action a").attr("target", "_self");
+
     if ($(".detail").length) {
-        $(".install-action a").attr("target", "_self");
-
-        // Replace with the URL back to the discovery promo pane.
-        var pane_url;
-        if (hasLocalStorage) {
-            pane_url = localStorage.getItem("discopane-url");
-        } else {
-            pane_url = $.cookie("discopane-url");
-        }
-        $("p#back a").attr("href", pane_url);
-
-        $("#images").fadeIn("slow").addClass("js").jCarouselLite({
-            btnNext: "#images .nav-next a",
-            btnPrev: "#images .nav-prev a",
-            circular: false
-        });
-        $(".addon-info").addClass("js");
-
-        // Set up the lightbox.
-        var lb_baseurl = z.media_url + "img/jquery-lightbox/";
-        $("#images li.panel a[rel=jquery-lightbox]").lightBox({
-            overlayOpacity: 0.6,
-            imageBlank: lb_baseurl + "lightbox-blank.gif",
-            imageLoading: lb_baseurl + "lightbox-ico-loading.gif",
-            imageBtnClose: "",
-            imageBtnPrev: "",
-            imageBtnNext: "",
-            containerResizeSpeed: 350
-        });
+        initDetail();
     }
-
-    // Set up the carousel.
-    $("#main-feature").fadeIn("slow").addClass("js").jCarouselLite({
-        btnNext: "#main-feature .nav-next a",
-        btnPrev: "#main-feature .nav-prev a",
-        visible: 1
-    });
-
-    setPanelWidth("detail");
 });
 
 
@@ -257,14 +219,15 @@ function debounce(fn, ms, ctxt) {
 function setPanelWidth(section) {
     // Set the width of panels (jCarousel requires a pixel width but our page
     // is liquid, so we'll set the width in px on pageload and on resize).
+    var panelWidth = $("#main").width();
     if (section == "both" || section == "detail") {
-        var panelWidth = $("#main").width();
-        $("#main-feature, #main-feature .panel, #images").css("width", panelWidth);
+        $("#images").css("width", panelWidth);
         // We show three images at a time, so the width of each is 1/3 minus a
         // right margin of 10px.
         $("#images .panel").css("width", panelWidth / 3 - 10);
     }
     if (section == "both" || section == "pane") {
+        $("#main-feature, #main-feature .panel").css("width", panelWidth);
         var galleryWidth = $("#recs .gallery").width();
         $("#recs .gallery .panel").css({
             "width": 0.3 * galleryWidth,
@@ -274,4 +237,37 @@ function setPanelWidth(section) {
             $(this).css("margin-right", 0.05 * galleryWidth + i + 2);
         });
     }
+}
+
+
+function initDetail() {
+    // Replace with the URL back to the discovery promo pane.
+    var pane_url;
+    if (z.hasLocalStorage) {
+        pane_url = localStorage.getItem("discopane-url");
+    } else {
+        pane_url = $.cookie("discopane-url");
+    }
+    $("p#back a").attr("href", pane_url);
+
+    $("#images").fadeIn("slow").addClass("js").jCarouselLite({
+        btnNext: "#images .nav-next a",
+        btnPrev: "#images .nav-prev a",
+        circular: false
+    });
+    $(".addon-info").addClass("js");
+
+    // Set up the lightbox.
+    var lb_baseurl = z.media_url + "img/jquery-lightbox/";
+    $("#images li.panel a[rel=jquery-lightbox]").lightBox({
+        overlayOpacity: 0.6,
+        imageBlank: lb_baseurl + "lightbox-blank.gif",
+        imageLoading: lb_baseurl + "lightbox-ico-loading.gif",
+        imageBtnClose: "",
+        imageBtnPrev: "",
+        imageBtnNext: "",
+        containerResizeSpeed: 350
+    });
+
+    setPanelWidth("detail");
 }

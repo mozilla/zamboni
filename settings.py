@@ -440,7 +440,12 @@ MINIFY_BUNDLES = {
         ),
         'zamboni/discovery-pane': (
             'js/zamboni/jquery-1.4.2.min.js',
+            'js/zamboni/browser.js',
+            'js/zamboni/init.js',
             'js/zamboni/format.js',
+
+            # For "Monthly Pick" promo
+            'js/zamboni/buttons.js',
 
             # Personas
             'js/zamboni/jquery.hoverIntent.min.js',
@@ -448,6 +453,7 @@ MINIFY_BUNDLES = {
 
             'js/zamboni/truncation.js',
             'js/jquery.cookie.js',
+            'js/zamboni/localstore.js',
             'js/zamboni/discovery_pane.js',
             'js/zamboni/discovery.js',
         ),
@@ -467,6 +473,8 @@ MINIFY_BUNDLES = {
             'js/zamboni/personas.js',
 
             'js/zamboni/truncation.js',
+            'js/jquery.cookie.js',
+            'js/zamboni/localstore.js',
             'js/zamboni/discovery_pane.js',
         ),
         'zamboni/devhub': (
