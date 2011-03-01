@@ -194,12 +194,19 @@ function css(el, prop) {
 })(jQuery);
 
 
+var hasLocalStorage = ('localStorage' in window) && window['localStorage'] !== null;
+
+
 $(document).ready(function(){
     if ($(".detail").length) {
         $(".install-action a").attr("target", "_self");
 
-        // Replace with the URL back to the discovery promo pane.
-        $("p#back a").attr("href", localStorage.getItem("discopane-url"));
+        if (hasLocalStorage) {
+            // Replace with the URL back to the discovery promo pane.
+            $("p#back a").attr("href", localStorage.getItem("discopane-url"));
+        } else {
+            $("p#back").hide();
+        }
 
         $("#images").fadeIn("slow").addClass("js").jCarouselLite({
             btnNext: "#images .nav-next a",
