@@ -9,7 +9,7 @@ import test_utils
 import amo
 import amo.models
 from amo.urlresolvers import reverse
-from addons.buttons import install_button, big_install_button
+from addons.buttons import install_button, _install_button, big_install_button
 
 
 def setup():
@@ -61,12 +61,14 @@ class ButtonTest(test_utils.TestCase):
         """Proxy for calling install_button."""
         template_mock = Mock()
         t_mock.return_value = template_mock
+        if not 'show_backup' in kwargs:
+            kwargs['show_backup'] = False
         install_button(self.context, self.addon, **kwargs)
         # Extract button from the kwargs from the first call.
         return template_mock.render.call_args[1]['button']
 
     def render(self, **kwargs):
-        return PyQuery(install_button(self.context, self.addon, **kwargs))
+        return PyQuery(_install_button(self.context, self.addon, **kwargs))
 
     def get_file(self, platform):
         file = Mock()
@@ -527,7 +529,7 @@ class TestButtonHtml(ButtonTest):
         doc = self.render()
         eq_(doc('.contrib .os').text(), '')
 
-    @patch('addons.buttons.install_button')
+    @patch('addons.buttons._install_button')
     @patch('addons.helpers.statusflags')
     def test_big_install_button_xss(self, flags_mock, button_mock):
         # Make sure there's no xss in statusflags.

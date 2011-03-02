@@ -46,7 +46,6 @@
             <p class="addon-desc">{{ addon.summary|truncate(100) }}</p>
             <p class="addon-rating">{{ addon.average_rating|float|stars }}</p>
             {{ install_button(addon, src='creatured') }}
-            {{ backup_install_button(addon, src='creatured') }}
           </li>
           {% endfor %}
         {% endcache %}

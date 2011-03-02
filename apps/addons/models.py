@@ -387,26 +387,20 @@ class Addon(amo.models.OnChangeMixin, amo.models.ModelBase):
         if self.type == amo.ADDON_PERSONA:
             return
         try:
-            ffx = amo.FIREFOX
             if self.status == amo.STATUS_PUBLIC:
                 status = [self.status]
             elif self.status in (amo.STATUS_LITE,
                                  amo.STATUS_LITE_AND_NOMINATED):
                 status = [amo.STATUS_PUBLIC, amo.STATUS_LITE,
                           amo.STATUS_LITE_AND_NOMINATED]
-            elif self.status == amo.STATUS_LISTED:
-                if firefox_limit:
-                    return self.versions.filter(apps__id=ffx.id,
-                            apps__min__version_int__lt=ffx.backup_version)[0]
-                return self.versions.all()[0]
             else:
                 status = amo.VALID_STATUSES
 
             status_list = ','.join(map(str, status))
             fltr = {'files__status__in': status}
             if backup_version:
-                fltr['apps__application__id'] = ffx.id
-                fltr['apps__min__version_int__lt'] = ffx.backup_version
+                fltr['apps__application__id'] = amo.FIREFOX.id
+                fltr['apps__min__version_int__lt'] = amo.FIREFOX.backup_version
             return self.versions.no_cache().filter(**fltr).extra(
                 where=["""
                     NOT EXISTS (
@@ -424,11 +418,7 @@ class Addon(amo.models.OnChangeMixin, amo.models.ModelBase):
         backup = False
         current = self.get_version()
         if current:
-            firefox_min = None
-            try:
-                firefox_min = current.apps.get(application__id=amo.FIREFOX.id)
-            except ApplicationsVersions.DoesNotExist:
-                pass  # For addons not compatible with Firefox.
+            firefox_min = current.compatible_apps.get(amo.FIREFOX)
             if (firefox_min and
                 firefox_min.min.version_int > amo.FIREFOX.backup_version):
                 backup = self.get_version(backup_version=True)
@@ -544,7 +534,7 @@ class Addon(amo.models.OnChangeMixin, amo.models.ModelBase):
             addon = addon_dict[version.addon_id]
             if version.id in version_ids:
                 addon._current_version = version
-            if version.id in backup_ids:
+            else:
                 addon._backup_version = version
             version.addon = addon
 

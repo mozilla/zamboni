@@ -282,7 +282,7 @@ jQuery.fn.showBackupButton = function() {
         if ($(this).find('.install').attr(attr) == 'true' &&
             $(current).attr(attr) == 'false') {
             $(current).closest('.install-shell').first().addClass('hidden');
-            $(this).removeClass('hidden').slideDown(0);
+            $(this).removeClass('hidden').show();
         }
     });
 }

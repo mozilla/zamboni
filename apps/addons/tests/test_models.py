@@ -875,6 +875,16 @@ class TestBackupVersion(test_utils.TestCase):
         assert self.addon.update_version()
         eq_(self.addon.backup_version.version, '1.1.3')
 
+    def test_firefox_versions(self):
+        self.setup_new_version()
+        assert self.addon.update_version()
+        backup = self.addon.backup_version.compatible_apps[amo.FIREFOX]
+        eq_(backup.max.version, '3.7a5pre')
+        eq_(backup.min.version, '3.0.12')
+        current = self.addon.current_version.compatible_apps[amo.FIREFOX]
+        eq_(current.max.version, '4.0b8pre')
+        eq_(current.min.version, '3.0.12')
+
     def test_version_signals(self):
         self.setup_new_version()
         version = self.addon.versions.all()[0]
