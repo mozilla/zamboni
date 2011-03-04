@@ -6,7 +6,7 @@ from django.conf import settings
 import commonware.log
 import dictconfig
 
-import cef
+from cef import cef
 
 
 class NullHandler(logging.Handler):
