@@ -17,6 +17,7 @@ import test_utils
 import amo
 from amo.urlresolvers import reverse
 from amo.helpers import urlparams
+from amo.tests import requires_mysql
 from addons.tests.test_views import TestMobile
 from addons.models import Addon, AddonCategory, Category, AppSupport, Feature
 from browse import views, feeds
@@ -40,6 +41,7 @@ def test_locale_display_name():
     assert_raises(KeyError, check, 'fake-lang', '', '')
 
 
+@requires_mysql
 class TestLanguageTools(test_utils.TestCase):
     fixtures = ['browse/test_views']
 
@@ -95,6 +97,7 @@ class TestLanguageTools(test_utils.TestCase):
         eq_(list(response.context['locales']), [])
 
 
+@requires_mysql
 class TestThemes(test_utils.TestCase):
     fixtures = ('base/category', 'base/addon_6704_grapple', 'base/addon_3615')
 
@@ -133,6 +136,7 @@ class TestThemes(test_utils.TestCase):
         ids = self._get_sort('popular')
         eq_(ids, [3615, 6704])
 
+    @requires_mysql
     def test_name_sort(self):
         ids = self._get_sort('name')
         eq_(ids, [3615, 6704])
@@ -159,6 +163,7 @@ class TestThemes(test_utils.TestCase):
         eq_(actual_count, expected_count)
 
 
+@requires_mysql
 class TestCategoryPages(test_utils.TestCase):
     fixtures = ('base/apps', 'base/category', 'base/addon_3615',
                 'base/featured', 'addons/featured', 'browse/nameless-addon')
@@ -256,6 +261,7 @@ class TestCategoryPages(test_utils.TestCase):
         eq_(len(doc('.item')), 1)
 
 
+@requires_mysql
 class TestFeaturedLocale(test_utils.TestCase):
     fixtures = ('base/apps', 'base/category', 'base/addon_3615',
                 'base/featured', 'addons/featured', 'browse/nameless-addon')
@@ -492,6 +498,7 @@ class TestFeaturedLocale(test_utils.TestCase):
         eq_(Addon.featured_random(amo.FIREFOX, 'en-US').count(1003), 1)
 
 
+@requires_mysql
 class TestListingByStatus(test_utils.TestCase):
     fixtures = ['base/apps', 'base/addon_3615']
 
@@ -598,6 +605,7 @@ class BaseSearchToolsTest(test_utils.TestCase):
         s.save()
 
 
+@requires_mysql
 class TestSearchToolsPages(BaseSearchToolsTest):
 
     def test_landing_page(self):
@@ -618,6 +626,7 @@ class TestSearchToolsPages(BaseSearchToolsTest):
                       doc('.listing-header ul li a')]
         eq_(set(sort_links), set([reverse('browse.search-tools')]))
 
+    @requires_mysql
     def test_sidebar_extensions_links(self):
         response = self.client.get(reverse('browse.search-tools'))
         eq_(response.status_code, 200)
@@ -720,6 +729,7 @@ class TestSearchToolsPages(BaseSearchToolsTest):
                     args=('bookmarks',)) + '?sort=popular')
 
 
+@requires_mysql
 class TestSearchToolsFeed(BaseSearchToolsTest):
 
     def test_featured_search_tools(self):
@@ -815,6 +825,7 @@ class TestSearchToolsFeed(BaseSearchToolsTest):
                 u'Ivan Krstić :: Search Tools :: Add-ons for Firefox')
 
 
+@requires_mysql
 class TestLegacyRedirects(test_utils.TestCase):
     fixtures = ('base/category.json',)
 
@@ -844,6 +855,7 @@ class TestLegacyRedirects(test_utils.TestCase):
         redirects('/recommended/format:rss', '/featured/format:rss')
 
 
+@requires_mysql
 class TestFeaturedPage(test_utils.TestCase):
     fixtures = ('base/apps', 'base/featured', 'addons/featured')
 
@@ -922,6 +934,7 @@ class TestMobileFeatured(TestMobile):
         self.assertTemplateUsed(r, 'browse/mobile/featured.html')
 
 
+@requires_mysql
 class TestMobileExtensions(TestMobile):
 
     def test_extensions(self):

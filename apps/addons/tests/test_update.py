@@ -8,6 +8,7 @@ from nose.tools import eq_
 
 from addons.models import Addon
 import amo
+from amo.tests import requires_mysql
 from applications.models import Application, AppVersion
 from files.models import File
 from services import update
@@ -15,6 +16,7 @@ import settings_local
 from versions.models import ApplicationsVersions, Version
 
 
+@requires_mysql
 class TestDataValidate(test_utils.TestCase):
     fixtures = ['base/addon_3615',
                 'base/platforms',
@@ -90,6 +92,7 @@ class TestDataValidate(test_utils.TestCase):
         assert not up.is_valid()
 
 
+@requires_mysql
 class TestLookup(test_utils.TestCase):
     fixtures = ['addons/update',
                 'base/platforms']
@@ -389,12 +392,14 @@ class TestResponse(test_utils.TestCase):
         settings_local.LOCAL_MIRROR_URL = self.old_local_url
         settings_local.DEBUG = self.old_debug
 
+    @requires_mysql
     def test_bad_guid(self):
         data = self.good_data.copy()
         data["id"] = "garbage"
         up = self.get(data)
         eq_(up.get_rdf(), up.get_bad_rdf())
 
+    @requires_mysql
     def test_no_platform(self):
         file = File.objects.get(pk=67442)
         file.platform_id = self.win.id
@@ -410,6 +415,7 @@ class TestResponse(test_utils.TestCase):
         up = self.get(data)
         eq_(up.get_rdf(), up.get_bad_rdf())
 
+    @requires_mysql
     def test_different_platform(self):
         file = File.objects.get(pk=67442)
         file.platform_id = self.win.id
@@ -434,6 +440,7 @@ class TestResponse(test_utils.TestCase):
         up.get_update()
         eq_(up.data['row']['file_id'], mac_file_pk)
 
+    @requires_mysql
     def test_good_version(self):
         up = self.get(self.good_data)
         up.is_valid()
@@ -442,6 +449,7 @@ class TestResponse(test_utils.TestCase):
         eq_(up.data['row']['min'], '2.0')
         eq_(up.data['row']['max'], '3.7a1pre')
 
+    @requires_mysql
     def test_beta_version(self):
         file = File.objects.get(pk=67442)
         file.status = amo.STATUS_BETA
@@ -464,6 +472,7 @@ class TestResponse(test_utils.TestCase):
         up.get_update()
         eq_(up.data['row']['file_id'], file.pk)
 
+    @requires_mysql
     def test_no_app_version(self):
         data = self.good_data.copy()
         data['appVersion'] = '1.4'
@@ -471,6 +480,7 @@ class TestResponse(test_utils.TestCase):
         up.is_valid()
         assert not up.get_update()
 
+    @requires_mysql
     def test_low_app_version(self):
         data = self.good_data.copy()
         data['appVersion'] = '2.0'
@@ -503,16 +513,19 @@ class TestResponse(test_utils.TestCase):
         exp = datetime(*utils.parsedate_tz(hdrs['Expires'])[:7])
         eq_((exp - lm).seconds, 3600)
 
+    @requires_mysql
     def test_appguid(self):
         up = self.get(self.good_data)
         rdf = up.get_rdf()
         assert rdf.find(self.good_data['appID']) > -1
 
+    @requires_mysql
     def test_url(self):
         up = self.get(self.good_data)
         up.get_rdf()
         assert settings_local.MIRROR_URL in up.data['row']['url']
 
+    @requires_mysql
     def test_url_local_recent(self):
         a_bit_ago = datetime.now() - timedelta(seconds=60)
         File.objects.get(pk=67442).update(datestatuschanged=a_bit_ago)
@@ -520,6 +533,7 @@ class TestResponse(test_utils.TestCase):
         up.get_rdf()
         assert settings_local.LOCAL_MIRROR_URL in up.data['row']['url']
 
+    @requires_mysql
     def test_url_remote_beta(self):
         file = File.objects.get(pk=67442)
         file.status = amo.STATUS_BETA
@@ -537,6 +551,7 @@ class TestResponse(test_utils.TestCase):
         eq_(up.data['row']['file_id'], file.pk)
         assert settings_local.MIRROR_URL in up.data['row']['url']
 
+    @requires_mysql
     def test_hash(self):
         rdf = self.get(self.good_data).get_rdf()
         assert rdf.find('updateHash') > -1
@@ -548,6 +563,7 @@ class TestResponse(test_utils.TestCase):
         rdf = self.get(self.good_data).get_rdf()
         eq_(rdf.find('updateHash'), -1)
 
+    @requires_mysql
     def test_releasenotes(self):
         rdf = self.get(self.good_data).get_rdf()
         assert rdf.find('updateInfoURL') > -1
@@ -558,6 +574,7 @@ class TestResponse(test_utils.TestCase):
         rdf = self.get(self.good_data).get_rdf()
         eq_(rdf.find('updateInfoURL'), -1)
 
+    @requires_mysql
     def test_sea_monkey(self):
         data = {
             'id': 'bettergmail2@ginatrapani.org',

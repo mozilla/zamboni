@@ -11,6 +11,7 @@ from devhub.models import ActivityLog
 from files.models import TestResult, TestResultCache
 from stats.models import AddonShareCount, Contribution
 from amo.cron import gc, remove_extra_cats
+from amo.tests import requires_mysql
 
 
 class GarbageTest(test_utils.TestCase):
@@ -56,6 +57,7 @@ class RemoveExtraCatTest(test_utils.TestCase):
                 type=amo.ADDON_EXTENSION))
         self.addon = Addon.objects.create(type=amo.ADDON_EXTENSION)
 
+    @requires_mysql
     def test_remove_others(self):
         eq_(self.addon.categories.count(), 0)
         AddonCategory.objects.create(addon=self.addon, category=self.misc)

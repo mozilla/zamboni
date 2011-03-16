@@ -8,6 +8,7 @@ import test_utils
 
 import amo
 import amo.models
+from amo.tests import requires_mysql
 from amo.urlresolvers import reverse
 from addons.buttons import install_button, _install_button, big_install_button
 from addons.models import Addon
@@ -597,6 +598,7 @@ class TestBackup(ButtonTest):
 class TestViews(test_utils.TestCase):
     fixtures = ['addons/eula+contrib-addon', 'base/apps']
 
+    @requires_mysql
     def test_eula_with_contrib_roadblock(self):
         url = reverse('addons.eula', args=[11730, 53612])
         response = self.client.get(url, follow=True)

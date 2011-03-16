@@ -23,7 +23,7 @@ import amo
 import files.tests
 import paypal
 from amo.urlresolvers import reverse
-from amo.tests import formset, initial
+from amo.tests import formset, initial, requires_mysql
 from amo.tests.test_helpers import get_image_path
 from addons import cron
 from addons.forms import AddonFormBasic
@@ -342,6 +342,7 @@ class TestVersionStats(test_utils.TestCase):
         self.assertDictEqual(r, exp)
 
 
+@requires_mysql
 class TestEditPayments(test_utils.TestCase):
     fixtures = ['base/apps', 'base/users', 'base/addon_3615']
 
@@ -537,6 +538,7 @@ class TestDisablePayments(test_utils.TestCase):
                                    args=[self.addon.slug])
         assert self.client.login(username='del@icio.us', password='password')
 
+    @requires_mysql
     def test_statusbar_visible(self):
         r = self.client.get(self.pay_url)
         self.assertContains(r, '<div id="status-bar">')
@@ -585,6 +587,7 @@ class TestPaymentsProfile(test_utils.TestCase):
         assert doc('#trans-the_reason')
         assert doc('#trans-the_future')
 
+    @requires_mysql
     def test_profile_form_success(self):
         d = dict(recipient='dev', suggested_amount=2, paypal_id='xx@yy',
                  annoying=amo.CONTRIB_ROADBLOCK, the_reason='xxx',
@@ -739,6 +742,7 @@ class TestEdit(test_utils.TestCase):
         result.update(fs)
         return result
 
+    @requires_mysql
     def test_edit_basic(self):
         old_name = self.addon.name
         data = self.get_dict()
@@ -780,6 +784,7 @@ class TestEdit(test_utils.TestCase):
         doc = pq(r.content)
         assert doc('form').attr('action') != old_edit
 
+    @requires_mysql
     def test_edit_summary_escaping(self):
         data = self.get_dict()
         data['summary'] = '<b>oh my</b>'
@@ -796,6 +801,7 @@ class TestEdit(test_utils.TestCase):
         eq_(pq('<body>%s</body>' % form['summary'])('[lang="en-us"]').html(),
             '<b>oh my</b>')
 
+    @requires_mysql
     def test_edit_basic_as_developer(self):
         self.client.login(username='regular@mozilla.com', password='password')
         data = self.get_dict()
@@ -837,6 +843,7 @@ class TestEdit(test_utils.TestCase):
         eq_(r.status_code, 200)
         self.assertFormError(r, 'form', 'slug', 'This slug is already in use.')
 
+    @requires_mysql
     def test_edit_basic_add_tag(self):
         count = ActivityLog.objects.all().count()
         self.tags.insert(0, 'tag4')
@@ -954,6 +961,7 @@ class TestEdit(test_utils.TestCase):
         addon_cats = self.get_addon().categories.values_list('id', flat=True)
         eq_(sorted(addon_cats), [22, 24])
 
+    @requires_mysql
     def test_edit_basic_categories_xss(self):
         c = Category.objects.get(id=22)
         c.name = '<script>alert("test");</script>'
@@ -1031,6 +1039,7 @@ class TestEdit(test_utils.TestCase):
                              'Ensure this value has at most 250 '
                              'characters (it has 251).')
 
+    @requires_mysql
     def test_edit_details(self):
         data = dict(description='New description with <em>html</em>!',
                     default_locale='en-US',
@@ -1043,6 +1052,7 @@ class TestEdit(test_utils.TestCase):
         for k in data:
             eq_(unicode(getattr(addon, k)), data[k])
 
+    @requires_mysql
     def test_edit_details_xss(self):
         """
         Let's try to put xss in our description, and safe html, and verify
@@ -1058,6 +1068,7 @@ class TestEdit(test_utils.TestCase):
                 "This<br/><b>IS</b>&lt;script&gt;alert('awesome')"
                 '&lt;/script&gt;')
 
+    @requires_mysql
     def test_edit_basic_homepage_optional(self):
         data = dict(description='New description with <em>html</em>!',
                     default_locale='en-US', homepage='')
@@ -1127,6 +1138,7 @@ class TestEdit(test_utils.TestCase):
         eq_(len(divs), 2)
         assert 'restartless' in divs.eq(1).text()
 
+    @requires_mysql
     def test_edit_support(self):
         data = dict(support_email='sjobs@apple.com',
                     support_url='http://apple.com/')
@@ -1158,6 +1170,7 @@ class TestEdit(test_utils.TestCase):
 
             eq_(result, val)
 
+    @requires_mysql
     def test_edit_support_optional_url(self):
         data = dict(support_email='sjobs@apple.com',
                     support_url='')
@@ -1169,6 +1182,7 @@ class TestEdit(test_utils.TestCase):
         for k in data:
             eq_(unicode(getattr(addon, k)), data[k])
 
+    @requires_mysql
     def test_edit_support_optional_email(self):
         data = dict(support_email='',
                     support_url='http://apple.com/')
@@ -1387,11 +1401,13 @@ class TestEdit(test_utils.TestCase):
 
         r = self.client.post(self.get_url('media', True), data_formset)
 
+    @requires_mysql
     def test_edit_media_preview_add(self):
         self.preview_add()
 
         eq_(str(self.get_addon().previews.all()[0].caption), 'hi')
 
+    @requires_mysql
     def test_edit_media_preview_edit(self):
         self.preview_add()
         preview = self.get_addon().previews.all()[0]
@@ -1408,6 +1424,7 @@ class TestEdit(test_utils.TestCase):
         eq_(str(self.get_addon().previews.all()[0].caption), 'bye')
         eq_(len(self.get_addon().previews.all()), 1)
 
+    @requires_mysql
     def test_edit_media_preview_reorder(self):
         self.preview_add(3)
 
@@ -1470,6 +1487,7 @@ class TestEdit(test_utils.TestCase):
         eq_(r.context['form'].errors, {})
         eq_(o.filter(action=amo.LOG.EDIT_PROPERTIES.id).count(), 1)
 
+    @requires_mysql
     def test_technical_on(self):
         # Turn everything on
         data = dict(developer_comments='Test comment!',
@@ -1498,6 +1516,7 @@ class TestEdit(test_utils.TestCase):
         eq_(addon.site_specific, False)
         eq_(addon.view_source, False)
 
+    @requires_mysql
     def test_technical_devcomment_notrequired(self):
         data = dict(developer_comments='',
                     binary='on',
@@ -1540,6 +1559,7 @@ class TestEdit(test_utils.TestCase):
             r = self.client.get(url)
             eq_(pq(r.content)('#l10n-menu').attr('data-default'), 'fr')
 
+    @requires_mysql
     def test_l10n_not_us_id_url(self):
         Addon.objects.get(id=3615).update(default_locale='fr')
         for url in self.get_l10n_urls():
@@ -1629,6 +1649,7 @@ class TestProfileStatusBar(TestProfileBase):
         self.addon.save()
         assert not pq(self.client.get(self.url).content)('#status-bar')
 
+    @requires_mysql
     def test_status_bar_no_contrib(self):
         self.addon.the_reason = self.addon.the_future = '...'
         self.addon.wants_contributions = False
@@ -1637,6 +1658,7 @@ class TestProfileStatusBar(TestProfileBase):
         assert doc('#status-bar')
         eq_(doc('#status-bar button').text(), 'Remove Profile')
 
+    @requires_mysql
     def test_status_bar_with_contrib(self):
         self.addon.the_reason = self.addon.the_future = '...'
         self.addon.wants_contributions = True
@@ -1686,6 +1708,7 @@ class TestProfile(TestProfileBase):
         eq_(doc('label[for=the_reason] .optional').length, 1)
         eq_(doc('label[for=the_future] .optional').length, 1)
 
+    @requires_mysql
     def test_without_contributions_fields_optional(self):
         self.post(the_reason='', the_future='')
         self.check(the_reason='', the_future='')
@@ -1716,6 +1739,7 @@ class TestProfile(TestProfileBase):
         self.client.post(self.url, d)
         eq_(o.filter(action=amo.LOG.EDIT_PROPERTIES.id).count(), 1)
 
+    @requires_mysql
     def test_with_contributions_fields_required(self):
         self.enable_addon_contributions()
 
@@ -1827,6 +1851,7 @@ class TestSubmitStep3(test_utils.TestCase):
         result.update(fs)
         return result
 
+    @requires_mysql
     def test_submit_success(self):
         r = self.client.get(self.url)
         eq_(r.status_code, 200)
@@ -2150,6 +2175,7 @@ class TestSubmitStep5(TestSubmitBase):
                              'the available choices.')
         eq_(self.get_step().step, 5)
 
+    @requires_mysql
     def test_set_eula(self):
         self.get_addon().update(eula=None, privacy_policy=None)
         r = self.client.post(self.url, dict(builtin=3, has_eula=True,
@@ -2227,6 +2253,7 @@ class TestSubmitStep6(TestSubmitBase):
 
 class TestSubmitStep7(TestSubmitBase):
 
+    @requires_mysql
     def test_finish_submitting_addon(self):
         addon = Addon.objects.get(
                         name__localized_string='Delicious Bookmarks')
@@ -2514,6 +2541,7 @@ class TestUpload(files.tests.UploadTest):
         self.assertRedirects(r, url)
 
 
+@requires_mysql
 class TestUploadDetail(files.tests.UploadTest):
     fixtures = ['base/apps', 'base/appversion', 'base/users']
 
@@ -3022,6 +3050,7 @@ class TestCreateAddon(files.tests.UploadTest, test_utils.TestCase):
             ['This add-on name is already in use. '
              'Please choose another.'])
 
+    @requires_mysql
     def test_success(self):
         eq_(Addon.objects.count(), 0)
         r = self.post()
@@ -3041,6 +3070,7 @@ class TestCreateAddon(files.tests.UploadTest, test_utils.TestCase):
         eq_(doc('.platform ul.errorlist').text(),
             'This field is required.')
 
+    @requires_mysql
     def test_one_xpi_for_multiple_platforms(self):
         eq_(Addon.objects.count(), 0)
         r = self.post(platforms=[amo.PLATFORM_MAC,

@@ -15,6 +15,7 @@ import test_utils
 
 from addons.models import Addon
 import amo
+from amo.tests import requires_mysql
 from amo.urlresolvers import reverse
 from devhub.models import ActivityLog
 from editors.helpers import (ViewPendingQueueTable, ReviewHelper, ReviewFiles,
@@ -317,6 +318,7 @@ class TestReviewHelper(test_utils.TestCase):
             self.helper.handler.process_public()
             assert addon.current_version
 
+    @requires_mysql
     def test_nomination_to_public(self):
         for status in NOMINATED_STATUSES:
             self.setup_data(status)
@@ -334,6 +336,7 @@ class TestReviewHelper(test_utils.TestCase):
 
             eq_(self.check_log_count(amo.LOG.APPROVE_VERSION.id), 1)
 
+    @requires_mysql
     def test_nomination_to_preliminary(self):
         for status in NOMINATED_STATUSES:
             self.setup_data(status)
@@ -353,6 +356,7 @@ class TestReviewHelper(test_utils.TestCase):
 
             eq_(self.check_log_count(amo.LOG.PRELIMINARY_VERSION.id), 1)
 
+    @requires_mysql
     def test_nomination_to_sandbox(self):
         for status in NOMINATED_STATUSES:
             self.setup_data(status)
@@ -369,6 +373,7 @@ class TestReviewHelper(test_utils.TestCase):
             assert not os.path.exists(self.file.mirror_file_path)
             eq_(self.check_log_count(amo.LOG.REJECT_VERSION.id), 1)
 
+    @requires_mysql
     def test_nomination_to_super_review(self):
         for status in NOMINATED_STATUSES:
             self.setup_data(status)
@@ -389,6 +394,7 @@ class TestReviewHelper(test_utils.TestCase):
         self.setup_data(amo.STATUS_LITE)
         assert not hasattr(self.helper.handler, 'process_public')
 
+    @requires_mysql
     def test_preliminary_to_preliminary(self):
         for status in PRELIMINARY_STATUSES:
             self.setup_data(status)
@@ -404,6 +410,7 @@ class TestReviewHelper(test_utils.TestCase):
             assert os.path.exists(self.file.mirror_file_path)
             eq_(self.check_log_count(amo.LOG.PRELIMINARY_VERSION.id), 1)
 
+    @requires_mysql
     def test_preliminary_to_sandbox(self):
         for status in PRELIMINARY_STATUSES:
             self.setup_data(status)
@@ -418,6 +425,7 @@ class TestReviewHelper(test_utils.TestCase):
             assert not os.path.exists(self.file.mirror_file_path)
             eq_(self.check_log_count(amo.LOG.REJECT_VERSION.id), 1)
 
+    @requires_mysql
     def test_preliminary_to_super_review(self):
         for status in PRELIMINARY_STATUSES:
             self.setup_data(status)
@@ -429,6 +437,7 @@ class TestReviewHelper(test_utils.TestCase):
             eq_(mail.outbox[0].subject,
                 'Super review requested: Delicious Bookmarks')
 
+    @requires_mysql
     def test_nomination_to_super_review_and_escalate(self):
         # Note we are changing the file status here.
         for file_status in (amo.STATUS_PENDING, amo.STATUS_UNREVIEWED):
@@ -449,6 +458,7 @@ class TestReviewHelper(test_utils.TestCase):
             self.setup_data(status)
             assert not hasattr(self.helper.handler, 'process_public')
 
+    @requires_mysql
     def test_pending_to_sandbox(self):
         for status in PENDING_STATUSES:
             self.setup_data(status)
@@ -463,6 +473,7 @@ class TestReviewHelper(test_utils.TestCase):
             assert not os.path.exists(self.file.mirror_file_path)
             eq_(self.check_log_count(amo.LOG.REJECT_VERSION.id), 1)
 
+    @requires_mysql
     def test_pending_to_super_review(self):
         for status in PENDING_STATUSES:
             self.setup_data(status)

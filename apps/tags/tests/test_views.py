@@ -3,6 +3,7 @@ from nose.tools import eq_
 from pyquery import PyQuery as pq
 import test_utils
 
+from amo.tests import requires_mysql
 from addons.models import Addon
 from tags.models import TagStat
 
@@ -13,6 +14,7 @@ class TestManagement(test_utils.TestCase):
     fixtures = ['base/addon_3615',
                 'tags/tags.json']
 
+    @requires_mysql
     def test_tags_details_view(self):
         """Test that there are some tags being shown on the details page."""
         url = reverse('addons.detail', args=['a3615'])
@@ -87,6 +89,7 @@ class TestXSSURLFail(test_utils.TestCase):
 class TestNoTags(test_utils.TestCase):
     fixtures = ['base/addon_3615']
 
+    @requires_mysql
     def test_tags_no_details_view(self):
         """Test that there is no tag header tags being shown."""
         url = reverse('addons.detail', args=['a3615'])

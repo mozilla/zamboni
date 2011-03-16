@@ -19,6 +19,7 @@ from pyquery import PyQuery as pq
 import amo
 from amo.helpers import absolutify
 from amo.urlresolvers import reverse
+from amo.tests import requires_mysql
 from amo.tests.test_helpers import AbuseBase, AbuseDisabledBase
 from addons.models import Addon, AddonUser, Charity
 from files.models import File
@@ -35,6 +36,7 @@ def norm(s):
     return re.sub(r'[\s]+', ' ', str(s)).strip()
 
 
+@requires_mysql
 class TestHomepage(test_utils.TestCase):
     fixtures = ['base/apps',
                 'base/users',
@@ -111,6 +113,7 @@ class TestHomepage(test_utils.TestCase):
         assert s.strip().startswith('Added'), s
 
 
+@requires_mysql
 class TestPromobox(test_utils.TestCase):
     fixtures = ['addons/ptbr-promobox']
 
@@ -134,6 +137,7 @@ class TestContributeInstalled(test_utils.TestCase):
         eq_(header, [])
         eq_(aux_header, [])
 
+    @requires_mysql
     def test_title(self):
         r = self.client.get(reverse('addons.installed', args=['a592']))
         title = pq(r.content)('title').text()
@@ -259,6 +263,7 @@ class TestContribute(test_utils.TestCase):
             assert(redirect_url.find(param + '=') > -1), \
                    "param [%s] not found" % param
 
+    @requires_mysql
     def test_redirect_params_common(self):
         """Test for the common values that do not change based on type,
            Check that they have expected values"""
@@ -386,11 +391,13 @@ class TestDeveloperPages(test_utils.TestCase):
                 'addons/addon_228106_info+dev+bio.json',
                 'addons/addon_228107_multiple-devs.json']
 
+    @requires_mysql
     def test_meet_the_dev_title(self):
         r = self.client.get(reverse('addons.meet', args=['a592']))
         title = pq(r.content)('title').text()
         eq_(title[:31], 'Meet the Gmail S/MIME Developer')
 
+    @requires_mysql
     def test_roadblock_title(self):
         r = self.client.get(reverse('addons.meet', args=['a592']))
         title = pq(r.content)('title').text()
@@ -401,6 +408,7 @@ class TestDeveloperPages(test_utils.TestCase):
         button = pq(r.content)('.install-button a.button').attr('href')
         assert button.endswith('?src=developers'), button
 
+    @requires_mysql
     def test_nl2br_info(self):
         r = self.client.get(reverse('addons.meet', args=['a228106']))
         eq_(r.status_code, 200)
@@ -413,6 +421,7 @@ class TestDeveloperPages(test_utils.TestCase):
         eq_(author_parts[2],
             'Future: This is line one.<br/><br/>This is line two')
 
+    @requires_mysql
     def test_nl2br_info_for_multiple_devs(self):
         # Get an Add-on that has multiple developers,
         # which will trigger the else block in the template.
@@ -534,6 +543,7 @@ class TestDetailPage(test_utils.TestCase):
         eq_(response.status_code, 200)
         eq_(response.context['addon'].id, 15663)
 
+    @requires_mysql
     def test_review_microdata_extension(self):
         a = Addon.objects.get(id=3615)
         a.name = '<script>alert("fff")</script>'
@@ -543,6 +553,7 @@ class TestDetailPage(test_utils.TestCase):
         assert '&lt;script&gt;alert("fff")&lt;/script&gt;' in html
         assert '<script>' not in html
 
+    @requires_mysql
     def test_review_microdata_personas(self):
         a = Addon.objects.get(id=15663)
         a.name = '<script>alert("fff")</script>'
@@ -659,6 +670,7 @@ class TestDetailPage(test_utils.TestCase):
                                    follow=False)
         eq_(response.status_code, 200)
 
+    @requires_mysql
     def test_external_urls(self):
         """Check that external URLs are properly escaped."""
         addon = Addon.objects.get(id=3615)
@@ -678,6 +690,7 @@ class TestDetailPage(test_utils.TestCase):
         doc = pq(response.content)
         eq_(doc('.privacy-policy').length, 0)
 
+    @requires_mysql
     def test_privacy_policy(self):
         addon = Addon.objects.get(id=3615)
         addon.privacy_policy = 'foo bar'
@@ -689,6 +702,7 @@ class TestDetailPage(test_utils.TestCase):
         privacy_url = reverse('addons.privacy', args=[addon.slug])
         assert doc('.privacy-policy').attr('href').endswith(privacy_url)
 
+    @requires_mysql
     def test_simple_html_is_rendered_in_privacy(self):
         addon = Addon.objects.get(id=3615)
         addon.privacy_policy = """
@@ -720,6 +734,7 @@ class TestDetailPage(test_utils.TestCase):
         eq_(norm(doc(".policy-statement ol li:first")),
             "<li>papparapara2</li>")
 
+    @requires_mysql
     def test_evil_html_is_not_rendered_in_privacy(self):
         addon = Addon.objects.get(id=3615)
         addon.privacy_policy = """
@@ -818,6 +833,7 @@ class TestDetailPage(test_utils.TestCase):
         assert any(th.text.strip().lower() == 'works with'
                    for th in headings)
 
+    @requires_mysql
     def test_show_profile(self):
         addon = Addon.objects.get(id=3615)
         url = reverse('addons.detail', args=[addon.slug])
@@ -990,6 +1006,7 @@ class TestEulaPolicyRedirects(test_utils.TestCase):
         assert (response['Location'].find('/addon/592/privacy/') != -1)
 
 
+@requires_mysql
 def test_button_caching():
     """The button popups should be cached for a long time."""
     # Get the url from a real page so it includes the build id.
@@ -1010,6 +1027,7 @@ def test_unicode_redirect():
     eq_(response.status_code, 301)
 
 
+@requires_mysql
 class TestEula(test_utils.TestCase):
     fixtures = ['addons/eula+contrib-addon', 'base/apps']
 
@@ -1111,6 +1129,7 @@ class TestAddonSharing(test_utils.TestCase):
     fixtures = ['base/apps',
                 'base/addon_3615']
 
+    @requires_mysql
     def test_redirect_sharing(self):
         addon = Addon.objects.get(id=3615)
         r = self.client.get(reverse('addons.share', args=['a3615']),
@@ -1188,6 +1207,7 @@ class TestMobile(test_utils.TestCase):
 
 class TestMobileHome(TestMobile):
 
+    @requires_mysql
     def test_addons(self):
         r = self.client.get('/', follow=True)
         eq_(r.status_code, 200)

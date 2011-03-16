@@ -54,14 +54,23 @@ def update_appsupport(ids):
             else:
                 min_, max_ = appver.min.version_int, appver.max.version_int
             apps.append((addon.id, app.id, min_, max_))
-    s = ','.join('(%s, %s, %s, %s, NOW(), NOW())' % x for x in apps)
+    if 'mysql' in connection.settings_dict['ENGINE']:
+        NOW = 'NOW()'
+    elif 'sqlite' in connection.settings_dict['ENGINE']:
+        NOW = 'current_time'
+    else:
+        raise NotImplementedError('Not supported: %s' %
+                                  connection.settings_dict['ENGINE'])
+    cols = [a + (NOW, NOW) for a in apps]
+    insert_vals = ('(%s, %s, %s, %s, %s, %s)' % c for c in cols)
 
     if not apps:
         return
 
     cursor = connection.cursor()
     cursor.execute(delete % ','.join(map(str, ids)))
-    cursor.execute(insert % s)
+    for val in insert_vals:
+        cursor.execute(insert % val)
 
     # All our updates were sql, so invalidate manually.
     Addon.objects.invalidate(*addons)

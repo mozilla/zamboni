@@ -11,6 +11,7 @@ from pyquery import PyQuery
 
 import amo
 import files.tests
+from amo.tests import requires_mysql
 from amo.urlresolvers import reverse
 from addons.models import Addon
 from addons.tests.test_views import TestMobile
@@ -267,6 +268,7 @@ class TestViews(test_utils.TestCase):
 class TestFeeds(test_utils.TestCase):
     fixtures = ['addons/eula+contrib-addon', 'base/apps']
 
+    @requires_mysql
     def test_feed_elements_present(self):
         """specific elements are present and reasonably well formed"""
         url = reverse('addons.versions.rss', args=['a11730'])
@@ -525,6 +527,7 @@ class TestVersionFromUpload(files.tests.UploadTest, test_utils.TestCase):
             AppVersion.objects.create(application_id=1, version=version)
 
 
+@requires_mysql
 class TestExtensionVersionFromUpload(TestVersionFromUpload):
     filename = 'extension.xpi'
 
@@ -611,6 +614,7 @@ class TestSearchVersionFromUpload(TestVersionFromUpload):
                                       [self.platform])
         eq_(version.version, self.now)
 
+    @requires_mysql
     def test_file_name(self):
         version = Version.from_upload(self.upload, self.addon,
                                       [self.platform])

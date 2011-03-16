@@ -5,6 +5,7 @@ from nose.tools import eq_
 
 import amo.models
 from amo.models import manual_order
+from amo.tests import requires_mysql
 from amo import models as context
 from addons.models import Addon
 
@@ -13,6 +14,7 @@ class ManualOrderTest(TestCase):
     fixtures = ('base/apps', 'base/addon_3615', 'base/addon_5299_gcal',
                 'base/addon_40')
 
+    @requires_mysql
     def test_ordering(self):
         """Given a specific set of primary keys, assure that we return addons
         in that order."""

@@ -14,7 +14,7 @@ import test_utils
 
 import amo
 from amo.urlresolvers import reverse
-from amo.tests import formset, initial
+from amo.tests import formset, initial, requires_mysql
 from addons.models import Addon, AddonUser
 from applications.models import Application
 from devhub.models import ActivityLog
@@ -45,6 +45,7 @@ class EditorTest(test_utils.TestCase):
         return Review.objects.create(user=u, addon=a)
 
 
+@requires_mysql
 class TestEventLog(EditorTest):
     def setUp(self):
         self.login_as_editor()
@@ -89,6 +90,7 @@ class TestEventLog(EditorTest):
         eq_(len(doc('tbody tr')), 30)
 
 
+@requires_mysql
 class TestEventLogDetail(TestEventLog):
     def test_me(self):
         id = ActivityLog.objects.editor_events()[0].id
@@ -96,6 +98,7 @@ class TestEventLogDetail(TestEventLog):
         eq_(r.status_code, 200)
 
 
+@requires_mysql
 class TestReviewLog(EditorTest):
     def setUp(self):
         self.login_as_editor()
@@ -133,6 +136,7 @@ class TestReviewLog(EditorTest):
         eq_(doc('tbody tr.hide').eq(0).text(), 'youwin')
 
 
+@requires_mysql
 class TestHome(EditorTest):
     """Test the page at /editors."""
     def setUp(self):
@@ -209,6 +213,7 @@ class TestHome(EditorTest):
         eq_(name, self.user.display_name)
 
 
+@requires_mysql
 class QueueTest(EditorTest):
     fixtures = ['base/users']
 
@@ -236,6 +241,7 @@ class QueueTest(EditorTest):
         self.versions[unicode(a['addon'].name)] = a['version']
 
 
+@requires_mysql
 class TestQueueBasics(QueueTest):
 
     def test_only_viewable_by_editor(self):
@@ -319,6 +325,7 @@ class TestQueueBasics(QueueTest):
             'Preliminary Reviews (2) Moderated Reviews (0)')
 
 
+@requires_mysql
 class TestPendingQueue(QueueTest):
 
     def test_results(self):
@@ -345,6 +352,7 @@ class TestPendingQueue(QueueTest):
             reverse('editors.queue_pending'))
 
 
+@requires_mysql
 class TestNominatedQueue(QueueTest):
 
     def test_results(self):
@@ -371,6 +379,7 @@ class TestNominatedQueue(QueueTest):
             reverse('editors.queue_nominated'))
 
 
+@requires_mysql
 class TestPreliminaryQueue(QueueTest):
 
     def test_results(self):
@@ -397,6 +406,7 @@ class TestPreliminaryQueue(QueueTest):
             reverse('editors.queue_prelim'))
 
 
+@requires_mysql
 class TestModeratedQueue(QueueTest):
     fixtures = ['base/users', 'base/apps', 'reviews/dev-reply.json']
 
@@ -507,6 +517,7 @@ class TestModeratedQueue(QueueTest):
             reverse('editors.queue_moderated'))
 
 
+@requires_mysql
 class SearchTest(EditorTest):
 
     def setUp(self):
@@ -523,6 +534,7 @@ class SearchTest(EditorTest):
         return r
 
 
+@requires_mysql
 class TestQueueSearch(SearchTest):
     fixtures = ('base/users', 'base/apps', 'base/appversion')
 
@@ -712,6 +724,7 @@ class TestQueueSearch(SearchTest):
              ['1.0', '1.0']])
 
 
+@requires_mysql
 class TestQueueSearchVersionSpecific(SearchTest):
 
     def setUp(self):
@@ -753,6 +766,7 @@ class TestQueueSearchVersionSpecific(SearchTest):
                                 'Unexpected results: %r' % addons)
 
 
+@requires_mysql
 class ReviewBase(QueueTest):
     def setUp(self):
         super(ReviewBase, self).setUp()
@@ -763,6 +777,7 @@ class ReviewBase(QueueTest):
         self.url = reverse('editors.review', args=[self.version.pk])
 
 
+@requires_mysql
 class TestReview(ReviewBase):
     def setUp(self):
         super(TestReview, self).setUp()
@@ -825,6 +840,7 @@ class TestReview(ReviewBase):
         eq_(response.status_code, 404)
 
 
+@requires_mysql
 class TestReviewPreliminary(ReviewBase):
 
     def get_addon(self):
@@ -915,6 +931,7 @@ class TestReviewPreliminary(ReviewBase):
             [v.status for v in version.files.all().order_by('status')])
 
 
+@requires_mysql
 class TestEditorMOTD(EditorTest):
 
     def test_change_motd(self):

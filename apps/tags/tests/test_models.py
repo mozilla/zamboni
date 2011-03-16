@@ -1,6 +1,7 @@
 from nose.tools import eq_
 import test_utils
 
+from amo.tests import requires_mysql
 from addons.models import Addon
 from tags.models import AddonTag, Tag, TagStat
 from tags.tasks import clean_tag
@@ -8,6 +9,7 @@ from tags.tasks import clean_tag
 
 class TestTagManager(test_utils.TestCase):
 
+    @requires_mysql
     def test_not_blacklisted(self):
         """Make sure Tag Manager filters right for not blacklisted tags."""
         tag1 = Tag(tag_text='abc', blacklisted=False)
@@ -31,6 +33,7 @@ class TestManagement(test_utils.TestCase):
         self.addon = Addon.objects.get(pk=3615)
         self.another = Addon.objects.get(pk=5369)
 
+    @requires_mysql
     def test_clean_tags(self):
         start = Tag.objects.count()
         caps = Tag.objects.create(tag_text='Sun')
@@ -43,6 +46,7 @@ class TestManagement(test_utils.TestCase):
         clean_tag(space.pk)
         eq_(Tag.objects.count(), start)
 
+    @requires_mysql
     def test_clean_addons_tags(self):
         space = Tag.objects.create(tag_text='  Sun')
         start = self.addon.tags.count()

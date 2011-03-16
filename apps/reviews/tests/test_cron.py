@@ -2,6 +2,7 @@ import mock
 from nose.tools import eq_, assert_almost_equal
 import test_utils
 
+from amo.tests import requires_mysql
 from addons.models import Addon
 from reviews import cron, tasks
 from reviews.models import Review
@@ -44,14 +45,17 @@ class TestDenormalization(test_utils.TestCase):
         r.delete()
         self._check()
 
+    @requires_mysql
     def test_addon_review_aggregates(self):
         tasks.addon_review_aggregates(72, 3)
         self._check_addon()
 
+    @requires_mysql
     def test_cron_review_aggregate(self):
         cron.addon_reviews_ratings()
         self._check_addon()
 
+    @requires_mysql
     def test_deleted_reviews(self):
         "If all reviews are deleted, reviews and ratings should be cleared."
         tasks.addon_review_aggregates(72, 3)

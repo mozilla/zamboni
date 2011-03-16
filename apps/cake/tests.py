@@ -8,12 +8,14 @@ from test_utils import TestCase
 from pyquery import PyQuery as pq
 
 import amo
+from amo.tests import requires_mysql
 from users.models import UserProfile
 from .backends import SessionBackend
 from .models import Session
 from .helpers import cake_csrf_token, remora_url
 
 
+@requires_mysql
 class CakeTestCase(TestCase):
 
     fixtures = ['cake/sessions', 'base/global-stats']

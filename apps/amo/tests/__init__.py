@@ -1,4 +1,10 @@
+import inspect
+import functools
+import types
+
+from django.db import connection
 from django import forms
+from nose.exc import SkipTest
 
 
 def formset(*args, **kw):
@@ -36,3 +42,35 @@ def initial(form):
     return data
 
 
+_using_mysql = 'mysql' in connection.settings_dict['ENGINE']
+
+
+def _func_requires_mysql(func):
+    @functools.wraps(func)
+    def wrapper(*args, **kw):
+        if not _using_mysql:
+            raise SkipTest('Requires MySQL')
+        return func(*args, **kw)
+    return wrapper
+
+
+def requires_mysql(ob):
+    """class or function decorator to skip when not running tests in mysql."""
+    if inspect.isclass(ob):
+        cls = ob
+        if not _using_mysql:
+            cls.fixtures = [] # don't load fixtures
+            to_swap = {}
+            for k, v in cls.__dict__.items():
+                if not k.startswith(('test', 'setUp',
+                                     'tearDown', 'setUpClass')):
+                    continue
+                to_swap[k] = v
+            for k in to_swap:
+                @functools.wraps(to_swap[k])
+                def skipper(*args,**kw):
+                    raise SkipTest('Requires MySQL')
+                setattr(cls, k, skipper)
+        return cls
+    else:
+        return _func_requires_mysql(ob)

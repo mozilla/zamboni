@@ -8,6 +8,7 @@ import jinja2
 from nose.tools import eq_
 from test_utils import ExtraAppTestCase, trans_eq
 
+from amo.tests import requires_mysql
 from testapp.models import TranslatedModel, UntranslatedModel, FancyModel
 from translations.models import (Translation, PurifiedTranslation,
                                  TranslationSequence)
@@ -42,6 +43,7 @@ class TranslationSequenceTestCase(test.TestCase):
         assert newtrans.id > 0, (
             'Empty translation table should still generate an ID.')
 
+    @requires_mysql
     def test_single_translation_sequence(self):
         """Make sure we only ever have one translation sequence."""
         TranslationSequence.objects.all().delete()
@@ -61,6 +63,7 @@ class TranslationSequenceTestCase(test.TestCase):
             'Translation sequence needs to keep increasing.')
 
 
+@requires_mysql
 class TranslationTestCase(ExtraAppTestCase):
     fixtures = ['testapp/test_models.json']
     extra_apps = ['translations.tests.testapp']

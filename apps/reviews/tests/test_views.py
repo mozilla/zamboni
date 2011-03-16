@@ -1,6 +1,7 @@
 from nose.tools import eq_
 import test_utils
 
+from amo.tests import requires_mysql
 from amo.urlresolvers import reverse
 from access.models import GroupUser
 from addons.tests.test_views import TestMobile
@@ -144,6 +145,7 @@ class TestCreate(ReviewTest):
                              reverse('reviews.detail', args=['a1865', 218207]))
         eq_(self.qs.filter(reply_to=218207).count(), 1)
 
+    @requires_mysql
     def test_double_reply(self):
         self.client.login(username='trev@adblockplus.org', password='password')
         url = reverse('reviews.reply', args=['a1865', 218207])
@@ -160,6 +162,7 @@ class TestEdit(ReviewTest):
     def setUp(self):
         self.client.login(username='root_x@ukr.net', password='password')
 
+    @requires_mysql
     def test_edit(self):
         url = reverse('reviews.edit', args=['a1865', 218207])
         r = self.client.post(url, {'rating': 2, 'body': 'woo woo'},
@@ -173,6 +176,7 @@ class TestEdit(ReviewTest):
                              X_REQUESTED_WITH='XMLHttpRequest')
         eq_(r.status_code, 403)
 
+    @requires_mysql
     def test_edit_reply(self):
         self.client.login(username='trev@adblockplus.org', password='password')
         url = reverse('reviews.edit', args=['a1865', 218468])

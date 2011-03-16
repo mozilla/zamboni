@@ -9,6 +9,7 @@ from nose.tools import eq_, assert_raises
 from pyquery import PyQuery as pq
 
 import amo
+from amo.tests import requires_mysql
 from addons.models import Addon
 from amo.urlresolvers import reverse
 from bandwagon.models import Collection
@@ -70,10 +71,12 @@ def test_sphinx_timeout(sphinx_mock):
 class CollectionsSearchTest(SphinxTestCase):
     fixtures = ('base/collection_57181', 'base/apps',)
 
+    @requires_mysql
     def test_query(self):
         r = cquery("")
         assert r.total > 0
 
+    @requires_mysql
     def test_sort_good(self):
         r = cquery("", sort='weekly')
         weekly = [c.weekly_subscribers for c in r]
@@ -82,6 +85,7 @@ class CollectionsSearchTest(SphinxTestCase):
     def test_sort_bad(self):
         assert_raises(SearchError, cquery, '', sort='fffuuu')
 
+    @requires_mysql
     def test_zero_results(self):
         r = query("ffffffffffffffffffffuuuuuuuuuuuuuuuuuuuu")
         eq_(r, [])
@@ -96,6 +100,7 @@ class CollectionsPrivateSearchTest(SphinxTestCase):
         c.save()
         super(CollectionsPrivateSearchTest, self).setUp()
 
+    @requires_mysql
     def test_query(self):
         r = cquery("")
         eq_(r, [], "Collection shouldn't show up.")
@@ -134,6 +139,7 @@ class BadSortOptionTest(test_utils.TestCase):
         assert_raises(SearchError, lambda: query('xxx', sort="upsidedown"))
 
 
+@requires_mysql
 class SearchTest(SphinxTestCase):
 
     fixtures = ('base/addon_3615', 'base/addon_5369', 'base/addon_592',
@@ -254,6 +260,7 @@ class SearchTest(SphinxTestCase):
         eq_(query("bookmarking")[0].id, 3615)  # Should get us Delicious
 
 
+@requires_mysql
 class SearchStatusTest(SphinxTestCase):
     fixtures = ('base/addon_3615', 'base/addon_5369', 'base/addon_592',
                 'base/addon_5579', 'base/addon_40', 'search/560618-alpha-sort',
@@ -290,6 +297,7 @@ class SearchStatusTest(SphinxTestCase):
         eq_(ids, [5579, 3615, 5369])
 
 
+@requires_mysql
 class RankingTest(SphinxTestCase):
     """This test assures that we don't regress our rankings."""
 

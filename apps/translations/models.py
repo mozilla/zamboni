@@ -12,6 +12,12 @@ from amo import urlresolvers
 from . import utils
 
 
+_id = 0
+def gen_id():
+    globals()['_id'] += 1
+    return _id
+
+
 class Translation(amo.models.ModelBase):
     """
     Translation model.
@@ -78,20 +84,23 @@ class Translation(amo.models.ModelBase):
         ``translations_seq``.  Otherwise, the id will be used to add strings to
         an existing translation.
         """
-        if id is None:
-            # Get a sequence key for the new translation.
-            cursor = connection.cursor()
-            cursor.execute("""UPDATE translations_seq
-                              SET id=LAST_INSERT_ID(id + 1)""")
+        if 'mysql' in connection.settings_dict['ENGINE']:
+            if id is None:
+                # Get a sequence key for the new translation.
+                cursor = connection.cursor()
+                cursor.execute("""UPDATE translations_seq
+                                  SET id=LAST_INSERT_ID(id + 1)""")
 
-            # The sequence table should never be empty. But alas, if it is,
-            # let's fix it.
-            if not cursor.rowcount > 0:
-                cursor.execute("""INSERT INTO translations_seq (id)
-                                  VALUES(LAST_INSERT_ID(id + 1))""")
+                # The sequence table should never be empty. But alas, if it is,
+                # let's fix it.
+                if not cursor.rowcount > 0:
+                    cursor.execute("""INSERT INTO translations_seq (id)
+                                      VALUES(LAST_INSERT_ID(id + 1))""")
 
-            cursor.execute('SELECT LAST_INSERT_ID() FROM translations_seq')
-            id = cursor.fetchone()[0]
+                cursor.execute('SELECT LAST_INSERT_ID() FROM translations_seq')
+                id = cursor.fetchone()[0]
+        else:
+            id = gen_id()
 
         # Update if one exists, otherwise create a new one.
         q = {'id': id, 'locale': locale}

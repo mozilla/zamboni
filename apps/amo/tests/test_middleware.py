@@ -7,9 +7,11 @@ from pyquery import PyQuery as pq
 from test_utils import TestCase, RequestFactory
 
 from amo.urlresolvers import reverse
+from amo.tests import requires_mysql
 from zadmin.models import Config, _config_cache
 
 
+@requires_mysql
 def test_no_vary_cookie():
     # We don't break good usage of Vary.
     response = test.Client().get('/')
@@ -35,6 +37,8 @@ def test_trailing_slash_middleware():
 
 
 class AdminMessageTest(TestCase):
+
+    @requires_mysql
     def test_message(self):
         c = Config()
         c.key = 'site_notice'

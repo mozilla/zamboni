@@ -15,6 +15,7 @@ import api
 import api.utils
 from addons.models import Addon
 from amo import helpers
+from amo.tests import requires_mysql
 from amo.urlresolvers import reverse
 from search.tests import SphinxTestCase
 from search.utils import stop_sphinx
@@ -90,6 +91,7 @@ class ControlCharacterTest(TestCase):
         self.assertNotContains(response, '')
 
 
+@requires_mysql
 class StripHTMLTest(TestCase):
     fixtures = ('base/addon_3615',)
 
@@ -112,6 +114,7 @@ class StripHTMLTest(TestCase):
         eq_(doc('description').html(), 'FFFFUUUU')
 
 
+@requires_mysql
 class APITest(TestCase):
     fixtures = ['base/apps', 'base/addon_3615', 'base/addon_4664_twitterbar',
                 'base/addon_5299_gcal']
@@ -353,6 +356,7 @@ class APITest(TestCase):
     test_sphinx_off.sphinx = True
 
 
+@requires_mysql
 class ListTest(TestCase):
     """Tests the list view with various urls."""
     fixtures = ['base/apps', 'base/addon_3615', 'base/featured']
@@ -475,6 +479,7 @@ class SeamonkeyFeaturedTest(TestCase):
         eq_(response.context['addons'], [])
 
 
+@requires_mysql
 class SearchTest(SphinxTestCase):
     fixtures = ('base/apps', 'base/addon_6113', 'base/addon_40',
                 'base/addon_3615', 'base/addon_6704_grapple',

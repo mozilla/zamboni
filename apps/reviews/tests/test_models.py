@@ -4,6 +4,7 @@ from django.utils import translation
 import test_utils
 from nose.tools import eq_
 
+from amo.tests import requires_mysql
 from reviews import tasks
 from reviews.models import Review, GroupedRating
 
@@ -11,6 +12,7 @@ from reviews.models import Review, GroupedRating
 class TestReviewModel(test_utils.TestCase):
     fixtures = ['base/apps', 'reviews/test_models.json']
 
+    @requires_mysql
     def test_translations(self):
         translation.activate('en-US')
 

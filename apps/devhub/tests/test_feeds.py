@@ -4,6 +4,7 @@ from nose.tools import eq_
 from pyquery import PyQuery as pq
 
 import amo
+from amo.tests import requires_mysql
 from amo.urlresolvers import reverse
 from devhub.models import RssKey
 from devhub.tests.test_views import HubTest
@@ -194,6 +195,7 @@ class TestActivity(HubTest):
         r = self.get_response()
         eq_(r.redirect_chain[0][1], 302)
 
+    @requires_mysql
     def test_xss_addon(self):
         self.addon.name = ("<script>alert('Buy more Diet Mountain Dew.')"
                            '</script>')
@@ -204,6 +206,7 @@ class TestActivity(HubTest):
         assert '<script>' not in unicode(doc), 'XSS FTL'
         assert '&lt;script&gt;' in unicode(doc), 'XSS FTL'
 
+    @requires_mysql
     def test_xss_collections(self):
         self.log_collection(1, "<script>alert('v1@gra for u')</script>")
         doc = self.get_pq()

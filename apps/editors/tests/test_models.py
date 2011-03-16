@@ -5,6 +5,7 @@ from nose.tools import eq_
 import test_utils
 
 import amo
+from amo.tests import requires_mysql
 from addons.models import Addon
 from versions.models import Version, ApplicationsVersions, VersionSummary
 from files.models import Platform, File
@@ -59,6 +60,7 @@ def create_search_ext(name, version_str, addon_status, file_status):
     return ad
 
 
+@requires_mysql
 class TestQueue(test_utils.TestCase):
     """Tests common attributes and coercions that each view must support."""
     __test__ = False # this is an abstract test case
@@ -111,6 +113,7 @@ class TestQueue(test_utils.TestCase):
         eq_(self.Queue.objects.all().count(), 2)
 
 
+@requires_mysql
 class TestPendingQueue(TestQueue):
     __test__ = True
     Queue = ViewPendingQueue
@@ -134,6 +137,7 @@ class TestPendingQueue(TestQueue):
         assert row.waiting_time_hours is not None
 
 
+@requires_mysql
 class TestFullReviewQueue(TestQueue):
     __test__ = True
     Queue = ViewFullReviewQueue
@@ -174,6 +178,7 @@ class TestFullReviewQueue(TestQueue):
         assert row.waiting_time_hours is not None
 
 
+@requires_mysql
 class TestPreliminaryQueue(TestQueue):
     __test__ = True
     Queue = ViewPreliminaryQueue

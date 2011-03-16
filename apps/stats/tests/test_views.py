@@ -3,6 +3,7 @@ import csv
 import test_utils
 from nose.tools import eq_
 
+from amo.tests import requires_mysql
 from amo.urlresolvers import reverse
 from stats import views
 
@@ -58,6 +59,7 @@ class TestSeriesBase(test_utils.TestCase):
                 yield (view, args)
 
 
+@requires_mysql
 class TestSeriesSecurity(TestSeriesBase):
     """Tests to make sure all restricted data remains restricted."""
 
@@ -94,6 +96,7 @@ class TestSeriesSecurity(TestSeriesBase):
                 'unexpected http status for %s' % view)
 
 
+@requires_mysql
 class TestCSVs(TestSeriesBase):
     """Tests for CSV output of all known series views."""
     first_row = 5
@@ -276,6 +279,7 @@ class TestCSVs(TestSeriesBase):
         eq_(rows[self.first_row], [])  # There is no data
 
 
+@requires_mysql
 class TestCacheControl(TestSeriesBase):
     """Tests we set cache control headers"""
 

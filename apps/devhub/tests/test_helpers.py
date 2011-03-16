@@ -11,6 +11,7 @@ from pyquery import PyQuery as pq
 
 import amo
 from amo.urlresolvers import reverse
+from amo.tests import requires_mysql
 from amo.tests.test_helpers import render
 from addons.models import Addon
 from devhub import helpers
@@ -159,6 +160,7 @@ class TestDisplayUrl(unittest.TestCase):
             self.raw_url)
 
 
+@requires_mysql
 class TestDevFilesStatus(test_utils.TestCase):
 
     def setUp(self):

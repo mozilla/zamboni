@@ -15,6 +15,7 @@ import path
 import test_utils
 from nose.tools import eq_
 
+from amo.tests import requires_mysql
 import amo.utils
 from addons.models import Addon
 from applications.models import Application, AppVersion
@@ -160,15 +161,18 @@ class TestFile(test_utils.TestCase):
         f = File.objects.get(id=67442)
         eq_(f.eula_url(), '/en-US/firefox/addon/3615/eula/67442')
 
+    @requires_mysql
     def test_generate_filename(self):
         f = File.objects.get(id=67442)
         eq_(f.generate_filename(), 'delicious_bookmarks-2.1.072-fx.xpi')
 
+    @requires_mysql
     def test_generate_filename_platform_specific(self):
         f = File.objects.get(id=67442)
         f.platform_id = amo.PLATFORM_MAC.id
         eq_(f.generate_filename(), 'delicious_bookmarks-2.1.072-fx-mac.xpi')
 
+    @requires_mysql
     def test_generate_filename_many_apps(self):
         f = File.objects.get(id=67442)
         f.version.compatible_apps = (amo.FIREFOX, amo.THUNDERBIRD)
@@ -193,6 +197,7 @@ class TestFile(test_utils.TestCase):
         assert os.path.exists(f.mirror_file_path)
 
 
+@requires_mysql
 class TestParseXpi(test_utils.TestCase):
     fixtures = ['base/apps']
 
@@ -300,6 +305,7 @@ class TestParseXpi(test_utils.TestCase):
         eq_(result['type'], amo.ADDON_LPAPP)
 
 
+@requires_mysql
 class TestParseAlternateXpi(test_utils.TestCase):
     # This install.rdf is completely different from our other xpis.
     fixtures = ['base/apps']
@@ -478,6 +484,7 @@ class TestFileFromUpload(UploadTest):
         f = File.from_upload(upload, self.version, self.platform)
         eq_(f.size, 1)
 
+    @requires_mysql
     def test_beta_version_non_public(self):
         # Only public add-ons can get beta versions.
         upload = self.upload('beta-extension')
@@ -486,6 +493,7 @@ class TestFileFromUpload(UploadTest):
         f = File.from_upload(upload, self.version, self.platform, data)
         eq_(f.status, amo.STATUS_UNREVIEWED)
 
+    @requires_mysql
     def test_beta_version(self):
         upload = self.upload('beta-extension')
         data = parse_addon(upload.path)

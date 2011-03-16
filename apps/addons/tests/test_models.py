@@ -17,6 +17,7 @@ import amo
 import files.tests
 from amo import set_user
 from amo.signals import _connect, _disconnect
+from amo.tests import requires_mysql
 from addons.models import (Addon, AddonCategory, AddonDependency,
                            AddonRecommendation, AddonType, BlacklistedGuid,
                            Category, Charity, Feature, FrozenAddon, Persona,
@@ -265,6 +266,7 @@ class TestAddonModels(test_utils.TestCase):
 
         assert a.is_category_featured(amo.FIREFOX, 'en-US')
 
+    @requires_mysql
     def test_has_full_profile(self):
         """Test if an add-on's developer profile is complete (public)."""
         addon = lambda: Addon.objects.get(pk=3615)
@@ -284,6 +286,7 @@ class TestAddonModels(test_utils.TestCase):
         a.save()
         assert not addon().has_full_profile()
 
+    @requires_mysql
     def test_has_profile(self):
         """Test if an add-on's developer profile is (partially or entirely)
         completed.
@@ -306,6 +309,7 @@ class TestAddonModels(test_utils.TestCase):
         a.save()
         assert not addon().has_profile()
 
+    @requires_mysql
     def test_has_eula(self):
         addon = lambda: Addon.objects.get(pk=3615)
         assert addon().has_eula

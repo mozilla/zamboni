@@ -14,6 +14,7 @@ from pyquery import PyQuery as pq
 import test_utils
 
 from addons.models import Addon
+from amo.tests import requires_mysql
 from amo.urlresolvers import reverse
 from amo.pyquery_wrapper import PyQuery
 from stats.models import SubscriptionEvent, Contribution
@@ -21,6 +22,7 @@ from stats.models import SubscriptionEvent, Contribution
 URL_ENCODED = 'application/x-www-form-urlencoded'
 
 
+@requires_mysql
 def test_login_link():
     "Test that the login link encodes parameters correctly."
     r = test.Client().get('/?your=mom', follow=True)
@@ -64,6 +66,7 @@ def test_404_app_links():
         assert href.startswith('/en-US/thunderbird'), href
 
 
+@requires_mysql
 class TestStuff(test_utils.TestCase):
     fixtures = ('base/users', 'base/global-stats', 'base/configs',)
 
@@ -238,6 +241,7 @@ class TestEmbeddedPaymentsPaypal(test_utils.TestCase):
         eq_(response.content, 'Contribution not found')
 
 
+@requires_mysql
 def test_jsi18n_caching():
     """The jsi18n catalog should be cached for a long time."""
     # Get the url from a real page so it includes the build id.
@@ -252,12 +256,14 @@ def test_jsi18n_caching():
     assert (expires - datetime.now()).days >= 365
 
 
+@requires_mysql
 def test_dictionaries_link():
     doc = pq(test.Client().get('/', follow=True).content)
     link = doc('#categoriesdropdown a[href*="language-tools"]')
     eq_(link.text(), 'Dictionaries & Language Packs')
 
 
+@requires_mysql
 def test_remote_addr():
     """Make sure we're setting REMOTE_ADDR from X_FORWARDED_FOR."""
     client = test.Client()
@@ -278,6 +284,7 @@ def test_opensearch():
     eq_(e.text, "Firefox Add-ons")
 
 
+@requires_mysql
 def test_language_selector():
     doc = pq(test.Client().get('/en-US/firefox/').content)
     eq_(doc('form.languages option[selected]').attr('value'), 'en-us')

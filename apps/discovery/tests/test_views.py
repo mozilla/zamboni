@@ -10,6 +10,7 @@ import test_utils
 
 import amo
 import addons.signals
+from amo.tests import requires_mysql
 from amo.urlresolvers import reverse
 from addons.models import Addon
 from applications.models import Application, AppVersion
@@ -55,6 +56,7 @@ class TestRecs(test_utils.TestCase):
             addons.signals.version_changed.send(sender=addon)
         Addon.objects.update(status=amo.STATUS_PUBLIC, disabled_by_user=False)
 
+    @requires_mysql
     def test_min_max_appversion(self):
         # These version numbers are hardcoded for speed, make sure the
         # assumption is correct.
@@ -83,10 +85,12 @@ class TestRecs(test_utils.TestCase):
                                     content_type='application/json')
         eq_(response.status_code, 400)
 
+    @requires_mysql
     def test_get_addon_ids(self):
         ids = set(views.get_addon_ids(self.guids))
         eq_(ids, set(self.ids))
 
+    @requires_mysql
     def test_get_synced_collection(self):
         # Get a fresh synced collection.
         c = views.get_synced_collection(self.ids, 'token')
@@ -104,6 +108,7 @@ class TestRecs(test_utils.TestCase):
         eq_(list(c.token_set.values_list('token', flat=True)),
             ['token', 'next'])
 
+    @requires_mysql
     def test_get_synced_collection_with_dupes(self):
         """It shouldn't happen, but make sure we handled synced dupes."""
         one = SyncedCollection.objects.create()
@@ -161,6 +166,7 @@ class TestRecs(test_utils.TestCase):
         eq_(ids, Recs.expected_recs()[1:10])
         assert unpublic not in ids
 
+    @requires_mysql
     def test_filter(self):
         # The fixture doesn't contain valid add-ons so calling addon_filter on
         # the recommendations will return nothing.
@@ -182,6 +188,7 @@ class TestRecs(test_utils.TestCase):
         ids = [a['id'] for a in data['addons']]
         eq_(ids, self.expected_recs)
 
+    @requires_mysql
     def test_update_same_index(self):
         response = self.client.post(self.url, self.json,
                                     content_type='application/json')
@@ -199,6 +206,7 @@ class TestRecs(test_utils.TestCase):
 
         eq_(CollectionToken.objects.count(), 1)
 
+    @requires_mysql
     @mock.patch('api.views')
     def test_update_new_index(self, api_mock):
         api_mock.addon_filter = lambda xs, _, limit, *args, **kw: xs[:limit]
@@ -285,6 +293,7 @@ class TestPane(test_utils.TestCase):
         assert not doc('header.auth')
 
 
+@requires_mysql
 class TestDownloadSources(test_utils.TestCase):
     fixtures = ['base/apps', 'base/addon_3615', 'base/collections',
                 'base/featured', 'addons/featured',

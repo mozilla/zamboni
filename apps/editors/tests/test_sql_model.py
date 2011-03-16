@@ -8,12 +8,15 @@ import unittest
 
 from django.db import connection, models
 from django.db.models import Q
+from nose.exc import SkipTest
 from nose.tools import eq_, raises
 
 from editors.sql_model import RawSQLModel
 
 
 def setup():
+    if 'mysql' not in connection.settings_dict['ENGINE']:
+        raise SkipTest('requires MySQL')
     sql = """
     create table sql_model_test_product (
         id int(11) not null auto_increment primary key,

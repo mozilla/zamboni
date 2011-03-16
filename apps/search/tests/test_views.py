@@ -10,6 +10,7 @@ from pyquery import PyQuery as pq
 import test_utils
 
 import amo
+from amo.tests import requires_mysql
 from amo.urlresolvers import reverse
 from addons.tests.test_views import TestMobile
 from search.tests import SphinxTestCase
@@ -41,6 +42,7 @@ class PersonaSearchTest(SphinxTestCase):
         return self.client.get(reverse('search.search') +
                                '?' + urllib.urlencode(kwargs))
 
+    @requires_mysql
     def test_default_personas_query(self):
         r = self.get_response(cat='personas')
         eq_(r.status_code, 200)
@@ -49,6 +51,7 @@ class PersonaSearchTest(SphinxTestCase):
                 'Personas Search Results :: Add-ons for Firefox')
 
 
+@requires_mysql
 class FrontendSearchTest(SphinxTestCase):
     fixtures = ('base/addon_3615', 'base/appversions',
                 'base/addon_6704_grapple', 'addons/persona')
@@ -198,6 +201,7 @@ class FrontendSearchTest(SphinxTestCase):
 
 class MobileSearchTest(SphinxTestCase, TestMobile):
 
+    @requires_mysql
     def test_search(self):
         r = self.client.get(reverse('search.search'))
         eq_(r.status_code, 200)
@@ -236,6 +240,7 @@ class ViewTest(test_utils.TestCase):
 class AjaxTest(SphinxTestCase):
     fixtures = ('base/addon_3615',)
 
+    @requires_mysql
     def test_json(self):
         r = self.client.get(reverse('search.ajax') + '?q=del')
         data = json.loads(r.content)
@@ -300,11 +305,13 @@ class TagTest(SphinxTestCase):
 
         super(TagTest, self).setUp()
 
+    @requires_mysql
     def test_persona_results(self):
         url = reverse('tags.detail', args=('donkeybuttrhino',))
         r = self.client.get(url, follow=True)
         eq_(len(r.context['pager'].object_list), 1)
 
+    @requires_mysql
     def test_related_tags_change(self):
         url = reverse('tags.detail', args=('bar',))
         r = self.client.get(url, follow=True)
@@ -324,6 +331,7 @@ class TestSearchboxTarget(test_utils.TestCase):
         eq_(doc('input[name=q]').attr('placeholder'), placeholder)
         eq_(doc('input[name=cat]').val(), cat)
 
+    @requires_mysql
     def test_addons_is_default(self):
         self.check(reverse('home'), 'search for add-ons', 'all')
 

@@ -12,10 +12,12 @@ from mock import patch
 from nose.tools import eq_
 
 from amo.helpers import urlparams
+from amo.tests import requires_mysql
 from amo.urlresolvers import reverse
 from users.models import UserProfile
 
 
+@requires_mysql
 class UserFormBase(test_utils.TestCase):
     fixtures = ['users/test_backends']
 
@@ -26,6 +28,7 @@ class UserFormBase(test_utils.TestCase):
         self.token = default_token_generator.make_token(self.user)
 
 
+@requires_mysql
 class TestSetPasswordForm(UserFormBase):
 
     def _get_reset_url(self):
@@ -65,6 +68,7 @@ class TestSetPasswordForm(UserFormBase):
         assert self.user_profile.check_password('testo')
 
 
+@requires_mysql
 class TestPasswordResetForm(UserFormBase):
 
     def test_request_fail(self):
@@ -95,6 +99,7 @@ class TestPasswordResetForm(UserFormBase):
         eq_(len(mail.outbox), 1)
 
 
+@requires_mysql
 class TestUserDeleteForm(UserFormBase):
 
     def test_bad_password(self):
@@ -129,6 +134,7 @@ class TestUserDeleteForm(UserFormBase):
         self.assertContains(r, 'You cannot delete your account')
 
 
+@requires_mysql
 class TestUserEditForm(UserFormBase):
 
     def test_no_names(self):
@@ -177,6 +183,7 @@ class TestUserEditForm(UserFormBase):
         self.assertContains(r, "Profile Updated")
 
 
+@requires_mysql
 class TestUserLoginForm(UserFormBase):
 
     def _get_login_url(self):
@@ -269,6 +276,7 @@ class TestUserLoginForm(UserFormBase):
         assert u.last_login_attempt == t or u.last_login_attempt > t
 
 
+@requires_mysql
 class TestUserRegisterForm(UserFormBase):
 
     def test_no_info(self):
@@ -363,6 +371,7 @@ class TestUserRegisterForm(UserFormBase):
                                         (u.id, u.confirmationcode)) > 0
 
 
+@requires_mysql
 class TestBlacklistedUsernameAdminAddForm(UserFormBase):
 
     def test_no_usernames(self):
@@ -384,6 +393,7 @@ class TestBlacklistedUsernameAdminAddForm(UserFormBase):
         self.assertNotContains(r, 'fubar')
 
 
+@requires_mysql
 class TestBlacklistedEmailDomainAdminAddForm(UserFormBase):
 
     def test_no_domains(self):

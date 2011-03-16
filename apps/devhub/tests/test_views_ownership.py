@@ -4,7 +4,7 @@ from nose.tools import eq_
 from pyquery import PyQuery as pq
 
 import amo
-from amo.tests import formset
+from amo.tests import formset, requires_mysql
 from amo.urlresolvers import reverse
 from addons.models import Addon, AddonUser
 from devhub.forms import LicenseForm
@@ -40,6 +40,7 @@ class TestEditPolicy(TestOwnership):
         args = args + tuple(f.initial for f in init)
         return super(TestEditPolicy, self).formset(*args, **kw)
 
+    @requires_mysql
     def test_edit_eula(self):
         old_eula = self.addon.eula
         data = self.formset(eula='new eula', has_eula=True)
@@ -49,6 +50,7 @@ class TestEditPolicy(TestOwnership):
         eq_(unicode(addon.eula), 'new eula')
         eq_(addon.eula.id, old_eula.id)
 
+    @requires_mysql
     def test_delete_eula(self):
         assert self.addon.eula
         r = self.client.post(self.url, self.formset(has_eula=False))
@@ -56,6 +58,7 @@ class TestEditPolicy(TestOwnership):
         eq_(self.get_addon().eula, None)
 
 
+@requires_mysql
 class TestEditLicense(TestOwnership):
 
     def setUp(self):
@@ -178,6 +181,8 @@ class TestEditLicense(TestOwnership):
 
 
 class TestEditAuthor(TestOwnership):
+
+    @requires_mysql
     def test_reorder_authors(self):
         """
         Re-ordering authors should not generate role changes in the

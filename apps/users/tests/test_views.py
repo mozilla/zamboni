@@ -15,11 +15,13 @@ from addons.models import Addon, AddonUser
 from amo.helpers import urlparams
 from amo.pyquery_wrapper import PyQuery
 from amo.urlresolvers import reverse
+from amo.tests import requires_mysql
 from amo.tests.test_helpers import AbuseBase, AbuseDisabledBase
 from users.models import UserProfile
 from users.utils import EmailResetCode
 
 
+@requires_mysql
 class UserViewBase(test_utils.TestCase):
     fixtures = ['users/test_backends']
 
@@ -33,6 +35,7 @@ class UserViewBase(test_utils.TestCase):
         return UserProfile.objects.get(id=self.user.id)
 
 
+@requires_mysql
 class TestAjax(UserViewBase):
 
     def test_ajax(self):
@@ -49,6 +52,7 @@ class TestAjax(UserViewBase):
         eq_(r.status_code, 401)
 
 
+@requires_mysql
 class TestEdit(UserViewBase):
 
     def setUp(self):
@@ -74,6 +78,7 @@ class TestEdit(UserViewBase):
         assert mail.outbox[0].subject.find('Please confirm your email') == 0
         assert mail.outbox[0].body.find('%s/emailchange/' % self.user.id) > 0
 
+    @requires_mysql
     def test_edit_bio(self):
         eq_(self.get_profile().bio, None)
 
@@ -93,6 +98,7 @@ class TestEdit(UserViewBase):
         eq_(unicode(self.get_profile().bio), data['bio'])
 
 
+@requires_mysql
 class TestEmailChange(UserViewBase):
 
     def setUp(self):
@@ -127,6 +133,7 @@ class TestEmailChange(UserViewBase):
         self.assertEqual(u.email, 'nobody@mozilla.org')
 
 
+@requires_mysql
 class TestLogin(UserViewBase):
 
     def test_client_login(self):
@@ -138,6 +145,7 @@ class TestLogin(UserViewBase):
                                  password='foo')
 
 
+@requires_mysql
 class TestLogout(UserViewBase):
 
     def test_success(self):
@@ -158,6 +166,7 @@ class TestLogout(UserViewBase):
         self.assertRedirects(r, url, status_code=302)
 
 
+@requires_mysql
 class TestRegistration(UserViewBase):
 
     def test_confirm(self):
@@ -199,6 +208,7 @@ class TestRegistration(UserViewBase):
         #self.assertContains(r, 'An email has been sent to your address')
 
 
+@requires_mysql
 class TestProfile(UserViewBase):
     fixtures = ['base/featured',
                 'users/test_backends']

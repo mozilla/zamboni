@@ -8,7 +8,7 @@ import test_utils
 
 import amo
 from amo.urlresolvers import reverse
-from amo.tests import formset, initial
+from amo.tests import formset, initial, requires_mysql
 from addons.models import Addon
 from applications.models import Application, AppVersion
 from devhub.models import ActivityLog
@@ -152,6 +152,7 @@ class TestVersion(test_utils.TestCase):
         eq_(self.addon.versions.count(), 1)
         eq_(Addon.objects.get(id=3615).status, amo.STATUS_UNREVIEWED)
 
+    @requires_mysql
     @mock.patch('files.models.File.hide_disabled_file')
     def test_user_can_disable_addon(self, hide_mock):
         self.addon.update(status=amo.STATUS_PUBLIC,
@@ -348,6 +349,7 @@ class TestVersionEditDetails(TestVersionEdit):
         defaults.update(kw)
         return super(TestVersionEditDetails, self).formset(*args, **defaults)
 
+    @requires_mysql
     def test_edit_notes(self):
         d = self.formset(releasenotes='xx', approvalnotes='yy')
         r = self.client.post(self.url, d)
@@ -411,6 +413,7 @@ class TestVersionEditSearchEngine(TestVersionEdit):
         self.url = reverse('devhub.versions.edit',
                            args=['a4594', 42352])
 
+    @requires_mysql
     def test_search_engine_edit(self):
         dd = self.formset(prefix="files", releasenotes='xx',
                           approvalnotes='yy')
@@ -451,6 +454,7 @@ class TestVersionEditFiles(TestVersionEdit):
         compat.update(kw)
         return super(TestVersionEditFiles, self).formset(*args, **compat)
 
+    @requires_mysql
     def test_delete_file(self):
         eq_(self.version.files.count(), 1)
         forms = map(initial,

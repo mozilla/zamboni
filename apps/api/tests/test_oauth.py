@@ -39,6 +39,7 @@ from piston.models import Consumer, Token
 from redisutils import mock_redis, reset_redis
 
 import amo
+from amo.tests import requires_mysql
 from amo.urlresolvers import reverse
 from addons.models import Addon, BlacklistedGuid
 from devhub.models import ActivityLog
@@ -268,6 +269,7 @@ def activitylog_count(type=None):
     return qs.count()
 
 
+@requires_mysql
 class TestAddon(BaseOauth):
 
     def setUp(self):

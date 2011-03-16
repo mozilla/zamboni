@@ -6,6 +6,7 @@ import test_utils
 from nose.tools import eq_
 
 import amo
+from amo.tests import requires_mysql
 from addons.models import Addon, AddonRecommendation
 from bandwagon.models import (Collection, CollectionUser, CollectionWatcher,
                               SyncedCollection, RecommendedCollection)
@@ -50,6 +51,7 @@ class TestCollections(test_utils.TestCase):
         c.following.create(user=self.user)
         assert c.is_subscribed(self.user)
 
+    @requires_mysql
     def test_translation_default(self):
         """Make sure we're getting strings from the default locale."""
         c = Collection.objects.get(pk=512)
@@ -90,6 +92,7 @@ class TestCollections(test_utils.TestCase):
         c = RecommendedCollection.objects.create(author=self.user)
         eq_(c.type, amo.COLLECTION_RECOMMENDED)
 
+    @requires_mysql
     def test_set_addons(self):
         addons = list(Addon.objects.values_list('id', flat=True))
         c = Collection.objects.create(author=self.user)
@@ -180,6 +183,7 @@ class TestRecommendations(test_utils.TestCase):
         recs = RecommendedCollection.build_recs(self.ids)
         eq_(recs, self.expected_recs())
 
+    @requires_mysql
     def test_get_recommendations(self):
         c = Collection.objects.create(author=self.user)
         c.set_addons(self.ids)

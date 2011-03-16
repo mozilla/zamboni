@@ -1,5 +1,5 @@
 from django.conf import settings
-from django.db import connections, models
+from django.db import connection, connections, models
 from django.utils import translation
 
 import multidb
@@ -75,7 +75,8 @@ def get_trans(items):
     item_dict = dict((item.pk, item) for item in items)
     ids = ','.join(map(str, item_dict.keys()))
 
-    cursor.execute(sql.format(ids='(%s)' % ids), tuple(params))
+    if 'mysql' in connection.settings_dict['ENGINE']:
+        cursor.execute(sql.format(ids='(%s)' % ids), tuple(params))
     step = len(trans_fields)
     for row in cursor.fetchall():
         # We put the item's pk as the first selected field.

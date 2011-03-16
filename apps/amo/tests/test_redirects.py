@@ -4,6 +4,7 @@ from nose.tools import eq_
 import test_utils
 
 import amo
+from amo.tests import requires_mysql
 from addons.models import Category
 from applications.models import Application
 
@@ -77,6 +78,7 @@ class TestRedirects(test_utils.TestCase):
         self.assertRedirects(response, '/en-US/firefox/themes/',
                              status_code=301)
 
+    @requires_mysql
     def test_accept_language(self):
         """
         Given an Accept Language header, do the right thing.  See bug 439568

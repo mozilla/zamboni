@@ -12,6 +12,7 @@ from pyquery import PyQuery as pq
 import test_utils
 
 import amo
+from amo.tests import requires_mysql
 from addons.models import Addon
 from addons.tests.test_views import TestMobile
 from amo.urlresolvers import reverse
@@ -141,6 +142,7 @@ class TestViews(test_utils.TestCase):
         for test in tests:
             self.check_response(*test)
 
+    @requires_mysql
     def test_unreviewed_addon(self):
         u = UserProfile.objects.get(email='jbalogh@mozilla.com')
         addon = Addon.objects.all()[0]
@@ -256,6 +258,7 @@ class TestVotes(test_utils.TestCase):
         eq_(r.status_code, 200)
 
 
+@requires_mysql
 class TestCRUD(test_utils.TestCase):
     """Test the collection form."""
     fixtures = ('base/apps',
@@ -783,6 +786,7 @@ class TestWatching(test_utils.TestCase):
         eq_(r.status_code, 200)
         eq_(self.qs.count(), 0)
 
+    @requires_mysql
     def test_amouser_watching(self):
         r = self.client.post(self.url, follow=True)
         eq_(r.status_code, 200)
@@ -799,6 +803,7 @@ class TestWatching(test_utils.TestCase):
 class TestSharing(test_utils.TestCase):
     fixtures = ['base/collection_57181']
 
+    @requires_mysql
     def test_twitter_share(self):
         c = Collection.objects.get(id=57181)
         r = self.client.get(c.share_url() + '?service=twitter')

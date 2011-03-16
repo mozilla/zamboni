@@ -5,6 +5,7 @@ from mock import Mock
 from pyquery import PyQuery as pq
 
 import amo
+from amo.tests import requires_mysql
 from addons.models import Addon, AddonUser
 from bandwagon.models import Collection
 from devhub.models import ActivityLog, AddonLog
@@ -15,6 +16,7 @@ from users.models import UserProfile
 from versions.models import Version
 
 
+@requires_mysql
 class TestActivityLog(test_utils.TestCase):
     fixtures = ['base/addon_3615']
 
