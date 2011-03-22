@@ -218,19 +218,21 @@ function setPanelWidth(section) {
     // Set the width of panels (jCarousel requires a pixel width but our page
     // is liquid, so we'll set the width in px on pageload and on resize).
     if (section == "both" || section == "detail") {
-        var panelWidth = $("#main").width();
-        $("#main-feature, #main-feature .panel, #images").css("width", panelWidth);
-        // We show three images at a time, so the width of each is 1/3 minus a
-        // right margin of 10px.
-        $("#images .panel").css("width", panelWidth / 3 - 10);
-    }
-    if (section == "both" || section == "pane") {
-        var galleryWidth = $("#recs .gallery").width();
-        $("#recs .gallery .panel").css({
+        var galleryWidth = $("#images .gallery").width();
+        $("#images .panel").css({
             "width": 0.3 * galleryWidth,
             "margin-right": 0.05 * galleryWidth
         });
-        $("#recs .gallery .panel:nth-child(3n)").each(function(i){
+    }
+    if (section == "both" || section == "pane") {
+        var panelWidth = $("#main").width();
+        $("#main-feature, #main-feature .panel").css("width", panelWidth);
+        var galleryWidth = $("#recs .gallery").width();
+        $("#recs .panel").css({
+            "width": 0.3 * galleryWidth,
+            "margin-right": 0.05 * galleryWidth
+        });
+        $("#recs .panel:nth-child(3n)").each(function(i){
             $(this).css("margin-right", 0.05 * galleryWidth + i + 2);
         });
     }
@@ -246,13 +248,14 @@ function initDetail() {
     $("#images").fadeIn("slow").addClass("js").jCarouselLite({
         btnNext: "#images .nav-next a",
         btnPrev: "#images .nav-prev a",
-        circular: false
+        circular: false,
+        scroll: 3
     });
     $(".addon-info").addClass("js");
 
     // Set up the lightbox.
     var lb_baseurl = z.media_url + "img/jquery-lightbox/";
-    $("#images li.panel a[rel=jquery-lightbox]").lightBox({
+    $("#images .panel a").lightBox({
         overlayOpacity: 0.6,
         imageBlank: lb_baseurl + "lightbox-blank.gif",
         imageLoading: lb_baseurl + "lightbox-ico-loading.gif",

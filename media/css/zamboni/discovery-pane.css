@@ -188,34 +188,34 @@ header:after,
     padding: 0;
     position: relative;
 }
-.recs #main #recs {
+#main #recs {
     display: block;
     margin-top: -1px;
 }
 
-.recs #recs .gallery-wrap {
+#recs .gallery-wrap {
     background-color: #d4edea;
     border-radius: 0 0 8px 8px;
     position: relative;
 }
 
-.recs #recs .msg {
+#recs .msg {
     display: table;
     height: 160px;
     width: 100%;
 }
-.recs #recs .msg p {
+#recs .msg p {
     display: table-cell;
     font-size: 15px;
     line-height: 1.3;
     text-align: center;
     vertical-align: middle;
 }
-.recs #recs .loading p {
+#recs .loading p {
     margin-bottom: 0;
     padding-top: 78px;
 }
-.recs #recs .loading p > span {
+#recs .loading p > span {
     background: url(../../img/zamboni/discovery_pane/loading.gif) no-repeat;
     display: inline-block;
     opacity: 0.25;
@@ -363,7 +363,7 @@ header:after,
 }
 
 #main-feature.js #nav-features,
-.recs #recs #nav-recs.js {
+#recs #nav-recs.js {
     display: block;
 }
 
@@ -501,10 +501,10 @@ header:after,
 #monthly .wrap,
 #go-mobile .wrap,
 #recs .header h2,
-#recs .gallery {
+#recs .gallery,
+#images .gallery {
     margin: 0 auto;
     max-width: 650px;
-    width: 100%;
 }
 
 .promo h2,
@@ -773,7 +773,7 @@ ul.addons {
     margin: 0 -10px;
     clear: both;
 }
-#sub #featured-personas li {
+#featured-personas li {
     border-bottom-color: #666;
 }
 #sub .featured li:last-child,
@@ -782,7 +782,7 @@ ul.addons {
 }
 
 #sub .featured li,
-#sub #featured-personas li h6,
+#featured-personas li h6,
 #more-ways li {
     font-size: 13px;
 }
@@ -791,28 +791,28 @@ ul.addons {
     text-decoration: none;
 }
 
-#sub #up-and-coming ul a.addon-title,
-#sub #featured-personas ul span.addon-title {
+#up-and-coming ul a.addon-title,
+#featured-personas ul span.addon-title {
     display: block;
     overflow: hidden;
     background: rgba(255,255,255,0.35) url("../../img/zamboni/discovery_pane/arrow-right.png") 95% 50% no-repeat;
     color: #333;
 }
-#sub #featured-personas span.addon-title {
+#featured-personas span.addon-title {
     pointer-events: none;
 }
 
-#sub #up-and-coming ul a.addon-title,
-#sub #featured-personas ul span.addon-title b {
+#up-and-coming ul a.addon-title,
+#featured-personas ul span.addon-title b {
     display: block;
     padding: 0.5em 30px 0.5em 10px;
 }
 
-#sub #featured-personas ul span.addon-title b {
+#featured-personas ul span.addon-title b {
     font-weight: normal;
 }
 
-#sub #featured-personas ul span.addon-title {
+#featured-personas ul span.addon-title {
     background-color: rgba(255,255,255,0.65);
     border-top: 1px solid rgba(255,255,255,0.35);
     text-decoration: none;
@@ -821,12 +821,12 @@ ul.addons {
     width: 100%;
 }
 
-#sub #up-and-coming ul a.addon-title:hover,
-#sub #up-and-coming ul a.addon-title:focus,
-#sub #up-and-coming ul a.addon-title:active,
-#sub #featured-personas ul a:hover span.addon-title,
-#sub #featured-personas ul a:focus span.addon-title,
-#sub #featured-personas ul a:active span.addon-title {
+#up-and-coming ul a.addon-title:hover,
+#up-and-coming ul a.addon-title:focus,
+#up-and-coming ul a.addon-title:active,
+#featured-personas ul a:hover span.addon-title,
+#featured-personas ul a:focus span.addon-title,
+#featured-personas ul a:active span.addon-title {
     background-color: rgba(255,255,255,0.65);
     background-position: 96% 50%;
     -moz-transition-property: background-color, background-position;
@@ -835,14 +835,14 @@ ul.addons {
     color: #083681;
 }
 
-#sub #featured-personas ul a:hover span.addon-title,
-#sub #featured-personas ul a:focus span.addon-title,
-#sub #featured-personas ul a:active span.addon-title {
+#featured-personas ul a:hover span.addon-title,
+#featured-personas ul a:focus span.addon-title,
+#featured-personas ul a:active span.addon-title {
     background-color: rgba(255,255,255,0.8);
 }
 
 #sub .featured ul li:last-child a,
-#sub #featured-personas ul li:last-child a span.addon-title {
+#featured-personas ul li:last-child a span.addon-title {
     border-radius: 0 0 8px 8px;
 }
 
@@ -891,19 +891,19 @@ ul.addons {
     left: 4px;
 }
 
-.pane #main #recs .persona-feature + .addon-feature {
+.pane #recs .persona-feature + .addon-feature {
     left: -4px;
 }
 
-.pane #main #recs .persona-feature + .persona-feature {
+.pane #recs .persona-feature + .persona-feature {
     left: 0;
 }
 
-.pane #main #recs .addon-feature + .persona-feature {
+.pane #recs .addon-feature + .persona-feature {
     left: 0;
 }
 
-.pane #main #recs .persona-feature:nth-child(3n) {
+.pane #recs .persona-feature:nth-child(3n) {
     left: -4px;
 }
 
@@ -1038,15 +1038,15 @@ ul.addons {
         float: none;
     }
 
-    #sub #up-and-coming,
-    #sub #featured-personas,
-    #sub #more-ways {
+    #up-and-coming,
+    #featured-personas,
+    #more-ways {
         float: left;
         margin-right: 1%;
         width: 30%;
         width: -moz-calc(100% / 3 - 22px - 0.5%);
     }
-    #sub #more-ways {
+    #more-ways {
         margin-right: 0;
         width: -moz-calc(100% / 3 - 22px - 1%);
     }
@@ -1461,20 +1461,31 @@ a#lightbox-secNav-btnClose {
 #images {
     background: rgba(255,255,255,0.35) no-repeat;
     border: 1px solid #a8b8d1;
+    border-radius: 8px;
     box-shadow: inset 0 1px 3px rgba(58,78,103,0.15), 0 1px 0 rgba(255,255,255,0.5);
-    max-height: 140px;
+    max-height: 152px;
     display: none;
     overflow: hidden;
-    border-radius: 8px;
+    width: 100% !important;
 }
 
-.recs #recs .gallery {
+#images .gallery {
     overflow: hidden;
-    height: 163px;
+    width: auto !important;
+}
+
+#images .gallery-thumbs {
+    margin: 0 auto;
+    width: 82%;
+}
+
+#recs .gallery {
+    overflow: hidden;
+    height: 168px;
 }
 
 #images + .addon-info {
-    margin-top: 158px;
+    margin-top: 168px;
 }
 
 #images + .addon-info.js {
@@ -1482,33 +1493,23 @@ a#lightbox-secNav-btnClose {
 }
 
 #images.js {
-    height: 140px;
+    height: 150px;
     overflow: hidden;
 }
 
 #images .panel,
-.recs #recs .panel {
-    width: 33%;
+#recs .panel {
     float: left;
-    margin: 0 0 10px;
-}
-
-#images.js .panel {
-    width: 33%;
-    margin: 0 -3px;
-    padding: 15px 0;
-    text-align: center;
-    height: 110px;
-    position: relative;
-    overflow: hidden;
-    box-shadow: none;
-}
-
-.recs #recs .gallery .panel {
+    margin: 20px 5% 20px 0;
     width: 30%;
-    margin: 10px 5% 10px 0;
 }
-.recs #recs .gallery .panel:last-child {
+
+#images .panel {
+    height: 110px;
+}
+
+#images .panel:last-child,
+#recs .panel:last-child {
     margin-right: 0;
 }
 
