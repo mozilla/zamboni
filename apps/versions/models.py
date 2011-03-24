@@ -124,7 +124,7 @@ class Version(amo.models.ModelBase):
         targets_other = any((a != amo.MOBILE.id) for a in apps)
         all_plats = {}
         if targets_other:
-            all_plats.update(amo.SUPPORTED_PLATFORMS)
+            all_plats.update(amo.DESKTOP_PLATFORMS)
         if targets_mobile:
             all_plats.update(amo.MOBILE_PLATFORMS)
         return all_plats
@@ -144,14 +144,20 @@ class Version(amo.models.ModelBase):
     def is_allowed_upload(self):
         """Check that a file can be uploaded based on the files
         per platform for that type of addon."""
+        num_files = len(self.all_files)
         if self.addon.type == amo.ADDON_SEARCH:
-            return not bool(len(self.all_files))
+            return num_files == 0
+        elif num_files == 0:
+            return True
         elif amo.PLATFORM_ALL in self.supported_platforms:
             return False
+        elif amo.PLATFORM_ALL_MOBILE in self.supported_platforms:
+            return False
         else:
-            available = amo.SUPPORTED_PLATFORMS.values()
-            available.remove(amo.PLATFORM_ALL)
-            return bool(set(available) - set(self.supported_platforms))
+            compatible = (v for k, v in self.compatible_platforms().items()
+                          if k not in (amo.PLATFORM_ALL.id,
+                                       amo.PLATFORM_ALL_MOBILE.id))
+            return bool(set(compatible) - set(self.supported_platforms))
 
     @property
     def has_files(self):
