@@ -1,13 +1,11 @@
 import copy
-import os
 
 from django.db import models
-from django.conf import settings
 from django.utils.datastructures import SortedDict
-from tower import ugettext_lazy as _
 
 import amo
 import amo.models
+from addons.models import Addon
 from editors.sql_model import RawSQLModel
 from translations.fields import TranslatedField
 from users.models import UserProfile
@@ -91,7 +89,7 @@ class ViewQueue(RawSQLModel):
                 ('_file_platform_ids', """GROUP_CONCAT(DISTINCT
                                                        files.platform_id)"""),
                 ('_application_ids', """GROUP_CONCAT(DISTINCT
-                                                     apps.application_id)""")
+                                                     apps.application_id)"""),
             ]),
             'from': [
                 'files',
@@ -134,7 +132,7 @@ class ViewFullReviewQueue(ViewQueue):
             'waiting_time_hours':
                 'TIMESTAMPDIFF(HOUR, versions.nomination, NOW())',
             'waiting_time_min':
-                'TIMESTAMPDIFF(MINUTE, versions.nomination, NOW())'
+                'TIMESTAMPDIFF(MINUTE, versions.nomination, NOW())',
         })
         q['where'].extend(['files.status <> %s' % amo.STATUS_BETA,
                            'addons.status IN (%s, %s)' % (
@@ -154,7 +152,7 @@ class VersionSpecificQueue(ViewQueue):
             'waiting_time_hours':
                 'TIMESTAMPDIFF(HOUR, MAX(versions.created), NOW())',
             'waiting_time_min':
-                'TIMESTAMPDIFF(MINUTE, MAX(versions.created), NOW())'
+                'TIMESTAMPDIFF(MINUTE, MAX(versions.created), NOW())',
         })
         return q
 
@@ -177,3 +175,11 @@ class ViewPreliminaryQueue(VersionSpecificQueue):
                                             amo.STATUS_LITE,
                                             amo.STATUS_UNREVIEWED)])
         return q
+
+
+class EditorSubscription(amo.models.ModelBase):
+    user = models.ForeignKey(UserProfile)
+    addon = models.ForeignKey(Addon)
+
+    class Meta:
+        db_table = 'editor_subscriptions'

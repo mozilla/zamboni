@@ -1,5 +1,5 @@
 # -*- coding: utf8 -*-
-from datetime import datetime, timedelta
+from datetime import datetime
 
 from nose.tools import eq_
 import test_utils
@@ -11,6 +11,7 @@ from files.models import Platform, File
 from applications.models import Application, AppVersion
 from editors.models import (ViewPendingQueue, ViewFullReviewQueue,
                             ViewPreliminaryQueue)
+from users.models import UserProfile
 
 
 def create_addon_file(name, version_str, addon_status, file_status,
@@ -35,14 +36,11 @@ def create_addon_file(name, version_str, addon_status, file_status,
                                                        min=app_vr.id)
     va, created = ApplicationsVersions.objects.get_or_create(
                         version=vr, application=app, min=app_vr, max=app_vr)
-    fi = File.objects.create(version=vr, filename=u"%s.xpi" % name,
-                             platform=pl, status=file_status)
+    File.objects.create(version=vr, filename=u"%s.xpi" % name,
+                        platform=pl, status=file_status)
     # Update status *after* there are files:
     Addon.objects.get(pk=ad.id).update(status=addon_status)
-    return {
-        'addon': ad,
-        'version': vr
-    }
+    return {'addon': ad, 'version': vr}
 
 
 def create_search_ext(name, version_str, addon_status, file_status):
@@ -52,8 +50,8 @@ def create_search_ext(name, version_str, addon_status, file_status):
         ad = Addon.objects.create(type=amo.ADDON_SEARCH, name=name)
     vr, created = Version.objects.get_or_create(addon=ad, version=version_str)
     pl, created = Platform.objects.get_or_create(id=amo.PLATFORM_ALL.id)
-    fi = File.objects.create(version=vr, filename=u"%s.xpi" % name,
-                             platform=pl, status=file_status)
+    File.objects.create(version=vr, filename=u"%s.xpi" % name,
+                        platform=pl, status=file_status)
     # Update status *after* there are files:
     Addon.objects.get(pk=ad.id).update(status=addon_status)
     return ad
@@ -61,7 +59,7 @@ def create_search_ext(name, version_str, addon_status, file_status):
 
 class TestQueue(test_utils.TestCase):
     """Tests common attributes and coercions that each view must support."""
-    __test__ = False # this is an abstract test case
+    __test__ = False  # this is an abstract test case
 
     def test_latest_version(self):
         self.new_file(version=u'0.1')
