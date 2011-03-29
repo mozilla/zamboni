@@ -1,14 +1,26 @@
 import copy
 
+from django.conf import settings
 from django.db import models
+from django.template import Context, loader
 from django.utils.datastructures import SortedDict
 
 import amo
 import amo.models
+from amo.helpers import absolutify
+from amo.urlresolvers import reverse
+from amo.utils import send_mail
 from addons.models import Addon
 from editors.sql_model import RawSQLModel
 from translations.fields import TranslatedField
+from tower import ugettext as _
 from users.models import UserProfile
+from versions.models import Version
+
+import commonware.log
+
+
+user_log = commonware.log.getLogger('z.users')
 
 
 class CannedResponse(amo.models.ModelBase):
@@ -183,3 +195,38 @@ class EditorSubscription(amo.models.ModelBase):
 
     class Meta:
         db_table = 'editor_subscriptions'
+
+    def send_notification(self, version):
+        user_log.info('Sending addon update notice to %s for %s' %
+                      (self.user.email, self.addon.pk))
+        context = Context({
+            'name': self.addon.name,
+            'url': absolutify(reverse('addons.detail', args=[self.addon.pk])),
+            'number': version.version,
+            'review': absolutify(reverse('editors.review', args=[version.pk])),
+            'SITE_URL': settings.SITE_URL,
+        })
+        #L10N: addon.name
+        subject = _('Mozilla Add-ons: %s Updated') % self.addon.name
+        template = loader.get_template('editors/emails/notify_update.ltxt')
+        send_mail(subject, template.render(Context(context)),
+                  recipient_list=[self.user.email],
+                  from_email=settings.EDITORS_EMAIL,
+                  use_blacklist=False)
+
+
+def send_notifications(sender, instance, **kw):
+    if kw.get('raw') or not kw.get('created'):
+        return
+
+    subscribers = instance.addon.editorsubscription_set.all()
+    if not subscribers:
+        return
+
+    for subscriber in subscribers:
+        subscriber.send_notification(instance)
+        subscriber.delete()
+
+
+models.signals.post_save.connect(send_notifications, sender=Version,
+                                 dispatch_uid='version_send_notifications')
