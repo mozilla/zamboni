@@ -17,8 +17,13 @@ $(document).ready(function() {
 
     // Gather all the os-specific data.
     $perfResults.find('tbody tr').each(function(i, e) {
-        results.push(JSON.parse($(this).attr('data-platforms')));
+        var p = $(this).attr('data-platforms')
+        results.push(p ? JSON.parse(p) : {});
     });
+
+    if ($('#show').length == 0) {
+        return;
+    }
 
     // Switch to js strings so we have consistent gettext.
     switchNumbers(gettext('All'));
@@ -44,13 +49,12 @@ $(document).ready(function() {
 
     // Redisplay the list of names to select the current platform.
     function showPlatforms(selected) {
-        var names = [];
-        $.each(platforms, function(e){ names.push(e); });
-        names.sort();
-        var _names = $.map(names, function(e) {
+        var _names = _.keys(platforms);
+        _names.sort()
+        var names = $.map(_names, function(e) {
             var name = e == selected ? '<b>' + e + '</b>' : e;
             return format('<a href="#">{0}</a>', name);
         });
-        $('#show span').html(_names.join(', '));
+        $('#show span').html(names.join(', '));
     }
 });

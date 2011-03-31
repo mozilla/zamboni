@@ -24,6 +24,7 @@ class PerformanceAppVersions(amo.models.ModelBase):
 class PerformanceOSVersion(amo.models.ModelBase):
     os = models.CharField(max_length=255)
     version = models.CharField(max_length=255)
+    name = models.CharField(max_length=255)
 
     class Meta:
         db_table = 'perf_osversions'

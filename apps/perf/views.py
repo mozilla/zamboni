@@ -19,8 +19,7 @@ def index(request):
     ids = [a.id for a in addons]
     redis = redisutils.connections['master']
     os_perf = dict(zip(ids, redis.hmget(Performance.ALL_PLATFORMS, ids)))
-    platforms = dict(('%s %s' % (x.os, x.version), x.id)
-                     for x in PerformanceOSVersion.uncached.all())
+    platforms = dict(PerformanceOSVersion.objects.values_list('name', 'id'))
     return jingo.render(request, 'perf/index.html',
-                        dict(addons=addons, os_perf=os_perf,
-                            platforms=platforms))
+        dict(addons=addons, os_perf=os_perf, platforms=platforms,
+             show_os=any(os_perf.values())))
