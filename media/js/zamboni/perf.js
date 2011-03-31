@@ -1,15 +1,56 @@
 $(document).ready(function() {
-    $("#perf-more a").click(function(e) {
-        var loc = $(this).attr("href");
-        $("#perf-results tr.perf-hidden:lt(40)").removeClass("perf-hidden");
-        var $next = $("#perf-results tr.perf-hidden:eq(0)");
-        if ($next.length) {
-            $(this).attr("href", "#addon-" + $next.attr("data-rank"));
-        } else {
-            $("#perf-more").remove();
-            $("#perf-results table").css("border-bottom-width", 0);
-            $("#perf-results tr:last-child").find("td, .impact div")
-                                            .css("padding-bottom", 0);
-        }
+    "use strict";
+
+    var $perfResults = $('#perf-results'),
+        platforms = JSON.parse($perfResults.attr('data-platforms')),
+        results = [];
+
+    // We only show 10 at the beginning and toggle the rest here.
+    $('#perf-more a').click(function(e) {
+        e.preventDefault();
+        $('#perf-more').remove();
+        $perfResults.addClass('show-more');
     });
+
+    // Add All to the platforms map.
+    platforms[gettext('All')] = 0;
+
+    // Gather all the os-specific data.
+    $perfResults.find('tbody tr').each(function(i, e) {
+        results.push(JSON.parse($(this).attr('data-platforms')));
+    });
+
+    // Switch to js strings so we have consistent gettext.
+    switchNumbers(gettext('All'));
+
+    $('#show').delegate('a', 'click', function(e) {
+        e.preventDefault();
+        switchNumbers($.trim($(this).text()));
+    });
+
+    // Change numbers and bar graphs to the selected platform data.
+    function switchNumbers(selected) {
+        var platform = platforms[selected],
+            numbers = $.map(results, function(e) { return e[platform] || 0; }),
+            worst = Math.max.apply(null, numbers);
+        $perfResults.find('tbody tr').each(function(i, e) {
+            var $this = $(this),
+                num = results[i][platform] || 0;
+            $this.find('.slower b').text(num === 0 ? gettext('N/A') : num + '%');
+            $this.find('.bar').css('width', num / worst * 100 + '%');
+        });
+        showPlatforms(selected);
+    }
+
+    // Redisplay the list of names to select the current platform.
+    function showPlatforms(selected) {
+        var names = [];
+        $.each(platforms, function(e){ names.push(e); });
+        names.sort();
+        var _names = $.map(names, function(e) {
+            var name = e == selected ? '<b>' + e + '</b>' : e;
+            return format('<a href="#">{0}</a>', name);
+        });
+        $('#show span').html(_names.join(', '));
+    }
 });

@@ -31,6 +31,8 @@ class PerformanceOSVersion(amo.models.ModelBase):
 
 class Performance(amo.models.ModelBase):
     """Add-on performance numbers.  A bit denormalized."""
+    # Cache storage for all platform perf numbers.
+    ALL_PLATFORMS = 'perf:platforms'
 
     TEST_CHOICES = [('ts', 'Startup Time')]
 
