@@ -7,9 +7,9 @@ import celery.task
 from celeryutils import task
 from hera.contrib.django_utils import flush_urls
 
+import amo
 from addons.models import Addon
 from devhub.models import ActivityLog
-from editors.helpers import LOG_STATUSES
 
 
 log = commonware.log.getLogger('z.task')
@@ -51,7 +51,7 @@ def dedupe_approvals(items, **kw):
         last = {}
         qs = (ActivityLog.objects.for_addons(addon)
                                  .order_by('-created')
-                                 .filter(action__in=LOG_STATUSES))
+                                 .filter(action__in=amo.LOG_REVIEW_QUEUE))
         log.info('Found %d logs for addon %d ordered by -created'
                  % (qs.count(), addon.pk))
         for activity in qs:
