@@ -12,6 +12,7 @@
         data-anonymous="true"
         data-readonly="false"
         data-media-url="{{ MEDIA_URL }}"
+        data-paypal-url="/paypal"
         data-default-locale="en-us">
   <h1 id="qunit-header">QUnit Test Suite ({{ suite.name }})</h1>
 	<h2 id="qunit-banner"></h2>
@@ -264,6 +265,7 @@
         </li>
       </ul>
     </div>
+    <div class="contribute"><a href="/paykey?src=direct" class="suggested-amount">Contribute</a></div>
 
 
   <script src="{{ url('jsi18n') }}/build:{{ BUILD_ID_JS }}"></script>

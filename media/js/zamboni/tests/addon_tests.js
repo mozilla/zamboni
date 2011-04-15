@@ -19,3 +19,34 @@ test('Buttons: Test backup button', function() {
     equals(backup_wrapper.hasClass('hidden'), true);
     equals(current_wrapper.hasClass('hidden'), false);
 });
+
+var paypalFixtures = {
+    setup: function() {
+        this.sandbox = tests.createSandbox('div.contribute');
+        $.mockjaxSettings = {
+            status: 200,
+            responseTime: 0
+        };
+    },
+    teardown: function() {
+        $.mockjaxClear();
+        this.sandbox.remove();
+    }
+};
+
+module('Contributions', paypalFixtures);
+
+asyncTest('Paypal failure', function() {
+    $.mockjax({
+        url: '/paykey?src=direct&result_type=json',
+        dataType: 'json',
+        responseText: { paykey: '', url:'', error:'Error' }
+    });
+    $('div.contribute a.suggested-amount').trigger('click');
+    tests.waitFor(function() {
+        return $('#paypal-error', this.sandbox).length === 1;
+    }).thenDo(function() {
+        equals($('#paypal-error', this.sandbox).text(), 'Error');
+        start();
+    });
+});
