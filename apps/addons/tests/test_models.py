@@ -912,6 +912,16 @@ class TestAddonModels(test_utils.TestCase):
             a.update(status=s)
             assert a.versions.latest().nomination
 
+    def test_new_version_inherits_nomination(self):
+        a = Addon.objects.get(id=3615)
+        ver = 10
+        for st in (amo.STATUS_NOMINATED, amo.STATUS_LITE_AND_NOMINATED):
+            a.update(status=st)
+            old_ver = a.versions.latest()
+            v = Version.objects.create(addon=a, version=str(ver))
+            eq_(v.nomination, old_ver.nomination)
+            ver += 1
+
     def test_nomination_no_version(self):
         # Check that the on_change method still works if there are no versions.
         a = Addon.objects.get(id=3615)
