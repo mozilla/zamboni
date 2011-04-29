@@ -18,6 +18,7 @@
             <p class="waiting" id="extracting" data-url="{{ poll_url }}">
                 {{ _('Add-on file being processed, please wait.') }}
             </p>
+            <div class="notification-box error hidden"></div>
         {% endif %}
         <div id="files">
             {% if files %}
