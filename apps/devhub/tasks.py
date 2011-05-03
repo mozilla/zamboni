@@ -48,7 +48,7 @@ def file_validator(file_id, **kw):
     return FileValidation.from_json(file, result)
 
 
-def _validator(file_path):
+def _validator(file_path, for_appversions=None):
 
     from validator.validate import validate
 
@@ -62,7 +62,9 @@ def _validator(file_path):
     if not os.path.exists(apps):
         call_command('dump_apps')
 
-    return validate(file_path, format='json',
+    return validate(file_path,
+                    for_appversions=for_appversions,
+                    format='json',
                     # This flag says to stop testing after one tier fails.
                     # bug 615426
                     determined=False,
