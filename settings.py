@@ -566,6 +566,7 @@ MINIFY_BUNDLES = {
             'js/zamboni/upload.js',
             'js/zamboni/devhub.js',
             'js/zamboni/validator.js',
+            'js/zamboni/packager.js',
         ),
         'zamboni/editors': (
             'js/zamboni/editors.js',
@@ -664,6 +665,7 @@ ADDON_ICONS_PATH = UPLOADS_PATH + '/addon_icons'
 COLLECTIONS_ICON_PATH = UPLOADS_PATH + '/collection_icons'
 PREVIEWS_PATH = UPLOADS_PATH + '/previews'
 USERPICS_PATH = UPLOADS_PATH + '/userpics'
+PACKAGER_PATH = os.path.join(TMP_PATH, 'packager')
 ADDON_ICONS_DEFAULT_PATH = os.path.join(MEDIA_ROOT, 'img/addon-icons')
 
 PREVIEW_THUMBNAIL_PATH = (PREVIEWS_PATH + '/thumbs/%s/%d.png')
