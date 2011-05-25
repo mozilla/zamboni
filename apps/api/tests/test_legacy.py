@@ -1,4 +1,5 @@
 # -*- coding: utf8 -*-
+from datetime import datetime, timedelta
 import json
 import os
 
@@ -6,6 +7,7 @@ from django.core.cache import cache
 from django.conf import settings
 from django.test.client import Client
 
+from mock import patch
 from pyquery import PyQuery as pq
 import jingo
 from test_utils import TestCase
@@ -14,7 +16,7 @@ from nose.tools import eq_
 import amo
 import api
 import api.utils
-from addons.models import Addon
+from addons.models import Addon, Feature
 from amo import helpers
 from amo.urlresolvers import reverse
 from search.tests import SphinxTestCase
@@ -352,6 +354,23 @@ class APITest(TestCase):
         self.assertContains(response, "Could not connect to Sphinx search.",
                             status_code=503)
     test_sphinx_off.sphinx = True
+
+    def test_is_featured(self):
+        self.assertContains(make_call('addon/5299', version=1.5),
+                            '<featured>0</featured>')
+        Feature.objects.create(addon_id=5299,
+                               start=datetime.now() - timedelta(days=10),
+                               end=datetime.now() + timedelta(days=10),
+                               application_id=amo.FIREFOX.id,
+                               locale='ja')
+        for lang, app, result in [('ja', 'firefox', 1),
+                                  ('en-US', 'firefox', 0),
+                                  ('ja', 'seamonkey', 0)]:
+            # Clean out the special cache for _feature.
+            delattr(Addon, '_feature')
+            self.assertContains(make_call('addon/5299', version=1.5,
+                                          lang=lang, app=app),
+                                '<featured>%s</featured>' % result)
 
 
 class ListTest(TestCase):
