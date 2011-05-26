@@ -98,7 +98,6 @@ class TestAddonManager(test_utils.TestCase):
         addon.update(disabled_by_user=True)
         eq_(Addon.objects.valid_and_disabled().count(), 3)
 
-
     def test_valid_disabled_by_admin(self):
         addon = Addon.objects.get(pk=5299)
         addon.update(status=amo.STATUS_DISABLED)
