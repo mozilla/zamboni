@@ -1,11 +1,13 @@
 import json
 import logging
 import os
+import shutil
 import sys
 import traceback
 
 from django.conf import settings
 from django.core.management import call_command
+from amo.utils import slugify
 from celeryutils import task
 
 from addons.models import Addon
@@ -160,3 +162,43 @@ def resize_preview(src, thumb_dst, full_dst, **kw):
         return True
     except Exception, e:
         log.error("Error saving preview: %s" % e)
+
+
+@task(queue='devhub')
+@write
+def packager(data, feature_set, **kw):
+    """Build an add-on based on input data."""
+
+    # "Lock" the file by putting .lock in its name.
+    from devhub.views import _packager_path
+    xpi_path = _packager_path("%s.lock" % data["uuid"])
+
+    from packager.main import packager
+
+    data["slug"] = slugify(data["name"]).replace("-", "_")
+
+    features = set()
+    if feature_set["about_dialog"]:
+        features.add("about")
+    if feature_set["preferences_dialog"]:
+        features.add("options")
+    if feature_set["toolbar"]:
+        features.add("toolbar")
+    if feature_set["toolbar_button"]:
+        features.add("button")
+    if feature_set["main_menu_command"]:
+        features.add("mainmenu")
+    if feature_set["context_menu_command"]:
+        features.add("contextmenu")
+    if feature_set["sidebar_support"]:
+        features.add("sidebar")
+
+    packager(data, xpi_path, features)
+
+    # Unlock the file and make it available.
+    try:
+        shutil.move(xpi_path,
+                    _packager_path(data["uuid"]))
+    except IOError:
+        pass
+

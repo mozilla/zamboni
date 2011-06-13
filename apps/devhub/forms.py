@@ -1,10 +1,12 @@
 import path
+import re
 import socket
 
 from django import forms
 from django.conf import settings
 from django.db.models import Q
 from django.forms.models import modelformset_factory
+from django.forms.formsets import formset_factory, BaseFormSet
 from django.utils.safestring import mark_safe
 from django.utils.encoding import force_unicode
 
@@ -353,11 +355,7 @@ CompatFormSet = modelformset_factory(
     form=CompatForm, can_delete=True, extra=0)
 
 
-class NewAddonForm(happyforms.Form):
-    upload = forms.ModelChoiceField(widget=forms.HiddenInput,
-        queryset=FileUpload.objects.filter(valid=True),
-        error_messages={'invalid_choice': _lazy('There was an error with your '
-                                                'upload. Please try again.')})
+class AddonPlatformForm(happyforms.Form):
     desktop_platforms = forms.ModelMultipleChoiceField(
             queryset=Platform.objects,
             widget=forms.CheckboxSelectMultiple(attrs={'class': 'platform'}),
@@ -374,8 +372,6 @@ class NewAddonForm(happyforms.Form):
 
     def clean(self):
         if not self.errors:
-            xpi = parse_addon(self.cleaned_data['upload'].path)
-            addons.forms.clean_name(xpi['name'])
             self._clean_all_platforms()
         return self.cleaned_data
 
@@ -383,6 +379,19 @@ class NewAddonForm(happyforms.Form):
         if (not self.cleaned_data['desktop_platforms']
             and not self.cleaned_data['mobile_platforms']):
             raise forms.ValidationError(_('Need at least one platform.'))
+
+
+class NewAddonForm(AddonPlatformForm):
+    upload = forms.ModelChoiceField(widget=forms.HiddenInput,
+        queryset=FileUpload.objects.filter(valid=True),
+        error_messages={'invalid_choice': _lazy('There was an error with your '
+                                                'upload. Please try again.')})
+
+    def clean(self):
+        if not self.errors:
+            xpi = parse_addon(self.cleaned_data['upload'].path)
+            addons.forms.clean_name(xpi['name'])
+        return self.cleaned_data
 
 
 class NewVersionForm(NewAddonForm):
@@ -603,3 +612,116 @@ class NewsletterForm(forms.Form):
         choices=(('html', _lazy(u'HTML')),
                  ('text', _lazy(u'Text'))))
     policy = forms.BooleanField()
+
+
+class PackagerBasicForm(forms.Form):
+    name = forms.CharField()
+    description = forms.CharField(required=False, widget=forms.Textarea)
+    version = forms.CharField(max_length=32)
+    uid = forms.CharField()
+    author_name = forms.CharField()
+    contributors = forms.CharField(required=False, widget=forms.Textarea)
+
+    def clean(self):
+        if any(self.errors):
+            return
+
+        data = self.cleaned_data
+
+        id_regex = re.compile("(\{[0-9a-f]{8}-([0-9a-f]{4}-){3}[0-9a-f]{12}\}|"
+                                  "[a-z0-9-\.\+_]*\@[a-z0-9-\._]+)",
+                              re.I)
+        version_regex = re.compile("^[-+*.\w]{,32}$")
+        name_regex = re.compile("(mozilla|firefox)", re.I)
+
+        # Test the name.
+        if name_regex.match(data["name"]):
+            self._errors["name"] = self.error_class([
+                _("Add-on names should not contain Mozilla trademarks.")])
+
+        # Test the ID.
+        if not id_regex.match(data["uid"]):
+            self._errors["uid"] = self.error_class([
+                _("The add-on UID must be a UUID string or an email " +
+                  "address.")])
+
+        # Test the version.
+        if not version_regex.match(data["version"]):
+            self._errors["version"] = self.error_class([
+                _("The version string is invalid.")])
+
+        return data
+
+
+class PackagerCompatForm(forms.Form):
+    enabled = forms.BooleanField(required=False)
+    min_ver = forms.ChoiceField(label=_("Min Version"))
+    max_ver = forms.ChoiceField(label=_("Max Version"))
+
+    def __init__(self, *args, **kwargs):
+        super(PackagerCompatForm, self).__init__(*args, **kwargs)
+        if not self.initial:
+            return
+
+        self.fields["enabled"].label = self.initial["name"]
+
+        # Don't allow version ranges as the minimum version.
+        self.fields["min_ver"].choices = filter(lambda c: "*" not in c[1],
+                                                self.initial["versions"])
+        self.fields["max_ver"].choices = self.initial["versions"]
+
+    def clean(self):
+        if self.errors:
+            return
+
+        min = self.cleaned_data.get("min_ver")
+        max = self.cleaned_data.get("max_ver")
+        if min > max:
+            raise forms.ValidationError(
+                    _("Min version must be less than Max version."))
+
+        data = self.cleaned_data
+        # Return the "friendly" versions instead of the Long value.
+        for vid, version in self.initial["versions"]:
+            if min == str(vid):
+                data["min_ver"] = version
+            if max == str(vid):
+                data["max_ver"] = version
+
+        # Pass back the app name and GUID.
+        data["name"] = self.initial["name"]
+        data["guid"] = self.initial["guid"]
+
+        return data
+
+
+class PackagerCompatBaseFormSet(BaseFormSet):
+    def clean(self):
+        if any(self.errors):
+            return
+
+        if not any(("enabled" in cf.cleaned_data and
+                    cf.cleaned_data["enabled"]) for cf in self.forms):
+            raise forms.ValidationError(
+                        _("At least one target application must be selected."))
+
+PackagerCompatFormSet = formset_factory(PackagerCompatForm,
+        formset=PackagerCompatBaseFormSet,
+        extra=0)
+
+
+class PackagerFeaturesForm(forms.Form):
+    about_dialog = forms.BooleanField(required=False,
+                                      label=_("About dialog"))
+    preferences_dialog = forms.BooleanField(required=False,
+                                            label=_("Preferences Dialog"))
+    toolbar = forms.BooleanField(required=False,
+                                 label=_("Toolbar"))
+    toolbar_button = forms.BooleanField(required=False,
+                                        label=_("Toolbar button"))
+    main_menu_command = forms.BooleanField(required=False,
+                                           label=_("Main menu command"))
+    context_menu_command = forms.BooleanField(required=False,
+                                              label=_("Context menu command"))
+    sidebar_support = forms.BooleanField(required=False,
+                                         label=_("Sidebar support"))
