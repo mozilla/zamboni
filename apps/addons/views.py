@@ -46,8 +46,8 @@ from .decorators import addon_view_factory
 
 log = commonware.log.getLogger('z.addons')
 paypal_log = commonware.log.getLogger('z.paypal')
-addon_view = addon_view_factory(qs=Addon.objects.valid)
-addon_disabled_view = addon_view_factory(qs=Addon.objects.valid_and_disabled)
+addon_view = addon_view_factory(qs=Addon.objects.accessible)
+addon_disabled_view = addon_view_factory(qs=Addon.objects.accessible_and_disabled)
 
 
 def author_addon_clicked(f):

@@ -39,7 +39,12 @@ VALID_STATUSES = (STATUS_UNREVIEWED, STATUS_PENDING, STATUS_NOMINATED,
                   STATUS_LITE_AND_NOMINATED, STATUS_PURGATORY)
 # We don't show addons/versions with UNREVIEWED_STATUS in public.
 LISTED_STATUSES = tuple(st for st in VALID_STATUSES
-                        if st not in (STATUS_PENDING,))
+                        if st not in UNREVIEWED_STATUSES)
+
+# Statuses of add-ons whose detail pages are accessible.
+ACCESSIBLE_STATUSES = (STATUS_UNREVIEWED, STATUS_NOMINATED, STATUS_PUBLIC,
+                       STATUS_LITE, STATUS_LITE_AND_NOMINATED,
+                       STATUS_PURGATORY)
 
 # An add-on in one of these statuses is awaiting a review.
 STATUS_UNDER_REVIEW = (STATUS_UNREVIEWED, STATUS_NOMINATED,
