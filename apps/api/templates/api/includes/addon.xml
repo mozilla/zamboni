@@ -117,6 +117,18 @@
     <homepage>{{ addon.homepage }}</homepage>
     <support>{{ addon.support_url }}</support>
     <featured>{{ (addon.is_featured(request.APP, request.LANG) or addon.is_category_featured(request.APP, request.LANG))|int }}</featured>
+    <performance>
+      {% for appversion, results in addon.app_perf_results() %}
+      <application name="{{ appversion.app }}" version="{{ appversion.version }}">
+        {% for res in results %}
+        <platform name="{{ res.osversion.os }}" version="{{ res.osversion.version }}">
+          <result type="{{ res.test }}" baseline="{{ res.get_baseline() }}" average="{{ res.average }}"
+                  {% if res.test == 'ts' %}above_threshold="{{ res.startup_is_too_slow().__str__().lower() }}"{% endif %} />
+        </platform>
+        {%- endfor -%}
+      </application>
+      {%- endfor -%}
+    </performance>
   {%- endif -%}
 </addon>
 {% endcache %}

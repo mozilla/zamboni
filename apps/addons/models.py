@@ -934,6 +934,15 @@ class Addon(amo.models.OnChangeMixin, amo.models.ModelBase):
                                             locale=locale)
             qs.update(localized_string=None, localized_string_clean=None)
 
+    def app_perf_results(self):
+        """Generator of (AppVersion, performance results list)."""
+        res = collections.defaultdict(list)
+        for result in self.performance.all():
+            appver = result.appversion
+            res[appver].append(result)
+        for appver in res:
+            yield appver, res[appver]
+
 
 @receiver(dbsignals.post_save, sender=Addon,
           dispatch_uid='addons.update.name.table')
