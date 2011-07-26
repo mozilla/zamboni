@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import models
 
 import amo.models
@@ -40,11 +41,34 @@ class Performance(amo.models.ModelBase):
 
     TEST_CHOICES = [('ts', 'Startup Time')]
 
-    addon = models.ForeignKey('addons.Addon', null=True)
+    addon = models.ForeignKey('addons.Addon', null=True,
+                              related_name='performance')
     average = models.FloatField(default=0, db_index=True)
     appversion = models.ForeignKey(PerformanceAppVersions)
     osversion = models.ForeignKey(PerformanceOSVersion)
     test = models.CharField(max_length=50, choices=TEST_CHOICES)
+
+    @staticmethod
+    def get_threshold():
+        """Percentage of slowness in which to flag the result as bad."""
+        return getattr(settings, 'PERF_THRESHOLD', 25) or 25
+
+    def get_baseline(self):
+        res = Performance.objects.get(addon=None, appversion=self.appversion,
+                                      osversion=self.osversion,
+                                      test=self.test)
+        return res.average
+
+    def startup_is_too_slow(self):
+        """Returns True if this result's startup time is slower
+        than the allowed threshold.
+        """
+        if self.test != 'ts':
+            raise NotImplementedError(
+                            'this method only applies to startup time')
+        baseline = self.get_baseline()
+        delta = (self.average - baseline) / baseline * 100
+        return delta >= self.get_threshold()
 
     class Meta:
         db_table = 'perf_results'

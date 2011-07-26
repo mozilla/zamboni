@@ -939,6 +939,8 @@ ASYNC_SIGNALS = True
 # Performance notes on add-ons
 PERFORMANCE_NOTES = False
 
+# Used to flag slow addons.
+# If slowness of addon is THRESHOLD percent slower, show a warning.
 PERF_THRESHOLD = 25
 
 REDIS_BACKENDS = {'master': 'redis://localhost:6379?socket_timeout=0.5'}
