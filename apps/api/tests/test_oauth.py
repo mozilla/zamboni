@@ -36,7 +36,7 @@ import oauth2 as oauth
 from mock import Mock, patch
 from nose.tools import eq_
 from test_utils import TestCase
-from piston.models import Consumer, Token
+from piston.models import Consumer
 
 import amo
 from amo.urlresolvers import reverse
@@ -590,14 +590,26 @@ class TestPerformance(BaseOAuth):
         self.os = PerformanceOSVersion.objects.create(os='l', version='1',
                                                       name='l')
         self.data = {'addon': '3615', 'average': 0.1,
-                'appversion': self.app.pk, 'osversion': self.os.pk,
-                'test': 'ts'}
+                     'appversion': self.app.pk, 'osversion': self.os.pk,
+                     'test': 'ts'}
 
     def test_create_perf(self):
         res = client.post('api.performance', self.accepted_consumer,
                           self.token, data=self.data)
+        assert res.status_code == 201
+        eq_(Performance.objects.count(), 1)
+        eq_(Performance.objects.all()[0].average, 0.1)
+
+    def test_update_perf(self):
+        client.post('api.performance', self.accepted_consumer,
+                    self.token, data=self.data)
+        data = self.data.copy()
+        data['average'] = 0.2
+        res = client.put(('api.performance', 3615), self.accepted_consumer,
+                          self.token, data=data)
         assert res.status_code == 200
         eq_(Performance.objects.count(), 1)
+        eq_(Performance.objects.all()[0].average, 0.2)
 
     def test_create_perf_wrong(self):
         data = self.data.copy()
