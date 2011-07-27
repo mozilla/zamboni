@@ -117,6 +117,13 @@
     <homepage>{{ addon.homepage }}</homepage>
     <support>{{ addon.support_url }}</support>
     <featured>{{ (addon.is_featured(request.APP, request.LANG) or addon.is_category_featured(request.APP, request.LANG))|int }}</featured>
+    {% if show_localepicker -%}
+        {% with lp=addon.get_localepicker() -%}
+    <strings><![CDATA[
+{{ lp }}
+    ]]></strings>
+        {% endwith %}
+    {% endif %}
   {%- endif -%}
 </addon>
 {% endcache %}

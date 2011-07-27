@@ -934,6 +934,18 @@ class Addon(amo.models.OnChangeMixin, amo.models.ModelBase):
                                             locale=locale)
             qs.update(localized_string=None, localized_string_clean=None)
 
+    def get_localepicker(self):
+        """For language packs, gets the contents of localepicker."""
+        if (self.type == amo.ADDON_LPADDON and self.status == amo.STATUS_PUBLIC
+            and self.current_version):
+            try:
+                file = (self.current_version
+                            .files.get(platform=amo.PLATFORM_ALL.id))
+                return file.get_localepicker()
+            except File.DoesNotExist:
+                pass
+        return ''
+
 
 @receiver(dbsignals.post_save, sender=Addon,
           dispatch_uid='addons.update.name.table')
