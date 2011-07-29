@@ -313,6 +313,18 @@ def _clean_next_url(request):
     request.GET = gets
     return request
 
+@anonymous_csrf
+@ratelimit(block=True, rate=settings.LOGIN_RATELIMIT_ALL_USERS)
+def browserid_login(request):
+    logout(request)
+    if request.method == "POST":
+        user = auth.authenticate(assertion=request.POST['assertion'],
+                                 host=request.POST['audience'])
+        if user is not None:
+            auth.login(request, user)
+            return http.HttpResponse("WIN")
+    return http.HttpResponse(status=401)
+
 
 @anonymous_csrf
 @ratelimit(block=True, rate=settings.LOGIN_RATELIMIT_ALL_USERS)

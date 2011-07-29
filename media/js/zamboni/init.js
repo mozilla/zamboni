@@ -1,6 +1,32 @@
 /* Global initialization script */
 var z = {};
 
+function gotVerifiedEmail(assertion) {
+    if (assertion) {
+        $.ajax({
+		   url: '/en-US/firefox/users/browserid-login',
+		   type: 'POST',
+		   data: {
+                       'audience': document.location.host,
+                       'assertion': assertion,
+		       'csrfmiddlewaretoken':
+		       $("input[name=csrfmiddlewaretoken]").val(),
+                   },
+		   success: function(data, textStatus, jqXHR) {
+                       console.log("win");
+                       console.log(data);
+                       //window.location = '/';
+                   },
+		   error: function(jqXHR, textStatus, errorThrown) {
+		       console.log("BrowserID login error");
+		       console.log(errorThrown);
+		   }
+               });
+    } else {
+        console.log("BrowserID Assertion was false. =(");
+    }
+};
+
 $(document).ready(function(){
 
     // Initialize install buttons.
@@ -20,7 +46,9 @@ $(document).ready(function(){
         var em = $(this).text().split('').reverse().join('');
         $(this).prev('a').attr('href', 'mailto:' + em).addClass('email');
     });
-
+		      console.log("party time");
+    // Initialize BrowserID login.
+    $('.browserid-login').each(function() { $(this).click(function (e) {navigator.id.getVerifiedEmail(gotVerifiedEmail);});});
     // fake placeholders if we need to.
     if (!('placeholder' in document.createElement('input'))) {
         $('input[placeholder]').placeholder();

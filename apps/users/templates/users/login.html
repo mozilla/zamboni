@@ -1,7 +1,12 @@
 {% extends "base.html" %}
 
 {% block title %}{{ page_title(_('User Login')) }}{% endblock %}
-{% block js %}{% if form.recaptcha %}{% include("amo/recaptcha_js.html") %}{% endif %}{% endblock %}
+{% block js %}
+<script src="https://browserid.org/include.js" type="text/javascript"></script>
+{% if form.recaptcha %}{% include("amo/recaptcha_js.html") %}{% endif %}
+{% endblock %}
+
+
 
 {% block content %}
 
@@ -17,7 +22,8 @@
       </div>
   {% endif %}
   <h2>{{ _('Log In') }}</h2>
-  <div class="primary featured">
+  <div class="featured">
+  <div class="featured-inner"><img class="browserid-login" src="https://browserid.org/i/sign_in_orange.png" class="featured-inner"></div>
     <form method="post" action="" class="featured-inner object-lead user-input">
       {{ csrf() }}
       <fieldset>
