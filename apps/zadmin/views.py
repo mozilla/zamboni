@@ -41,7 +41,7 @@ from versions.models import Version
 
 from . import tasks
 from .forms import (BulkValidationForm, FeaturedCollectionFormSet, NotifyForm,
-                    OAuthConsumerForm)
+                    OAuthConsumerForm, FeaturedAddonFormSet)
 from .models import ValidationJob, EmailPreviewTopic, ValidationJobTally
 
 log = commonware.log.getLogger('z.zadmin')
@@ -390,6 +390,16 @@ def features(request):
         messages.success(request, 'Changes successfully saved.')
         return redirect('zadmin.features')
     return jingo.render(request, 'zadmin/features.html', dict(form=form))
+
+
+@admin.site.admin_view
+def featured_addon(request):
+    form = FeaturedAddonFormSet(request.POST or None)
+    if request.method == 'POST' and form.is_valid():
+        form.save()
+        messages.success(request, 'Changes successfully saved.')
+        return redirect('zadmin.featured_addon')
+    return jingo.render(request, 'zadmin/featured_addon.html', dict(form=form))
 
 
 @admin.site.admin_view
