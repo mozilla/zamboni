@@ -3,7 +3,7 @@ import re
 
 from django import forms
 from django.conf import settings
-from django.forms.models import modelformset_factory
+from django.forms.models import formset_factory, modelformset_factory
 from django.template import Context, Template, TemplateSyntaxError
 
 import happyforms
@@ -15,7 +15,7 @@ import amo
 from product_details import product_details
 from amo.urlresolvers import reverse
 from applications.models import Application, AppVersion
-from bandwagon.models import Collection, FeaturedCollection
+from bandwagon.models import Collection, FeaturedCollection, FeaturedAddon
 from zadmin.models import ValidationJob
 
 
@@ -165,3 +165,14 @@ class OAuthConsumerForm(happyforms.ModelForm):
     class Meta:
         model = Consumer
         fields = ['name', 'description', 'status']
+
+class FeaturedAddonForm(happyforms.ModelForm):
+    class Meta:
+        model = FeaturedAddon
+        widgets = {
+            'addon': forms.TextInput(),
+            'blurb': forms.Textarea(attrs={'cols': 20, 'rows': 2})
+        }
+
+FeaturedAddonFormSet = modelformset_factory(FeaturedAddon,
+     form=FeaturedAddonForm, can_delete=True, extra=0)
