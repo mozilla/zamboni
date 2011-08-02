@@ -2647,6 +2647,7 @@ class TestUpload(BaseUploadTest):
     test_fileupload_ascii_post.py27unicode = True
 
     @attr('validator')
+    @mock.patch.object(settings, 'VALIDATE_ADDONS', True)
     def test_fileupload_validation(self):
         self.post()
         fu = FileUpload.objects.get(name='animated.png')
@@ -2705,6 +2706,7 @@ class TestUploadDetail(BaseUploadTest):
         eq_(r.status_code, 302)
 
     @attr('validator')
+    @mock.patch.object(settings, 'VALIDATE_ADDONS', True)
     def test_detail_json(self):
         self.post()
 
@@ -3164,6 +3166,7 @@ class TestUploadErrors(UploadTest):
 
     @mock.patch.object(waffle, 'flag_is_active')
     @mock.patch('devhub.tasks.run_validator')
+    @mock.patch.object(settings, 'VALIDATE_ADDONS', True)
     def test_dupe_xpi(self, run_validator, flag_is_active):
         run_validator.return_value = ''
         flag_is_active.return_value = True

@@ -606,6 +606,7 @@ class TestBulkNotify(BulkValidationTest):
 class TestBulkValidationTask(BulkValidationTest):
 
     @attr('validator')
+    @mock.patch.object(settings, 'VALIDATE_ADDONS', True)
     def test_validate(self):
         self.start_validation()
         res = ValidationResult.objects.get()
