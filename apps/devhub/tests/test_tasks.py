@@ -95,18 +95,21 @@ class TestValidator(amo.tests.TestCase):
         return FileUpload.objects.get(pk=self.upload.pk)
 
     @mock.patch('devhub.tasks.run_validator')
+    @mock.patch.object(settings, 'VALIDATE_ADDONS', True)
     def test_pass_validation(self, _mock):
         _mock.return_value = '{"errors": 0}'
         validator(self.upload.pk)
         assert self.get_upload().valid
 
     @mock.patch('devhub.tasks.run_validator')
+    @mock.patch.object(settings, 'VALIDATE_ADDONS', True)
     def test_fail_validation(self, _mock):
         _mock.return_value = '{"errors": 2}'
         validator(self.upload.pk)
         assert not self.get_upload().valid
 
     @mock.patch('devhub.tasks.run_validator')
+    @mock.patch.object(settings, 'VALIDATE_ADDONS', True)
     def test_validation_error(self, _mock):
         _mock.side_effect = Exception
         eq_(self.upload.task_error, None)
@@ -124,18 +127,21 @@ class TestFlagBinary(amo.tests.TestCase):
         self.addon.update(binary=False)
 
     @mock.patch('devhub.tasks.run_validator')
+    @mock.patch.object(settings, 'VALIDATE_ADDONS', True)
     def test_flag_binary(self, _mock):
         _mock.return_value = '{"metadata":{"contains_binary_extension": 1}}'
         flag_binary([self.addon.pk])
         eq_(Addon.objects.get(pk=self.addon.pk).binary, True)
 
     @mock.patch('devhub.tasks.run_validator')
+    @mock.patch.object(settings, 'VALIDATE_ADDONS', True)
     def test_flag_not_binary(self, _mock):
         _mock.return_value = '{"metadata":{"contains_binary_extension": 0}}'
         flag_binary([self.addon.pk])
         eq_(Addon.objects.get(pk=self.addon.pk).binary, False)
 
     @mock.patch('devhub.tasks.run_validator')
+    @mock.patch.object(settings, 'VALIDATE_ADDONS', True)
     def test_flag_error(self, _mock):
         _mock.side_effect = RuntimeError()
         flag_binary([self.addon.pk])
