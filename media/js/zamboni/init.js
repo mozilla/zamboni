@@ -1,6 +1,39 @@
 /* Global initialization script */
 var z = {};
 
+function gotVerifiedEmail(assertion) {
+    if (assertion) {
+        $.ajax({
+                   url: $('.browserid-login').attr('data-url'),
+                   type: 'POST',
+                   data: {
+                       'audience': document.location.host,
+                       'assertion': assertion,
+                       'csrfmiddlewaretoken':
+                       $('input[name=csrfmiddlewaretoken]').val(),
+                   },
+                   success: function(data, textStatus, jqXHR) {
+                       window.location = '/';
+                   },
+                   error: function(jqXHR, textStatus, errorThrown) {
+                       //TODO i18n somehow
+                       $('.primary').prepend(
+                           '<div class="notification-box error">'
+                           + '<ul><h2>BrowserID login failed.'
+                           + ' Maybe you don\'t have an account under'
+                           + ' that email address?</h2></ul></div>');
+                   }
+               });
+    } else {
+        //TODO i18n 
+        $('.primary').prepend(
+            '<div class="notification-box error">'
+                + '<ul><h2>BrowserID login failed.'
+                + ' We looked at your BrowserID certificate'
+                + ' and we didn\'t like it one bit.</h2></ul></div>');
+    }
+};
+
 $(document).ready(function(){
 
     // Initialize install buttons.
@@ -20,7 +53,15 @@ $(document).ready(function(){
         var em = $(this).text().split('').reverse().join('');
         $(this).prev('a').attr('href', 'mailto:' + em).addClass('email');
     });
-
+    // Initialize BrowserID login.
+    $('.browserid-login').each(
+        function() {
+            $(this).click(
+                function (e) {
+                    $('.primary .notification-box').remove();
+                    navigator.id.getVerifiedEmail(gotVerifiedEmail);
+                });
+        });
     // fake placeholders if we need to.
     if (!('placeholder' in document.createElement('input'))) {
         $('input[placeholder]').placeholder();
