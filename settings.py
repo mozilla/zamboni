@@ -888,7 +888,6 @@ CSP_IMG_SRC = ("'self'", STATIC_URL,
                "https://www.google.com",  # Recaptcha comes from google
                "https://statse.webtrendslive.com",
                "https://www.getpersonas.com",
-               "https://browserid.org",
                "https://s3.amazonaws.com",  # getsatisfaction
               )
 CSP_SCRIPT_SRC = ("'self'", STATIC_URL,

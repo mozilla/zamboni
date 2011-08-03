@@ -2,7 +2,7 @@
 
 {% block title %}{{ page_title(_('User Login')) }}{% endblock %}
 {% block js %}
-<script src="https://browserid.org/include.js" type="text/javascript"></script>
+<script src="https://browserid.org/include.js"></script>
 {% if form.recaptcha %}{% include("amo/recaptcha_js.html") %}{% endif %}
 {% endblock %}
 
@@ -23,7 +23,13 @@
   {% endif %}
   <h2>{{ _('Log In') }}</h2>
   <div class="featured">
-  <div class="featured-inner"><img class="browserid-login" src="https://browserid.org/i/sign_in_orange.png" class="featured-inner"></div>
+    {% if waffle.switch('browserid-login') %}
+    <div class="featured-inner">
+      <a class="browserid-login" href="#" data-url="{{ url('users.browserid_login') }}">
+        {{ _('Sign in with BrowserID') }}
+      </a>
+    </div>
+    {% endif %}
     <form method="post" action="" class="featured-inner object-lead user-input">
       {{ csrf() }}
       <fieldset>
