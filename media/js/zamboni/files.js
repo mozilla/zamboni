@@ -92,7 +92,7 @@ if (typeof SyntaxHighlighter !== 'undefined') {
         /* HTML parsing with regex warning disclaimer. This lib writes out
          * well formed lines with <code> and <a>. We want a hint
          * of the line length without all the syntax highlighting in it. */
-        var raw = code.replace(/<.*?>/g, '').replace(/&.*?;/g, ' ');
+        var raw = code.replace(/<.*?>/g, '').replace(/&.*?;/g, ' ').replace(/\t/g, '        ');
         if (raw.length > 80) {
             classes.push('longline');
         }
@@ -165,6 +165,22 @@ jQuery.fn.numberInput = function(increment) {
     return this;
 };
 
+jQuery.fn.appendMessage = function(message) {
+    $(this).each(function() {
+        var $self = $(this),
+            $container = $self.find('.message-inner');
+
+        if (!$container.length) {
+            $container = $('<div>', { 'class': 'message-inner' });
+            $self.append($('<div>', { 'class': 'message' }).append($container))
+                 .addClass('message-container');
+        }
+
+        $container.append($('<div>')[typeof message == "string" ? 'text' : 'html'](message));
+    });
+    return this;
+}
+
 function bind_viewer(nodes) {
     $.each(nodes, function(x) {
         nodes['$'+x] = $(nodes[x]);
@@ -235,11 +251,56 @@ function bind_viewer(nodes) {
                 // Note SyntaxHighlighter has nuked the node and replaced it.
                 $diff = node.find('#diff');
                 this.size_line_numbers($diff, true);
+            }
 
+            this.compute_messages(node);
+
+            if (window.location.hash && window.location.hash != 'top') {
+                window.location = window.location;
+            }
+        };
+        this.message_type_map = {
+            'error': 'error',
+            'warning': 'warning',
+            'notice': 'info'
+        };
+        this.compute_messages = function(node) {
+            var $diff = node.find('#diff'),
+                path = this.nodes.$files.find('a.file.selected').attr('data-short');
+
+            if (this.messages && this.messages.hasOwnProperty(path)) {
+                var messages = this.messages[path];
+                for (var i = 0; i < messages.length; i++) {
+                    var message = messages[i],
+                        $line = $('#L' + message.line),
+                        title = $line.attr('title'),
+                        dom = $('<div>').append($('<strong>').text(message.type[0].toUpperCase() + message.type.substr(1) + ': ' +
+                                                                    message.message))
+                                         .append($('<p>').html(message.description));
+
+                    if (message.line != null && $line.length) {
+                        $line.addClass(message.type)
+                             .parent()
+                             .appendMessage(dom);
+
+                        $('.code .' + $line.parent().attr('class').match(/number\d+/)[0] + ':eq(0)')
+                             .addClass(message.type);
+                    } else {
+                        $('#diff-wrapper').before(
+                            $('<div>', { 'class': 'notification-box' })
+                                .addClass(this.message_type_map[message.type])
+                                .append(dom));
+                    }
+                }
+            }
+
+            if ($diff.length || messages) {
                 /* Build out the diff bar based on the line numbers. */
-                var $sb = $diff.siblings('.diff-bar').eq(0),
-                    $gutter = $diff.find('td.gutter'),
-                    $lines = $gutter.find('div.line a');
+                var $sb = $('.diff-bar'),
+                    $gutter = $('td.gutter'),
+                    $lines = $gutter.find('div.line > a');
+
+                $sb.empty();
 
                 if ($lines.length) {
                     var flush = function($line, bottom) {
@@ -255,8 +316,12 @@ function bind_viewer(nodes) {
                             style['margin-bottom'] = '-1px';
                         }
 
-                        $sb.append($('<a>', { 'href': $start.attr('href'), 'class': $start.attr('class'),
-                                              'css': style }));
+                        var $link = $('<a>', { 'href': $start.attr('href'), 'class': $start.attr('class'),
+                                               'css': style }).appendTo($sb);
+
+                        if ($start.is('.error, .notice, .warning')) {
+                            $link.appendMessage($start.parent().find('.message-inner > div').clone());
+                        }
 
                         $prev = $start;
                         $start = $line;
@@ -284,9 +349,81 @@ function bind_viewer(nodes) {
                     this.updateViewport(true);
                 }
             }
+        }
+        this.update_validation = function(data) {
+            var viewer = this;
 
-            if (window.location.hash && window.location.hash != 'top') {
-                window.location = window.location;
+            $('#validating').hide();
+            if (data.validation) {
+                this.validation = data.validation;
+
+                this.messages = {};
+                var messages = data.validation.messages;
+                for (var i = 0; i < messages.length; i++) {
+                    var path = [].concat(messages[i].file).join("/");
+
+                    if (!this.messages[path])
+                        this.messages[path] = [];
+                    this.messages[path].push(messages[i]);
+                }
+
+                this.known_files = {};
+                var metadata = data.validation.metadata;
+                if (metadata && metadata.jetpack_identified_files) {
+                    var files = metadata.jetpack_identified_files;
+                    for (var file in files) {
+                        this.known_files[file] = ['JetPack'].concat(files[file]);
+                    }
+                }
+
+                this.nodes.$files.find('.file').each(function() {
+                    var $self = $(this);
+
+                    var known = viewer.known_files[$self.attr('data-short')];
+                    if (known) {
+                        $self.attr('title',
+                                   'Identified:\n' +
+                                   '    Library: ' + known[0] + ' ' + known[2] + '\n' +
+                                   '    Original path: ' + known[1])
+                             .addClass('known')
+                             .addClass('tooltip');
+                    }
+
+                    var messages = viewer.messages[$self.attr('data-short')];
+                    if (messages) {
+                        var types = {};
+                        for (var i = 0; i < messages.length; i++) {
+                            types[messages[i].type] = true;
+                        }
+                        for (var type in types) {
+                            $self.addClass(type);
+                        }
+                    }
+                });
+
+                this.nodes.$files.find('.directory').each(function() {
+                    var $self = $(this);
+                    var $ul = $self.parent().next();
+
+                    $.each(['warning', 'error', 'notice'], function(i, type) {
+                        if ($ul.find('.' + type + ':eq(0)').length) {
+                            $self.addClass(type);
+                        }
+                    });
+                    if (!$ul.find('.file:not(.known):eq(0)').length) {
+                        $self.addClass('known');
+                    }
+                });
+
+                this.compute_messages($('#content-wrapper'));
+            }
+
+            var error = data.error || typeof data == "string" && data ||
+                    data && typeof data != "object";
+            if (error) {
+                $('#validating').after($('<div>', { 'class': 'notification-box error' })
+                                            .text($("#metadata").attr('data-validation-failed') + ' ' +
+                                                  error));
             }
         };
         this.updateViewport = function(resize) {
@@ -306,9 +443,9 @@ function bind_viewer(nodes) {
             if (resize) {
                 var height = gutter_height + Math.min(0, gutter.top) - Math.max(gutter.bottom - window_height, 0);
 
-                $viewport.css({ 'height': height * 100 / gutter_height + "%", 'top': diffbar_top });
+                $viewport.css({ 'height': height * 100 / gutter_height + '%', 'top': diffbar_top });
 
-                $diffbar.css({ 'height': Math.min($("#diff-wrapper").height(), window_height) + "px" });
+                $diffbar.css({ 'height': Math.min($('#diff-wrapper').height(), window_height) + "px" });
             } else {
                 $viewport.css({ 'top': diffbar_top });
             }
@@ -421,13 +558,14 @@ function bind_viewer(nodes) {
         this.next_changed = function(offset) {
             var $files = this.nodes.$files.find('a.file'),
                 selected = $files[this.get_selected()],
-                isDiff = $('#diff').length;
+                isDiff = $('#diff').length,
+                filter = (isDiff ? '.diff' : '') + ':not(.known)';
 
             var a = [], list = a;
             $files.each(function () {
                 if (this == selected) {
                     list = [selected];
-                } else if (config.needreview_pattern.test($(this).attr('data-short')) && (!isDiff || $(this).hasClass('diff'))) {
+                } else if (config.needreview_pattern.test($(this).attr('data-short')) && $(this).is(filter)) {
                     list.push(this);
                 }
             });
@@ -439,7 +577,9 @@ function bind_viewer(nodes) {
             }
         };
         this.next_delta = function(forward) {
-            var $deltas = $('td.code .line.add, td.code .line.delete'),
+            var classes = $("#diff").length ? 'add delete' : 'warning notice error',
+                $deltas = $(classes.split(/ /g)
+                                   .map(function (className) { return 'td.code .line.' + className; }).join(', ')),
                 $lines = $('td.code .line');
             $lines.indexOf = Array.prototype.indexOf;
 
@@ -488,10 +628,8 @@ function bind_viewer(nodes) {
         viewer.toggle_leaf($(this));
     }));
 
-    if ($('#diff').length) {
-        $(window).resize(debounce(function () { viewer.updateViewport(true); }));
-        $(window).scroll(debounce(function () { viewer.updateViewport(false); }));
-    }
+    $(window).resize(debounce(function () { viewer.updateViewport(true); }));
+    $(window).scroll(debounce(function () { viewer.updateViewport(false); }));
 
     $('#files-up').click(_pd(function() {
         viewer.next_changed(-1);
@@ -523,6 +661,18 @@ function bind_viewer(nodes) {
         });
     }));
 
+    $.ajax({type: 'POST',
+            url: $('#metadata').attr('data-validate-url'),
+            data: {},
+            success: function(data) {
+                viewer.update_validation(data);
+            },
+            error: function(XMLHttpRequest, textStatus, errorThrown) {
+                viewer.update_validation(textStatus);
+            },
+            dataType: 'json'
+    });
+
     viewer.nodes.$files.find('.file').click(_pd(function() {
         viewer.select($(this));
         viewer.toggle_wrap('wrap');
@@ -532,7 +682,8 @@ function bind_viewer(nodes) {
         if (viewer.last != location.pathname) {
             viewer.nodes.$files.find('.file').each(function() {
                 if ($(this).attr('href') == location.pathname) {
-                    viewer.select($(this));
+                    if (!$(this).is('.selected'))
+                        viewer.select($(this));
                 }
             });
         }
@@ -553,7 +704,7 @@ function bind_viewer(nodes) {
 
     var buffer = '';
     $(document).bind('keypress', function(e) {
-        if (e.charCode && !(e.altKey || e.ctrlKey || e.metaKey)) {
+        if (e.charCode && !(e.altKey || e.ctrlKey || e.metaKey) && e.target == document.documentElement) {
             buffer += String.fromCharCode(e.charCode);
             if (keys.hasOwnProperty(buffer)) {
                 e.preventDefault();
@@ -581,19 +732,20 @@ function bind_viewer(nodes) {
         var $tabstops = $('#tab-stops')
             .numberInput(4)
             .val(Number(storage.get(localTabstopsKey) || storage.get(tabstopsKey)) || 4)
-            .change(function() {
+            .change(function(event, global) {
                 rule.style.tabSize = rule.style.MozTabSize = $(this).val();
-                storage.set(localTabstopsKey, $(this).val());
+                if (!global)
+                    storage.set(localTabstopsKey, $(this).val());
                 storage.set(tabstopsKey, $(this).val());
             })
-            .change();
+            .trigger('change', true);
     }
 
     return viewer;
 }
 
+var viewer = null;
 $(document).ready(function() {
-    var viewer = null;
     var nodes = { files: '#files', thinking: '#thinking', commands: '#commands' };
     function poll_file_extraction() {
         $.getJSON($('#extracting').attr('data-url'), function(json) {
