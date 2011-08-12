@@ -1,0 +1,1 @@
+INSERT INTO waffle_switch (name, active) VALUES ('marketplace', 0) ON DUPLICATE KEY UPDATE active = 0;
