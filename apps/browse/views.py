@@ -175,6 +175,10 @@ def _extensions(request, category=None, is_impala=False, template=None):
         ImpalaAddonFilter if is_impala else AddonFilter,
         default='featured' if is_impala else 'popular')
 
+    #TODO: bug 680623
+    if 'apps' in request.path:
+        filter.opts = [o for o in filter.opts if o[0] not in ('users', 'updated')]
+
     if category:
         addons = addons.filter(categories__id=category.id)
 

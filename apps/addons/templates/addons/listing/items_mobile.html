@@ -8,6 +8,8 @@
         <div>
           {% if sort in ('newest', 'created') %}
             <span class="vital">{{ _('Added {0}')|f(addon.created|datetime) }}</span>
+          {# TODO(dkettler): make sure sort not in ('updated', 'users') if we're looking at webapps. #}
+          {# see bug 680623 #}
           {% elif sort == 'updated' %}
             <span class="vital">{{ _('Updated {0}')|f(addon.last_updated|datetime) }}<span>
           {% elif sort in ('weeklydownloads', 'popular') %}
