@@ -4,13 +4,15 @@
       <div id="addon-summary-wrapper">
         <div id="addon-summary" class="primary">
           <p{{ addon.summary|locale_html }}>{{ addon.summary|nl2br }}</p>
-          {% with files = addon.current_version.all_files %}
-            {% if files and files[0].no_restart %}
-              <div id="no-restart" class="js-hidden">
-                <span id="no-restart-msg">{{ _('No restart required') }}</span>
-              </div>
-            {% endif %}
-          {% endwith %}
+          {% if addon.current_verison %}
+            {% with files = addon.current_version.all_files %}
+              {% if files and files[0].no_restart %}
+                <div id="no-restart" class="js-hidden">
+                  <span id="no-restart-msg">{{ _('No restart required') }}</span>
+                </div>
+              {% endif %}
+            {% endwith %}
+          {% endif %}
 
           {% if show_actions %}
             {{ big_install_button(addon, show_warning=False) }}
@@ -30,13 +32,15 @@
               <caption>{{ _('Add-on Information for {0}')|f(addon_name)|xssafe }}</caption>
             {% endwith %}
             <tbody>
-              <tr class="addon-updated">
-                <th>{{ _('Updated') }}</th>
-                <td>
-                  <time datetime="{{ addon.last_updated|isotime }}">{{
-                    addon.last_updated|datetime }}</time>
-                </td>
-              </tr>
+              {% if addon.last_updated %}
+                <tr class="addon-updated">
+                  <th>{{ _('Updated') }}</th>
+                  <td>
+                    <time datetime="{{ addon.last_updated|isotime }}">{{
+                      addon.last_updated|datetime }}</time>
+                  </td>
+                </tr>
+              {% endif %}			
               {% if addon.homepage %}
                 <tr>
                   <th>{{ _('Website') }}</th>

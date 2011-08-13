@@ -27,7 +27,7 @@
                     "<strong>{0}</strong> weekly downloads",
                     num)|f(num|numberfmt)|safe }}
       {% endwith %}
-    {% else %}
+    {% elif addon.average_daily_users %}
       {% with num=addon.average_daily_users %}
         {# L10n: {0} is the number of users. #}
         {{ ngettext("<strong>{0}</strong> user",
@@ -39,6 +39,7 @@
   <p class="updated">
     {% if show_date in ['created', 'new', 'newest'] %}
     {{ _('Added {0}')|f(addon.created|datetime) }}
+    {# TODO: what if we're an app and there's no meaningful last_updated? #}
     {% elif show_date == 'updated' %}
     {{ _('Updated {0}')|f(addon.last_updated|datetime) }}
     {% endif %}

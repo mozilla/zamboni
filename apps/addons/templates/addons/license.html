@@ -4,6 +4,7 @@
   {{ page_title(_('Source Code License for {addon}'))|f(addon=addon.name) }}
 {% endblock %}
 
+{# TODO(dkettler): what do we do when it's an app and there's no version? #}
 {% set license = version.license %}
 
 {% block content %}

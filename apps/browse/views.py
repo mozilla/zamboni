@@ -165,6 +165,11 @@ def _extensions(request, category=None, is_impala=False, template=None):
         ImpalaAddonFilter if is_impala else AddonFilter,
         'users' if is_impala else 'popular')
 
+    #TODO(dkettler): be sure this is the way we want to
+    #not have adu or last_updated in the filter opts for webapps
+    if 'apps' in request.path:
+        filter.opts = [o for o in filter.opts if o[0] not in ('users', 'updated')]
+
     if category:
         addons = addons.filter(categories__id=category.id)
 
