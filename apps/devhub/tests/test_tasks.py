@@ -15,8 +15,10 @@ from PIL import Image
 import amo.tests
 from addons.models import Addon
 from amo.tests.test_helpers import get_image_path
+from amo.utils import ImageCheck
+from amo import ADDON_ICON_SIZES
 from files.models import FileUpload
-from devhub.tasks import flag_binary, resize_icon, validator, fetch_manifest
+from devhub.tasks import flag_binary, resize_icon, validator, fetch_manifest, fetch_icon
 
 
 def test_resize_icon_shrink():
@@ -248,3 +250,45 @@ class TestFetchManifest(amo.tests.TestCase):
         with self.assertRaises(Exception):
             fetch_manifest('url', self.upload.pk)
         self.check_validation('url responded with 404 (Not Found).')
+        
+       
+class TestFetchIcon(amo.tests.TestCase):
+    def webapp_from_url(self, url):
+        upload = FileUpload.objects.create()
+        fetch_manifest(url, upload.pk)
+        upload = FileUpload.objects.get(pk=upload.pk)
+        platform = Platform.objects.get(id=amo.PLATFORM_ALL.id)
+        return Addon.from_upload(upload, [platform])
+    
+    def setUp(self):
+        #TODO: these need to be rehosted somewhere they can be served with the correct content-type
+        self.webapp = self.webapp_from_url('http://www.stanford.edu/~bluenote/mozapp/mozball.webapp')
+        self.content_type = 'image/png'
+
+        patcher = mock.patch('devhub.tasks.urllib2.urlopen')
+        self.urlopen_mock = patcher.start()
+        self.addCleanup(patcher.stop)
+        
+    def test_return_if_no_icons(self):
+        #TODO: these need to be rehosted somewhere they can be served with the correct content-type
+        iconless_app = self.webapp_from_url('http://www.stanford.edu/~bluenote/mozapp/noicon.webapp')
+        assert not fetch_icon(iconless_app)
+        
+    def test_return_on_non_image(self):
+        #TODO: these need to be rehosted somewhere they can be served with the correct content-type
+        attack_app = self.webapp_from_url('http://www.stanford.edu/~bluenote/mozapp/attack.webapp')
+        assert not fetch_icon(attack_app)
+
+    def test_success_icon_fetched(self):
+        assert fetch_icon(self.webapp)
+        #check image type is set
+        eq_(self.webapp.icon_type, 'image/png')
+        
+        #check icon is saved correctly
+        icon_dir = self.webapp.get_icon_dir()
+        for size in ADDON_ICON_SIZES:
+            icon_path = os.path.join(icon_dir, '%s-%s.png' % (str(self.webapp.id), size))
+            checker = ImageCheck(icon_path)
+            assert checker.is_image()
+            #check image is correct size
+            eq_(checker.img.size, (size, size))
