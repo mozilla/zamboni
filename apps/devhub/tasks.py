@@ -286,12 +286,7 @@ def packager(data, feature_set, **kw):
         log.error('Error unlocking add-on: %s' % xpi_path)
 
 
-def failed_validation(*messages):
-    """Return a validation object that looks like the add-on validator."""
-    return json.dumps({'errors': 1, 'success': False, 'messages': messages})
-
-
-def _fetch_manifest(url):
+def _fetch_content(url, content_type, max_size, hr_filetype):
     try:
         response = urllib2.urlopen(url, timeout=5)
     except urllib2.HTTPError, e:
@@ -305,23 +300,63 @@ def _fetch_manifest(url):
         else:
             raise Exception(str(e.reason))
 
-    content_type = 'application/x-web-app-manifest+json'
-    if not response.headers.get('Content-Type', '').startswith(content_type):
+    if content_type and not response.headers.get('Content-Type', '').startswith(content_type):
         if 'Content-Type' in response.headers:
-            raise Exception(_('Your manifest must be served with the HTTP '
+            raise Exception(_('Your %s must be served with the HTTP '
                               'header "Content-Type: %s". We saw "%s".')
-                            % (content_type, response.headers['Content-Type']))
+                            % (hr_filetype, content_type, response.headers['Content-Type']))
         else:
-            raise Exception(_('Your manifest must be served with the HTTP '
-                              'header "Content-Type: %s".') % content_type)
+            raise Exception(_('Your %s must be served with the HTTP '
+                              'header "Content-Type: %s".') % (hr_filetype, content_type))
 
     # Read one extra byte. Reject if it's too big so we don't have issues
     # downloading huge files.
-    content = response.read(settings.MAX_WEBAPP_UPLOAD_SIZE + 1)
-    if len(content) > settings.MAX_WEBAPP_UPLOAD_SIZE:
-        raise Exception(_('Your manifest must be less than %s bytes.')
-                        % settings.MAX_WEBAPP_UPLOAD_SIZE)
+    content = response.read(max_size + 1)
+    if len(content) > max_size:
+        raise Exception(_('Your %s must be less than %s bytes.')
+                        % (hr_filetype, max_size))
     return content
+
+
+@task
+def fetch_icon(webapp, **kw):
+    """Downloads a webapp icon from the location specified in the manifest.
+    Returns False if icon was not able to be retrieved"""
+    import uuid; import path; from amo.utils import remove_icons
+    log.info(u'[1@None] Fetching icon for webapp %s.' % webapp.name)
+    
+    manifest = webapp.get_manifest_json()
+    if not manifest['icons']:
+        return False #fail
+    biggest = max([int(size) for size in manifest['icons']])
+    icon_url = manifest['icons'][str(biggest)]
+    try:
+        content = _fetch_content(webapp.get_origin() + icon_url, 'image/',
+                                    settings.MAX_ICON_UPLOAD_SIZE, 'icon')
+    except Exception, e:
+        log.debug('failed to fetch icon because %s.' % e.message)
+        return False #silence exception, but fail
+
+    tmp_dst = path.path(settings.TMP_PATH) / 'icon' / uuid.uuid4().hex
+    with open(tmp_dst, 'wb') as fd:
+        fd.write(content)
+    
+    #need to set the icon type to get the .get_icon_dir to return correctly
+    #TODO(dkettler): i guess this *should* be done dynamically,
+    #but resize_icon guarantees it'll come out a png
+    webapp.icon_type = 'image/png'
+    webapp.save()
+    
+    dirname = webapp.get_icon_dir()
+    destination = os.path.join(dirname, '%s' % addon.id)
+    remove_icons(destination)
+    resize_icon.delay(tmp_dst, destination, amo.ADDON_ICON_SIZES, set_modified_on=[webapp])
+    return True
+
+
+def failed_validation(*messages):
+    """Return a validation object that looks like the add-on validator."""
+    return json.dumps({'errors': 1, 'success': False, 'messages': messages})
 
 
 @task
@@ -329,7 +364,8 @@ def fetch_manifest(url, upload_pk=None, **kw):
     log.info(u'[1@None] Fetching manifest: %s.' % url)
     upload = FileUpload.objects.get(pk=upload_pk)
     try:
-        content = _fetch_manifest(url)
+        content = _fetch_content(url, 'application/x-web-app-manifest+json',
+                                    settings.MAX_WEBAPP_UPLOAD_SIZE, 'manifest')
     except Exception, e:
         # Drop a message in the validation slot and bail.
         upload.update(validation=failed_validation(e.message))

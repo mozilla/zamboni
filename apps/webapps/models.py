@@ -51,6 +51,24 @@ class Webapp(Addon):
                   else amo.STATUS_LITE)
         return cls.uncached.filter(status=status)
 
+    def get_manifest_json(self):
+        import json
+
+        cur = self.current_version()
+        if cur and cur.has_files():
+            manifest = cur.files.order_by('created')[0]
+        else:
+            return None
+        
+        with open(manifest.file_path, 'r') as mf:
+            manifest_json = json.load(mf)
+        return manifest_json or None
+
+    def get_origin(self):
+        import urlparse
+        parsed = urlparse.urlparse(self.manifest_url)
+        return parsed.scheme + '://' + parsed.netloc
+
 
 # These are the translated strings we want to pull in.
 translated = 'name', 'summary', 'description'

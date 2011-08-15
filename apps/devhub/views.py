@@ -601,6 +601,7 @@ def upload_webapp(request):
         # TODO: when we go async reuse the submit_addon() code.
         platform = Platform.objects.get(id=amo.PLATFORM_ALL.id)
         addon = Addon.from_upload(upload, [platform])
+        tasks.fetch_icon(addon)
         AddonUser(addon=addon, user=request.amo_user).save()
         SubmitStep.objects.create(addon=addon, step=3)
         return redirect('devhub.submit.3', addon.slug)
@@ -1234,7 +1235,7 @@ def submit_describe(request, addon_id, addon, step):
 @submit_step(4)
 def submit_media(request, addon_id, addon, step):
     form_icon = addon_forms.AddonFormMedia(request.POST or None,
-            request.FILES, instance=addon, request=request)
+            request.FILES or None, instance=addon, request=request)
     form_previews = forms.PreviewFormSet(request.POST or None,
             prefix='files', queryset=addon.previews.all())
 

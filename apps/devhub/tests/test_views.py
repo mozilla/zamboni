@@ -3450,6 +3450,16 @@ class TestCreateWebApp(BaseUploadTest, UploadAddon, amo.tests.TestCase):
         files = addon.current_version.files.all()
         eq_(len(files), 1)
         eq_(files[0].status, amo.STATUS_PUBLIC)
+        
+    def test_icon_appears_submit_step_4(self):
+        return
+        r = self.post()
+        addon = Addon.objects.get()
+        addon.manifest_url = '' #TODO(dkettler): fake manifest url
+        tasks.fetch_icon(addon)
+        r = self.client.post(reverse('devhub.submit.3')) #TODO(dkettler): put the form and such in here
+        #TODO(dkettler): assert icon_form.value = 'image/png'
+        #TODO(dkettler): assert addon.icon_url points to its image?
 
 
 class TestDeleteAddon(amo.tests.TestCase):
