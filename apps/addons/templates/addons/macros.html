@@ -3,7 +3,7 @@
     {% if type == 'rating' %}
       {{ impala_reviews_link(addon) }}
     {% endif %}
-    {% if type == 'adu' %}
+    {% if type == 'adu' and addon.average_daily_users %}
       <span class="adu">
         {% trans cnt=addon.average_daily_users,
                  num=addon.average_daily_users|numberfmt %}

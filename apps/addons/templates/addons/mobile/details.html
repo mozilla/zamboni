@@ -44,13 +44,15 @@
 
   <details>
     <table>
-      <tr>
-        <th>{{ _('Updated') }}</th>
-        <td>
-          <time datetime="{{ addon.last_updated|isotime }}">{{
-            addon.last_updated|datetime }}</time>
-        </td>
-      </tr>
+      {% if addon.last_updated %}
+        <tr>
+          <th>{{ _('Updated') }}</th>
+          <td>
+            <time datetime="{{ addon.last_updated|isotime }}">{{
+              addon.last_updated|datetime }}</time>
+          </td>
+        </tr>
+      {% endif %}
       {% if addon.homepage %}
         <tr>
           <th>{{ _('Website') }}</th>
@@ -70,6 +72,7 @@
         <th>{{ _('Downloads', 'list_sortby_downloads') }}</th>
         <td>{{ addon.total_downloads|numberfmt }}</td>
       </tr>
+      {% if addon.current_version %}
       <tr>
         <th>{{ _('Version') }}</th>
         <td>
@@ -90,6 +93,7 @@
           </ul>
         </td>
       </tr>
+      {% endif %}
     </table>
   </details>
   {% if addon.current_beta_version %}
