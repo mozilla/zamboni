@@ -27,6 +27,18 @@
       <label for="id_paypal_id">{{ _('What is your PayPal ID?') }}</label>
       <div>{{ contrib_form.paypal_id }} <a class="extra" href="{{ settings.PAYPAL_CGI_URL + '?cmd=_registration-run' }}">{{ _('Sign up for Paypal') }}</a></div>
     </div>
+    {% if waffle.switch('marketplace') and addon.paypal_id %}
+    <div class="refund-perms">
+      {% if check_paypal_refund_permission(request, addon) %}
+      {{ _("You're currently allowing us to issue PayPal refunds on your behalf.") }}
+      {% else %}
+      {% trans url=paypal_refund_permission_url(request, addon) %}
+      We don't have your permission to issue PayPal refunds on your behalf.
+      <a class="extra" href={{ url }}>Grant refund permission</a>
+      {% endtrans %}
+      {% endif %}
+    </div>
+    {% endif %}
     <div class="brform">
       {{ contrib_form.suggested_amount.errors }}
       <label for="id_suggested_amount">{{ _('What is your suggested contribution?') }}</label>

@@ -1,4 +1,4 @@
-# -*- coding: utf8 -*-
+# -*- coding: utf-8 -*-
 import json
 import os
 import re
@@ -12,6 +12,7 @@ from django.conf import settings
 from django.core.cache import cache
 from django.utils import translation
 from django.utils.http import urlencode
+from django.test.client import RequestFactory
 
 import jingo
 import mock
@@ -39,7 +40,7 @@ from applications.models import Application, AppVersion
 from bandwagon.models import Collection, CollectionAddon, FeaturedCollection
 from devhub.forms import ContribForm
 from devhub.models import ActivityLog, BlogPost, SubmitStep
-from devhub import tasks
+from devhub import tasks, views
 import files
 from files.models import File, FileUpload, Platform
 from files.tests.test_models import UploadTest as BaseUploadTest
@@ -697,6 +698,95 @@ class TestPaymentsProfile(amo.tests.TestCase):
                              'This field is required.')
         check_page(r)
         eq_(self.get_addon().wants_contributions, False)
+
+
+class TestRefundPermissions(amo.tests.TestCase):
+    fixtures = ['base/apps', 'base/users', 'base/addon_3615']
+    def setUp(self):
+        class _FakeRequest(object):
+            META = {}
+        self.request = _FakeRequest()
+        self.addon = Addon.objects.get(id=3615)
+
+    @mock.patch('paypal._call_paypal')
+    def test_refund_permissions_url(self, _call_paypal):
+        """
+        `paypal_refund_permission_url` returns an URL for PayPal's
+        permissions request service containing the token PayPal gives
+        us.
+        """
+        TOKEN = 'fake-token'
+        _call_paypal.return_value = {'token': TOKEN}
+        r = views.paypal_refund_permission_url(None, self.request, self.addon)
+        self.assertEqual(r, settings.PAYPAL_CGI_URL
+                         + '?cmd=_grant-permission&request_token='
+                         + TOKEN)
+
+    @mock.patch('paypal._call_paypal')
+    def test_check_refund_permission_simpleFail(self, _call_paypal):
+        """
+        `check_paypal_refund_permission` returns False if the addon
+        doesn't have a paypal ID or if it doesn't have a permissions
+        token.
+        """
+        self.addon.paypal_id = ''
+        self.addon.paypal_permissions_token = ''
+        self.assertFalse(views.check_paypal_refund_permission(
+                None, self.request, self.addon))
+
+        self.addon.paypal_id = 'nobody@mozilla.org'
+        self.assertFalse(views.check_paypal_refund_permission(
+                None, self.request, self.addon))
+        self.assertFalse(_call_paypal.called)
+
+    @mock.patch('paypal._call_paypal')
+    def test_check_refund_permission_fail(self, _call_paypal):
+        """
+        `check_paypal_refund_permission` returns False if PayPal
+        doesn't put 'REFUND' in the permissions response.
+        """
+        _call_paypal.return_value = {'scope(0)': 'HAM_SANDWICH'}
+        self.addon.paypal_id = 'nobody@mozilla.org'
+        self.addon.paypal_permissions_token = 'fake-token'
+        self.assertFalse(views.check_paypal_refund_permission(
+                None, self.request, self.addon))
+
+    @mock.patch('paypal._call_paypal')
+    def test_check_refund_permission(self, _call_paypal):
+        """
+        `check_paypal_refund_permission` returns True if PayPal
+        puts 'REFUND' in the permissions response.
+        """
+        _call_paypal.return_value = {'scope(0)': 'REFUND'}
+        self.addon.paypal_id = 'nobody@mozilla.org'
+        self.addon.paypal_permissions_token = 'fake-token'
+        self.assertTrue(views.check_paypal_refund_permission(
+                None, self.request, self.addon))
+
+    @mock.patch('paypal._call_paypal')
+    def test_acquire_refund_permission(self, _call_paypal):
+        """
+        `acquire_refund_permission` calls PayPal with the request
+        token and verification token and sets the permissions token on
+        the addon.
+        """
+        TOKEN = 'fake-token'
+        _call_paypal.return_value = {'token': TOKEN}
+        request = RequestFactory().get(
+            '/addon/a3615/acquire_refund_permission',
+            {'verification_code': 'v', 'request_token': 'r'})
+        class FakeUser(object):
+            def is_authenticated(self):
+                return True
+        class FakeGroup(object):
+            rules = "Admin:*"
+        request.user = FakeUser()
+        request.groups = (FakeGroup(),)
+
+        views.acquire_refund_permission(request, 'a3615')
+
+        self.assertEqual(Addon.objects.get(id=3615).paypal_permissions_token,
+                         TOKEN)
 
 
 class TestMarketplace(amo.tests.TestCase):
