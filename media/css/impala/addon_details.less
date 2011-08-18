@@ -14,22 +14,6 @@
     h1 {
         padding-right: 54px;
     }
-    .install {
-        display: inline-block;
-        margin-right: 1em;
-    }
-    .extra {
-        margin-top: 8px;
-    }
-    .notavail {
-        font-family: @sans-stack;
-        font-size: 12px;
-        line-height: 12px;
-        padding: 1px 0 1px 18px;
-        margin-right: 14px;  /* Match the padding of .install. */
-        background: url(../../img/impala/no.png) 0 30% no-repeat;
-        white-space: nowrap;
-    }
     .badge {
         font-size: 14px;
         margin-right: 1em;
@@ -51,6 +35,25 @@
         margin-right: 0;
         margin-left: 14px;
     }
+}
+
+#addon .notavail,
+#eula .notavail,
+.listing .notavail {
+    font-family: @sans-stack;
+    font-size: 12px;
+    line-height: 12px;
+    padding: 1px 0 1px 18px;
+    margin-right: 14px;  /* Match the padding of .install. */
+    background: url(../../img/impala/no.png) 0 30% no-repeat;
+    white-space: nowrap;
+}
+
+.html-rtl #addon .notavail,
+.html-rtl #eula .notavail,
+.html-rtl .listing .notavail {
+    background-position: 100% 30%;
+    padding: 1px 18px 1px 0;
 }
 
 .version-number {
@@ -418,7 +421,7 @@ span.featured {
     color: #fff;
     display: inline-block;
     font: bold 9px/11px Arial;
-    margin-left: 4px;
+    margin: 4px 0 0 4px;
     padding: 3px 6px;
     text-transform: uppercase;
     vertical-align: 3px;

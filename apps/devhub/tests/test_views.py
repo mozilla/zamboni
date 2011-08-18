@@ -669,6 +669,40 @@ class TestPaymentsProfile(amo.tests.TestCase):
         eq_(self.get_addon().wants_contributions, False)
 
 
+class TestMarketplace(amo.tests.TestCase):
+    fixtures = ['base/apps', 'base/users', 'base/addon_3615']
+
+    def setUp(self):
+        self.addon = Addon.objects.get(id=3615)
+        self.url = reverse('devhub.addons.payments', args=[self.addon.slug])
+        assert self.client.login(username='del@icio.us', password='password')
+
+        self.marketplace = (waffle.models.Switch.objects
+                                  .get_or_create(name='marketplace')[0])
+        self.marketplace.active = True
+        self.marketplace.save()
+
+    def tearDown(self):
+        self.marketplace.active = False
+        self.marketplace.save()
+
+    @mock.patch('addons.models.Addon.can_become_premium')
+    def test_ask_page(self, can_become_premium):
+        can_become_premium.return_value = True
+        res = self.client.get(self.url)
+        eq_(res.status_code, 200)
+        doc = pq(res.content)
+        eq_(len(doc('div.intro')), 2)
+
+    @mock.patch('addons.models.Addon.can_become_premium')
+    def test_cant_become_premium(self, can_become_premium):
+        can_become_premium.return_value = False
+        res = self.client.get(self.url)
+        eq_(res.status_code, 200)
+        doc = pq(res.content)
+        eq_(len(doc('div.intro')), 1)
+
+
 class TestDelete(amo.tests.TestCase):
     fixtures = ('base/apps', 'base/users', 'base/addon_3615',
                 'base/addon_5579',)
@@ -681,7 +715,7 @@ class TestDelete(amo.tests.TestCase):
     def get_addon(self):
         return Addon.objects.no_cache().get(id=3615)
 
-    def test_post_nopw(self):
+    def test_post_not(self):
         r = self.client.post(self.url, follow=True)
         eq_(pq(r.content)('.notification-box').text(),
                           'Password was incorrect. Add-on was not deleted.')
@@ -3144,7 +3178,7 @@ class TestUploadErrors(UploadTest):
         "notices": 0,
         "message_tree": {},
         "messages": [],
-        "metadata": {}
+        "metadata": {},
     })
 
     def xpi(self):

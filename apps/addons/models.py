@@ -224,15 +224,15 @@ class Addon(amo.models.OnChangeMixin, amo.models.ModelBase):
 
     authors = models.ManyToManyField('users.UserProfile', through='AddonUser',
                                      related_name='addons')
-
     categories = models.ManyToManyField('Category', through='AddonCategory')
-
     dependencies = models.ManyToManyField('self', symmetrical=False,
                                           through='AddonDependency',
                                           related_name='addons')
     premium_type = models.PositiveIntegerField(
                                     choices=amo.ADDON_PREMIUM_TYPES.items(),
                                     default=amo.ADDON_FREE)
+    manifest_url = models.URLField(max_length=255, blank=True, null=True,
+                                   verify_exists=False)
 
     _current_version = models.ForeignKey(Version, related_name='___ignore',
             db_column='current_version', null=True, on_delete=models.SET_NULL)
@@ -355,6 +355,8 @@ class Addon(amo.models.OnChangeMixin, amo.models.ModelBase):
         addon = Addon(**dict((k, v) for k, v in data.items() if k in fields))
         addon.status = amo.STATUS_NULL
         addon.default_locale = to_language(translation.get_language())
+        if addon.is_webapp():
+            addon.manifest_url = upload.name
         addon.save()
         Version.from_upload(upload, addon, platforms)
         amo.log(amo.LOG.CREATE_ADDON, addon)
@@ -761,6 +763,9 @@ class Addon(amo.models.OnChangeMixin, amo.models.ModelBase):
 
     def is_premium(self):
         return self.premium_type == amo.ADDON_PREMIUM
+
+    def can_be_purchased(self):
+        return self.is_premium() and self.status in amo.REVIEWED_STATUSES
 
     @classmethod
     def featured_random(cls, app, lang):

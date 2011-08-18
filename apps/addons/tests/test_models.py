@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
-from datetime import datetime, timedelta
 import itertools
+import os
+from datetime import datetime, timedelta
 from urlparse import urlparse
 
 from django import forms
@@ -1322,6 +1323,14 @@ class TestAddonFromUpload(UploadTest):
         eq_(addon.description, None)
         eq_(addon.slug, 'xpi-name')
 
+    def test_manifest_url(self):
+        path = os.path.join(settings.ROOT,
+                            'apps/devhub/tests/addons/mozball.webapp')
+        upload = self.get_upload(abspath=path)
+        addon = Addon.from_upload(upload, [self.platform])
+        assert addon.is_webapp()
+        eq_(addon.manifest_url, upload.name)
+
     def test_xpi_version(self):
         addon = Addon.from_upload(self.get_upload('extension.xpi'),
                                   [self.platform])
@@ -1576,6 +1585,18 @@ class TestMarketplace(amo.tests.ESTestCase):
             else:
                 assert not self.addon.can_become_premium()
 
+    def test_can_not_be_purchased(self):
+        assert not self.addon.can_be_purchased()
+
+    def test_can_still_not_be_purchased(self):
+        self.addon.update(premium_type=amo.ADDON_PREMIUM)
+        assert not self.addon.can_be_purchased()
+
+    def test_can_be_purchased(self):
+        for status in amo.REVIEWED_STATUSES:
+            self.addon.update(premium_type=amo.ADDON_PREMIUM,
+                              status=status)
+            assert self.addon.can_be_purchased()
 
 class TestAddonUpsell(amo.tests.TestCase):
 

@@ -44,7 +44,7 @@ from devhub.decorators import dev_required
 from devhub.forms import CheckCompatibilityForm
 from devhub.models import ActivityLog, BlogPost, RssKey, SubmitStep
 from editors.helpers import get_position
-from files.models import File, FileUpload
+from files.models import File, FileUpload, Platform
 from files.utils import parse_addon
 from translations.models import delete_translation
 from users.models import UserProfile
@@ -412,7 +412,7 @@ def payments(request, addon_id, addon):
     errors = charity_form.errors or contrib_form.errors or profile_form.errors
     if errors:
         messages.error(request, _('There were errors in your submission.'))
-    return jingo.render(request, 'devhub/addons/payments.html',
+    return jingo.render(request, 'devhub/payments/payments.html',
         dict(addon=addon, charity_form=charity_form, errors=errors,
              contrib_form=contrib_form, profile_form=profile_form))
 
@@ -579,6 +579,26 @@ def upload(request, addon_slug=None, is_standalone=False):
         return redirect('devhub.standalone_upload_detail', fu.pk)
     else:
         return redirect('devhub.upload_detail', fu.pk, 'json')
+
+
+@login_required
+@post_required
+def upload_webapp(request):
+    form = forms.NewWebappForm(request.POST)
+    if form.is_valid():
+        # Eventually we'll pass a pointer to the FileUpload back to the client
+        # and wait for the tasks to finish.
+        upload = FileUpload.objects.create()
+        # TODO: make this .delay()'d, communicate asynchronously.
+        tasks.fetch_manifest(form.cleaned_data['manifest'], upload.pk)
+        # Get the new data.
+        upload = FileUpload.objects.get(pk=upload.pk)
+        # TODO: when we go async reuse the submit_addon() code.
+        platform = Platform.objects.get(id=amo.PLATFORM_ALL.id)
+        addon = Addon.from_upload(upload, [platform])
+        AddonUser(addon=addon, user=request.amo_user).save()
+        SubmitStep.objects.create(addon=addon, step=3)
+        return redirect('devhub.submit.3', addon.slug)
 
 
 @login_required
@@ -1384,6 +1404,9 @@ def docs(request, doc_name=None, doc_page=None):
                 'how-to': ['getting-started', 'extension-development',
                            'thunderbird-mobile', 'theme-development',
                            'other-addons']}
+    
+    if waffle.switch_is_active('marketplace'):
+        all_docs['marketplace'] = ['voluntary']
 
     if doc_name and doc_name in all_docs:
         filename = '%s.html' % doc_name

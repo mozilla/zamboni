@@ -7,6 +7,8 @@ import socket
 
 from django.utils.functional import lazy
 
+# jingo-minify settings
+CACHEBUST_IMGS = True
 try:
     # If we have build ids available, we'll grab them here and add them to our
     # CACHE_PREFIX.  This will let us not have to flush memcache during updates
@@ -684,7 +686,7 @@ MINIFY_BUNDLES = {
         # This is included when DEBUG is True.  Bundle in <head>.
         'debug': (
             'js/debug/less_setup.js',
-            'js/lib/less-1.0.41.js',
+            'js/lib/less-1.1.4.js',
             'js/debug/less_live.js',
         ),
     }
@@ -798,17 +800,6 @@ PAYPAL_JS_URL = 'https://www.paypalobjects.com/js/external/dg.js'
 PAYPAL_EMBEDDED_AUTH = {'USER': '', 'PASSWORD': '', 'SIGNATURE': ''}
 PAYPAL_EMAIL = ''
 
-# Paypal is an awful place that doesn't understand locales.  Instead they have
-# country codes.  This maps our locales to their codes.
-PAYPAL_COUNTRYMAP = {
-    'af': 'ZA', 'ar': 'EG', 'ca': 'ES', 'cs': 'CZ', 'cy': 'GB', 'da': 'DK',
-    'de': 'DE', 'de-AT': 'AT', 'de-CH': 'CH', 'el': 'GR', 'en-GB': 'GB',
-    'eu': 'BS', 'fa': 'IR', 'fi': 'FI', 'fr': 'FR', 'he': 'IL', 'hu': 'HU',
-    'id': 'ID', 'it': 'IT', 'ja': 'JP', 'ko': 'KR', 'mn': 'MN', 'nl': 'NL',
-    'pl': 'PL', 'ro': 'RO', 'ru': 'RU', 'sk': 'SK', 'sl': 'SI', 'sq': 'AL',
-    'sr': 'CS', 'tr': 'TR', 'uk': 'UA', 'vi': 'VI',
-}
-
 # Contribution limit, one time and monthly
 MAX_CONTRIBUTION = 1000
 
@@ -841,6 +832,7 @@ CELERY_IMPORTS = ('django_arecibo.tasks',)
 CELERY_ROUTES = {
     'devhub.tasks.validator': {'queue': 'devhub'},
     'devhub.tasks.compatibility_check': {'queue': 'devhub'},
+    'devhub.tasks.fetch_manifest': {'queue': 'devhub'},
     'devhub.tasks.file_validator': {'queue': 'devhub'},
     'devhub.tasks.packager': {'queue': 'devhub'},
     'bandwagon.tasks.resize_icon': {'queue': 'images'},
@@ -970,6 +962,7 @@ def read_only_mode(env):
 MAX_ICON_UPLOAD_SIZE = 4 * 1024 * 1024
 MAX_PHOTO_UPLOAD_SIZE = MAX_ICON_UPLOAD_SIZE
 MAX_PERSONA_UPLOAD_SIZE = 300 * 1024
+MAX_WEBAPP_UPLOAD_SIZE = 2 * 1024 * 1024
 
 # RECAPTCHA - copy all three statements to settings_local.py
 RECAPTCHA_PUBLIC_KEY = ''

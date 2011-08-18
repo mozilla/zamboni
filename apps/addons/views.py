@@ -75,7 +75,8 @@ def author_addon_clicked(f):
 @addon_disabled_view
 def addon_detail(request, addon):
     """Add-ons details page dispatcher."""
-    if addon.disabled_by_user or addon.status == amo.STATUS_DISABLED:
+    if (addon.disabled_by_user or addon.status == amo.STATUS_DISABLED
+        or (addon.is_premium() and not addon.can_be_purchased())):
         return jingo.render(request, 'addons/disabled.html',
                             {'addon': addon}, status=404)
 
@@ -105,7 +106,8 @@ def addon_detail(request, addon):
 @addon_disabled_view
 def impala_addon_detail(request, addon):
     """Add-ons details page dispatcher."""
-    if addon.disabled_by_user or addon.status == amo.STATUS_DISABLED:
+    if (addon.disabled_by_user or addon.status == amo.STATUS_DISABLED
+        or (addon.is_premium() and not addon.can_be_purchased())):
         return jingo.render(request, 'addons/impala/disabled.html',
                             {'addon': addon}, status=404)
 
@@ -530,25 +532,12 @@ class CollectionPromoBox(object):
 @addon_view
 def eula(request, addon, file_id=None):
     if not addon.eula:
-        return http.HttpResponseRedirect(addon.get_url_path())
-    if file_id is not None:
-        version = get_object_or_404(addon.versions, files__id=file_id)
-    else:
-        version = addon.current_version
-
-    return jingo.render(request, 'addons/eula.html',
-                        {'addon': addon, 'version': version})
-
-
-@addon_view
-def impala_eula(request, addon, file_id=None):
-    if not addon.eula:
         return http.HttpResponseRedirect(addon.get_url_path(impala=True))
     if file_id:
         version = get_object_or_404(addon.versions, files__id=file_id)
     else:
         version = addon.current_version
-    return jingo.render(request, 'addons/impala/eula.html',
+    return jingo.render(request, 'addons/eula.html',
                         {'addon': addon, 'version': version})
 
 
@@ -558,14 +547,6 @@ def privacy(request, addon):
         return http.HttpResponseRedirect(addon.get_url_path())
 
     return jingo.render(request, 'addons/privacy.html', {'addon': addon})
-
-
-@addon_view
-def impala_privacy(request, addon):
-    if not addon.privacy_policy:
-        return http.HttpResponseRedirect(addon.get_url_path(impala=True))
-    return jingo.render(request, 'addons/impala/privacy.html',
-                        {'addon': addon})
 
 
 def _developers(request, addon, page, template=None):
@@ -727,10 +708,10 @@ def contribute_url_params(business, addon_id, item_name, return_url,
 
     lang = translation.get_language()
     try:
-        paypal_lang = settings.PAYPAL_COUNTRYMAP[lang]
+        paypal_lang = amo.PAYPAL_COUNTRYMAP[lang]
     except KeyError:
         lang = lang.split('-')[0]
-        paypal_lang = settings.PAYPAL_COUNTRYMAP.get(lang, 'US')
+        paypal_lang = amo.PAYPAL_COUNTRYMAP.get(lang, 'US')
 
     # Get all the data elements that will be URL params
     # on the Paypal redirect URL.

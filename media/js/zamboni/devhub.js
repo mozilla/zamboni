@@ -91,6 +91,7 @@ $(document).ready(function() {
                     var errors = $.parseJSON(xhr.responseText);
                     $("#upload-file").find(".errorlist").remove();
                     $("#upload-file").find(".upload-status").before(generateErrorList(errors));
+                    $('#upload-file-finish').attr('disabled', false);
                     $modal.setPos();
                 }
             });
@@ -594,7 +595,7 @@ function initVersions() {
 
     $('#upload-file-finish').click(function() {
         var $button = $(this);
-        setTimeout(function() {
+        setTimeout(function() { // Chrome fix
             $button.attr('disabled', true);
         }, 50);
     });
@@ -747,6 +748,16 @@ function initPayments() {
         e.preventDefault();
         $(".intro").show();
         $("#setup").hide();
+    });
+    $("#do-marketplace").click(function (e) {
+        e.preventDefault();
+        $("#marketplace-confirm").removeClass("hidden").show();
+        $(".intro").hide();
+    });
+    $("#marketplace-cancel").click(function (e) {
+        e.preventDefault();
+        $(".intro").show();
+        $("#marketplace-confirm").hide();
     });
     $(".recipient").change(function (e) {
         var v = $(this).val();
