@@ -1,9 +1,10 @@
-# -*- coding: utf8 -*-
+# -*- coding: utf-8 -*-
 import collections
 import itertools
 import json
 import os
 import time
+import urllib2
 from datetime import datetime, timedelta
 
 from django.conf import settings
@@ -198,6 +199,7 @@ class Addon(amo.models.OnChangeMixin, amo.models.ModelBase):
 
     wants_contributions = models.BooleanField(default=False)
     paypal_id = models.CharField(max_length=255, blank=True)
+    paypal_permissions_token = models.CharField(max_length=255, blank=True)
     charity = models.ForeignKey('Charity', null=True)
     # TODO(jbalogh): remove nullify_invalid once remora dies.
     suggested_amount = DecimalCharField(
@@ -845,6 +847,47 @@ class Addon(amo.models.OnChangeMixin, amo.models.ModelBase):
         # TODO(jbalogh): config.paypal_disabled
         return (self.status == amo.STATUS_PUBLIC and self.wants_contributions
                 and (self.paypal_id or self.charity_id))
+
+    def check_paypal_refund_permission(self, ip):
+        """
+        Asks PayPal whether the PayPal ID for this account has granted
+        refund permission to us.
+        """
+        from zamboni.apps.paypal import call_paypal, PaypalError
+        if not (self.paypal_id and self.paypal_permissions_token):
+            return False
+        
+        try:
+            r = call_paypal(settings.PAYPAL_PERMISSIONS_URL + "GetPermissions",
+                            {"token": self.paypal_permissions_token},
+                            ip)
+        except PaypalError, e:
+            return False
+        # in the future we may ask for other permissions so let's just
+        # make sure REFUND is one of them.
+        return 'REFUND' in [v for (k, v) in r.iteritems()
+                            if k.startswith('scope')]
+                         
+        
+        
+    def paypal_refund_permission_url(self, ip):
+        """
+        Send permissions request to PayPal for refund privileges on
+        this addon's paypal account. Returns URL on PayPal site to visit.
+        """
+        from zamboni.apps.paypal import call_paypal
+        from amo.helpers import absolutify
+        r = call_paypal(settings.PAYPAL_PERMISSIONS_URL + "RequestPermissions",
+                        {'scope': 'REFUND',
+                         'requestEnvelope.errorLanguage': 'en-US',
+                         'callback': 
+                         absolutify(reverse('devhub.addons.acquire_refund_permission', args=[self.slug]))},
+                        ip)
+        return (settings.PAYPAL_CGI_URL
+                + "?cmd=_grant-permission&request_token="
+                + r['token'])
+
+
 
     @property
     def has_eula(self):

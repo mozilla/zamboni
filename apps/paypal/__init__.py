@@ -37,16 +37,6 @@ def get_paykey(data):
     memo: any nice message
     """
     start = time.time()
-    request = urllib2.Request(settings.PAYPAL_PAY_URL)
-    for key, value in [
-            ('security-userid', settings.PAYPAL_EMBEDDED_AUTH['USER']),
-            ('security-password', settings.PAYPAL_EMBEDDED_AUTH['PASSWORD']),
-            ('security-signature', settings.PAYPAL_EMBEDDED_AUTH['SIGNATURE']),
-            ('application-id', settings.PAYPAL_APP_ID),
-            ('device-ipaddress', data['ip']),
-            ('request-data-format', 'NV'),
-            ('response-data-format', 'NV')]:
-        request.add_header('X-PAYPAL-%s' % key.upper(), value)
 
     paypal_data = {
         'actionType': 'PAY',
@@ -65,6 +55,28 @@ def get_paykey(data):
     if data.get('memo'):
         paypal_data['memo'] = data['memo']
 
+    response = call_paypal(settings.PAYPAL_PAY_URL, paypal_data, data['ip'])
+    end = time.time() - start
+    paypal_log.info('Paypal got key: %s (%.2fs)' % (response['payKey'], end))
+    statsd.timing('paypal.paykey.retrieval', (end * 1000))
+    return response['payKey']
+
+def check_refund_permissions():
+    pass
+
+def call_paypal(url, paypal_data, ip):
+    request = urllib2.Request(url)
+    for key, value in [
+            ('security-userid', settings.PAYPAL_EMBEDDED_AUTH['USER']),
+            ('security-password', settings.PAYPAL_EMBEDDED_AUTH['PASSWORD']),
+            ('security-signature', settings.PAYPAL_EMBEDDED_AUTH['SIGNATURE']),
+            ('application-id', settings.PAYPAL_APP_ID),
+            ('device-ipaddress', ip),
+            ('request-data-format', 'NV'),
+            ('response-data-format', 'NV')]:
+        request.add_header('X-PAYPAL-%s' % key.upper(), value)
+
+
     opener = urllib2.build_opener()
     try:
         with socket_timeout(10):
@@ -80,10 +92,8 @@ def get_paykey(data):
         paypal_log.error('Paypal Error: %s' % response['error(0).message'])
         raise error(response['error(0).message'])
 
-    end = time.time() - start
-    paypal_log.info('Paypal got key: %s (%.2fs)' % (response['payKey'], end))
-    statsd.timing('paypal.paykey.retrieval', (end * 1000))
-    return response['payKey']
+    return response
+
 
 
 def check_paypal_id(name):

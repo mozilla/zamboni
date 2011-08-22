@@ -421,6 +421,19 @@ def payments(request, addon_id, addon):
         dict(addon=addon, charity_form=charity_form, errors=errors,
              contrib_form=contrib_form, profile_form=profile_form))
 
+@dev_required
+def acquire_refund_permission(request, addon_id, addon):
+    from zamboni.apps.paypal import call_paypal
+    r = call_paypal(
+        settings.PAYPAL_PERMISSIONS_URL + "GetAccessToken",
+        {"token": request.GET['request_token'],
+         "verifier": request.GET['verification_code'],
+         "requestEnvelope.errorLanguage": "en_US"},
+        request.META.get('REMOTE_ADDR'))
+
+    addon.paypal_permissions_token = r['token']
+    addon.save()
+    return redirect('devhub.addons.payments', addon.slug)
 
 def _save_charity(addon, contrib_form, charity_form):
     recipient = contrib_form.cleaned_data['recipient']
