@@ -69,8 +69,8 @@ def check_refund_permission(token, ip):
     """
     try:
         with statsd.timer('paypal.checkPermissions.refund'):
-            r = _call_paypal(settings.PAYPAL_PERMISSIONS_URL + "GetPermissions",
-                            {"token": token}, ip)
+            r = _call_paypal(settings.PAYPAL_PERMISSIONS_URL + 'GetPermissions',
+                            {'token': token}, ip)
     except PaypalError:
         return False
     # in the future we may ask for other permissions so let's just
@@ -85,15 +85,16 @@ def refund_permission_url(addon_id, ip):
     this addon's paypal account. Returns URL on PayPal site to visit.
     """
     with statsd.timer('paypal.requestPermissions.refund'):
-        r = _call_paypal(settings.PAYPAL_PERMISSIONS_URL + "RequestPermissions",
+        callback_url = absolutify(reverse(
+                        'devhub.addons.acquire_refund_permission'
+                        , args=[addon_id]))
+        r = _call_paypal(settings.PAYPAL_PERMISSIONS_URL + 'RequestPermissions',
                         {'scope': 'REFUND',
                          'requestEnvelope.errorLanguage': 'en-US',
-                         'callback': absolutify(reverse(
-                        'devhub.addons.acquire_refund_permission'
-                        , args=[addon_id]))},
+                         'callback': callback_url},
                         ip)
     return (settings.PAYPAL_CGI_URL
-            + "?cmd=_grant-permission&request_token="
+            + '?cmd=_grant-permission&request_token='
             + r['token'])
 
 
@@ -104,10 +105,10 @@ def get_permissions_token(request_token, verification_code, ip):
     """
     with statsd.timer('paypal.getPermissionsToken'):
         r = _call_paypal(
-            settings.PAYPAL_PERMISSIONS_URL + "GetAccessToken",
-            {"token": request_token,
-             "verifier": verification_code,
-             "requestEnvelope.errorLanguage": "en_US"},
+            settings.PAYPAL_PERMISSIONS_URL + 'GetAccessToken',
+            {'token': request_token,
+             'verifier': verification_code,
+             'requestEnvelope.errorLanguage': 'en_US'},
             ip)
     return r['token']
     

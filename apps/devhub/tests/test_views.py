@@ -702,6 +702,7 @@ class TestPaymentsProfile(amo.tests.TestCase):
 
 class TestRefundPermissions(amo.tests.TestCase):
     fixtures = ['base/apps', 'base/users', 'base/addon_3615']
+
     def setUp(self):
         class _FakeRequest(object):
             META = {}
@@ -775,11 +776,14 @@ class TestRefundPermissions(amo.tests.TestCase):
         request = RequestFactory().get(
             '/addon/a3615/acquire_refund_permission',
             {'verification_code': 'v', 'request_token': 'r'})
+
         class FakeUser(object):
             def is_authenticated(self):
                 return True
+
         class FakeGroup(object):
             rules = "Admin:*"
+
         request.user = FakeUser()
         request.groups = (FakeGroup(),)
 

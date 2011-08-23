@@ -48,6 +48,7 @@ from devhub.models import ActivityLog, BlogPost, RssKey, SubmitStep
 from editors.helpers import get_position
 from files.models import File, FileUpload, Platform
 from files.utils import parse_addon
+from paypal import get_permissions_token
 from translations.models import Translation, delete_translation
 from users.models import UserProfile
 from versions.models import License, Version
@@ -426,7 +427,7 @@ def payments(request, addon_id, addon):
 
 @dev_required
 def acquire_refund_permission(request, addon_id, addon):
-    from paypal import get_permissions_token
+    amo.log(amo.LOG.EDIT_PROPERTIES, addon)
     addon.update(paypal_permissions_token=get_permissions_token(
             request.GET['request_token'],
             request.GET['verification_code'],
@@ -450,7 +451,6 @@ def check_paypal_refund_permission(context, request, addon):
 
     return check_refund_permission(addon.paypal_permissions_token,
                                    request.META.get('REMOTE_ADDR'))
-
 
 
 def _save_charity(addon, contrib_form, charity_form):
