@@ -44,15 +44,13 @@
 
   <details>
     <table>
-      {% if addon.last_updated %}
-        <tr>
-          <th>{{ _('Updated') }}</th>
-          <td>
-            <time datetime="{{ addon.last_updated|isotime }}">{{
-              addon.last_updated|datetime }}</time>
-          </td>
-        </tr>
-      {% endif %}
+      <tr>
+        <th>{{ _('Updated') }}</th>
+        <td>
+          <time datetime="{{ addon.last_updated|isotime }}">{{
+            addon.last_updated|datetime }}</time>
+        </td>
+      </tr>
       {% if addon.homepage %}
         <tr>
           <th>{{ _('Website') }}</th>
