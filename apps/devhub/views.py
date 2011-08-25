@@ -20,7 +20,9 @@ from django.views.decorators.csrf import csrf_view_exempt
 
 import bleach
 import commonware.log
+import jinja2
 import jingo
+from jingo import register
 import jinja2
 from PIL import Image
 from session_csrf import anonymous_csrf
@@ -46,6 +48,7 @@ from devhub.models import ActivityLog, BlogPost, RssKey, SubmitStep
 from editors.helpers import get_position
 from files.models import File, FileUpload, Platform
 from files.utils import parse_addon
+from paypal import get_permissions_token
 from translations.models import Translation, delete_translation
 from users.models import UserProfile
 from versions.models import License, Version
@@ -420,6 +423,34 @@ def payments(request, addon_id, addon):
     return jingo.render(request, 'devhub/payments/payments.html',
         dict(addon=addon, charity_form=charity_form, errors=errors,
              contrib_form=contrib_form, profile_form=profile_form))
+
+
+@dev_required
+def acquire_refund_permission(request, addon_id, addon):
+    amo.log(amo.LOG.EDIT_PROPERTIES, addon)
+    addon.update(paypal_permissions_token=get_permissions_token(
+            request.GET['request_token'],
+            request.GET['verification_code'],
+            request.META.get('REMOTE_ADDR')))
+    return redirect('devhub.addons.payments', addon.slug)
+
+
+@register.function
+@jinja2.contextfunction
+def paypal_refund_permission_url(context, request, addon):
+    from paypal import refund_permission_url
+    return refund_permission_url(addon.slug, request.META.get('REMOTE_ADDR'))
+
+
+@register.function
+@jinja2.contextfunction
+def check_paypal_refund_permission(context, request, addon):
+    from paypal import check_refund_permission
+    if not (addon.paypal_id and addon.paypal_permissions_token):
+        return False
+
+    return check_refund_permission(addon.paypal_permissions_token,
+                                   request.META.get('REMOTE_ADDR'))
 
 
 def _save_charity(addon, contrib_form, charity_form):
