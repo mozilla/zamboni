@@ -210,6 +210,13 @@ class CharityForm(happyforms.ModelForm):
         return super(CharityForm, self).save(commit)
 
 
+class SalesForm(TranslationFormMixin, happyforms.ModelForm):
+    class Meta:
+        model = Addon
+        fields = ('paypal_id',)
+        widgets = {'paypal_id': forms.TextInput(attrs={'size': '50'})}
+    
+    
 class ContribForm(TranslationFormMixin, happyforms.ModelForm):
     RECIPIENTS = (('dev', _lazy(u'The developers of this add-on')),
                   ('moz', _lazy(u'The Mozilla Foundation')),
