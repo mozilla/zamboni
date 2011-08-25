@@ -20,6 +20,14 @@ submit_patterns = patterns('',
     url('^bump$', views.submit_bump, name='devhub.submit.bump'),
 )
 
+marketplace_patterns = patterns('',
+   url('^$', lambda r, addon_id: redirect('devhub.addons.marketplace.3',
+                                          addon_id)),
+   url('^1$', views.start_marketplace, name='devhub.addons.marketplace.1'),
+   url('^2$', views.marketplace_pricing, name='devhub.addons.marketplace.2'),
+   url('^3$', views.marketplace_done, name='devhub.addons.marketplace.3'))
+
+
 # These will all start with /addon/<addon_id>/
 detail_patterns = patterns('',
     # Redirect to the edit page from the base.
@@ -37,6 +45,7 @@ detail_patterns = patterns('',
         name='devhub.addons.payments.disable'),
     url('^acquire_refund_permission$', views.acquire_refund_permission,
         name='devhub.addons.acquire_refund_permission'),
+    url('^marketplace/', include(marketplace_patterns)),
     url('^profile$', views.profile, name='devhub.addons.profile'),
     url('^profile/remove$', views.remove_profile,
         name='devhub.addons.profile.remove'),

@@ -43,7 +43,8 @@ from addons.models import Addon, AddonUser
 from addons.views import BaseFilter
 from devhub.decorators import dev_required
 from devhub.forms import CheckCompatibilityForm
-from devhub.models import ActivityLog, BlogPost, RssKey, SubmitStep
+from devhub.models import (ActivityLog, BlogPost, RssKey, SubmitStep,
+                           MarketplaceStep)
 from devhub import perf
 from editors.helpers import get_position
 from files.models import File, FileUpload, Platform
@@ -403,6 +404,7 @@ def payments(request, addon_id, addon):
                                      initial=forms.ContribForm.initial(addon))
     profile_form = forms.ProfileForm(request.POST or None, instance=addon,
                                      required=True)
+    errors = None
     if request.method == 'POST':
         if contrib_form.is_valid():
             addon = contrib_form.save(commit=False)
@@ -416,9 +418,10 @@ def payments(request, addon_id, addon):
                 addon.save()
                 messages.success(request, _('Changes successfully saved.'))
                 amo.log(amo.LOG.EDIT_CONTRIBUTIONS, addon)
-
                 return redirect('devhub.addons.payments', addon.slug)
-    errors = charity_form.errors or contrib_form.errors or profile_form.errors
+            errors = (charity_form.errors or contrib_form.errors
+                      or profile_form.errors)
+
     if errors:
         messages.error(request, _('There were errors in your submission.'))
     return jingo.render(request, 'devhub/payments/payments.html',
@@ -1204,32 +1207,72 @@ def version_stats(request, addon_id, addon):
 Step = collections.namedtuple('Step', 'current max')
 
 
-def submit_step(step):
+def _multistep(donestep, model, step):
     """Wraps the function with a decorator that bounces to the right step."""
     def decorator(f):
         @functools.wraps(f)
         def wrapper(request, *args, **kw):
-            max_step = 7
+            max_step = donestep
             # We only bounce on pages with an addon id.
             if 'addon' in kw:
                 addon = kw['addon']
-                on_step = SubmitStep.objects.filter(addon=addon)
+                on_step = model.objects.filter(addon=addon)
                 if on_step:
                     max_step = on_step[0].step
                     if max_step < step:
                         # The step was too high, so bounce to the saved step.
-                        return redirect('devhub.submit.%s' % max_step,
+                        return redirect('.'.join([model.step_view,
+                                                  str(max_step)]),
                                         addon.slug)
                 elif step != max_step:
                     # We couldn't find a step, so we must be done.
-                    return redirect('devhub.submit.7', addon.slug)
+                    return redirect('.'.join([model.step_view, str(donestep)]),
+                                    addon.slug)
             kw['step'] = Step(step, max_step)
             return f(request, *args, **kw)
-        # Tell @dev_required that this is a function in the submit flow so it
-        # doesn't try to redirect into the submit flow.
-        wrapper.submitting = True
+        wrapper.multistep = True
         return wrapper
     return decorator
+
+def submit_step(step):
+    return _multistep(donestep=7, model=SubmitStep,
+                         step=step)
+
+def marketplace_step(step):
+    return _multistep(donestep=3, model=MarketplaceStep,
+                      step=step)
+
+@dev_required
+def start_marketplace(request, addon_id, addon):
+    sales_form = forms.SalesForm(request.POST or None, instance=addon)
+    errors = None
+    if request.method == 'POST':
+            if sales_form.is_valid():
+                addon = sales_form.save(commit=False)
+                addon.premium_type = amo.ADDON_PREMIUM
+                addon.save()
+                MarketplaceStep.objects.create(addon=addon, step=2)
+                return redirect('devhub.addons.marketplace.2', addon.slug)
+            else:
+                errors = sales_form.errors
+    return jingo.render(request, 'devhub/addons/marketplace_start.html',
+                        {'sales_form': sales_form,
+                         'addon': addon, 'errors': errors})
+
+@dev_required
+@marketplace_step(2)
+def marketplace_pricing(request, addon_id, addon, step):
+    if request.method == 'POST':
+        SubmitStep.objects.filter(addon=addon).delete()
+    return jingo.render(request, 'devhub/addons/marketplace_pricing.html',
+                        {'step': step, 'addon': addon})
+
+
+@dev_required
+@marketplace_step(3)
+def marketplace_done(request, addon_id, addon, step):
+    return jingo.render(request, 'devhub/addons/marketplace_summary.html',
+                        {'step': step, 'addon': addon})
 
 
 @login_required
@@ -1380,9 +1423,10 @@ def submit_resume(request, addon_id, addon):
 
 def _resume(addon, step):
     if step:
-        return redirect('devhub.submit.%s' % step[0].step, addon.slug)
+        return redirect('.'.join([step.step_view, str(step[0].step)]),
+                        addon.slug)
 
-    return redirect('devhub.versions', addon.slug)
+    return redirect(step.final_view, addon.slug)
 
 
 @login_required

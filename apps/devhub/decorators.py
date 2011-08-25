@@ -6,7 +6,7 @@ import waffle
 from amo.decorators import login_required
 from access import acl
 from addons.decorators import addon_view
-from devhub.models import SubmitStep
+from devhub.models import SubmitStep, MarketplaceStep
 
 
 def dev_required(owner_for_post=False, allow_editors=False):
@@ -34,9 +34,11 @@ def dev_required(owner_for_post=False, allow_editors=False):
             elif acl.check_addon_ownership(request, addon, viewer=True,
                                            ignore_disabled=True):
                 step = SubmitStep.objects.filter(addon=addon)
-                # Redirect to the submit flow if they're not done.
-                if not getattr(f, 'submitting', False) and step:
-                    return _resume(addon, step)
+                if not step:
+                    step = MarketplaceStep.objects.filter(addon=addon)
+                if not getattr(f, 'multistep', False) and step:
+                    if not step:
+                        return _resume(addon, step)
                 return fun()
             return http.HttpResponseForbidden()
         return wrapper

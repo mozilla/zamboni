@@ -1,0 +1,39 @@
+{% extends "devhub/base.html" %}
+{% set title = _('Marketplace Setup') %}
+{% block title %}{{ dev_page_title(title, addon) }}{% endblock %}
+{% set can_edit = check_addon_ownership(request, addon) and addon.can_become_premium() %}
+{% block bodyclass %}
+  {{ super() }}{% if not can_edit %} no-edit{% endif %}
+{% endblock %}
+{% block content %}
+<header>
+  {{ dev_breadcrumbs(addon, items=[(None, title)]) }}
+  {{ l10n_menu(addon.default_locale) }}
+  <h2>{{ title }}</h2>
+</header>
+<div id="marketplace-setup">
+  <p>{{ _('Fill in the fields below to begin selling your addon.') }}</p>
+  <form id="marketplace-payments-setup-form" method="post" action="">
+    {{ csrf() }}
+    <div>
+      {{ sales_form.non_field_errors() }}
+    </div>
+    <div id="marketplace-dev" class="brform paypal">
+      {{ sales_form.paypal_id.errors }}
+      <label for="paypal_id">{{ _('What is your PayPal ID?') }}</label>
+      <div>{{ sales_form.paypal_id }} <a class="extra" href="{{ settings.PAYPAL_CGI_URL + '?cmd=_registration-run' }}">{{ _('Sign up for Paypal') }}</a></div>
+    </div>
+    {% if not addon.has_full_profile() %}
+      {% with slim=True %}
+        {% include "devhub/includes/addons_create_profile.html" %}
+      {% endwith %}
+    {% endif %}
+    <button type="submit" name="is_premium">{{ _('Save Changes') if premium  else _('Activate Sales') }}</button>
+    <span class="{{ 'hidden' if premium }}">
+      {% trans %}
+        or <a id="marketplace-setup-cancel" href="#">Cancel</a>
+      {% endtrans %}
+    </span>
+  </form>
+</div>
+{% endblock %}

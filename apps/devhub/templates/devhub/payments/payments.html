@@ -25,7 +25,7 @@
     </div>
   {% endif %}
 
-  {% set contrib = addon.takes_contributions and addon.has_full_profile() or errors %}
+  {% set contrib = addon.takes_contributions and addon.has_full_profile() or errors  %}
   {% if contrib and not errors %}
     <div id="status-bar">
       <p>
@@ -43,7 +43,7 @@
         <button type="submit">{{ _('Disable Contributions') }}</button>
       </form>
     </div>
-  {% elif not errors %}
+  {% elif not addon.is_premium() and not errors %}
     {% if waffle.switch('marketplace') %}
     <p class="intro-blah">{% trans %}
       Mozilla is pleased to provide you with the ability to ask for optional financial contributions
@@ -114,8 +114,9 @@
     </div>
     {% endif %}
   {% endif %}
-
-  {% include "devhub/payments/voluntary.html" %}
+  {% if not addon.is_premium() %}
+    {% include "devhub/payments/voluntary.html" %}
+  {% endif %}
   {% if waffle.switch('marketplace') and addon.can_become_premium() %}
     {% include "devhub/payments/marketplace-confirm.html" %}
   {% endif %}

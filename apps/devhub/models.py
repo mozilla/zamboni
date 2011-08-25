@@ -358,5 +358,20 @@ class SubmitStep(models.Model):
     addon = models.ForeignKey(Addon)
     step = models.IntegerField()
 
+    step_view = 'devhub.submit'
+    final_view = 'devhub.versions'
+
     class Meta:
         db_table = 'submit_step'
+
+
+class MarketplaceStep(models.Model):
+    addon = models.ForeignKey(Addon)
+    step = models.IntegerField()
+
+    step_view = 'devhub.addons.marketplace'
+    final_view = 'devhub.addons.marketplace_final'
+
+
+    class Meta:
+        db_table = 'marketplace_step'

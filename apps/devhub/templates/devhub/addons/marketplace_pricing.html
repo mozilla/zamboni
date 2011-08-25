@@ -1,0 +1,17 @@
+{% extends "devhub/base.html" %}
+{% set title = _('Marketplace Setup') %}
+{% block title %}{{ dev_page_title(title, addon) }}{% endblock %}
+{% set can_edit = check_addon_ownership(request, addon) and addon.can_become_premium() %}
+{% block bodyclass %}
+  {{ super() }}{% if not can_edit %} no-edit{% endif %}
+{% endblock %}
+{% block content %}
+<header>
+  {{ dev_breadcrumbs(addon, items=[(None, title)]) }}
+  {{ l10n_menu(addon.default_locale) }}
+  <h2>{{ title }}</h2>
+</header>
+<div id="marketplace-pricing">
+filler text
+</div>
+{% endblock %}
