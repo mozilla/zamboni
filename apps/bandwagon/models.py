@@ -568,7 +568,7 @@ class MonthlyPick(amo.models.ModelBase):
 
     addon = models.ForeignKey(Addon)
     blurb = models.TextField()
-    image = models.URLField()
+    image = models.CharField(max_length=255, blank=True)
     locale = models.CharField(max_length=10, choices=LOCALES, unique=True,
                               null=True, blank=True)
 

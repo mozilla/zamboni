@@ -1,6 +1,8 @@
 import os
 import re
 
+import settings
+
 from django import forms
 from django.conf import settings
 from django.forms.models import modelformset_factory
@@ -14,6 +16,7 @@ from quieter_formset.formset import BaseModelFormSet
 import amo
 from product_details import product_details
 from amo.urlresolvers import reverse
+from addons.models import Addon
 from applications.models import Application, AppVersion
 from bandwagon.models import Collection, FeaturedCollection, MonthlyPick
 from zadmin.models import ValidationJob
@@ -174,8 +177,15 @@ class MonthlyPickForm(happyforms.ModelForm):
         model = MonthlyPick
         widgets = {
             'addon': forms.TextInput(),
-            'blurb': forms.Textarea(attrs={'cols': 20, 'rows': 2})
+            'blurb': forms.Textarea(attrs={'cols': 20, 'rows': 2}),
+            'image': forms.TextInput()
         }
+    
+    def clean_image(self):
+        img = self.cleaned_data.get('image', None)
+        ao = self.cleaned_data.get('addon', None)
+        if not img:
+            return ao.icon_url
 
 MonthlyPickFormSet = modelformset_factory(MonthlyPick,
                                           form=MonthlyPickForm,
