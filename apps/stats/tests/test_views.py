@@ -94,7 +94,7 @@ class TestSeriesSecurity(TestSeriesBase):
                 'unexpected http status for %s' % view)
 
 
-class TestCSVs(TestSeriesBase):
+class _TestCSVs(TestSeriesBase):
     """Tests for CSV output of all known series views."""
     first_row = 5
 
@@ -281,6 +281,6 @@ class TestCacheControl(TestSeriesBase):
 
     def test_cache_control(self):
         response = self.get_view_response('stats.downloads_series',
-                                          group='month', format='csv')
+                                          group='month', format='json')
         assert response.get('cache-control', '').startswith('max-age='), (
             'Bad or no cache-control: %r' % response.get('cache-control', ''))
