@@ -58,20 +58,20 @@ class Command(BaseCommand):
                 else:
                     qs = qs.filter(date=dates)
 
-            if not dates or addons:
+            if not (dates or addons):
                 # We're loading the whole world. Do it in stages so we get most
                 # recent stats first and don't do huge queries.
                 limits = qs.model.objects.aggregate(min=Min('date'),
                                                     max=Max('date'))
                 num_days = (limits['max'] - limits['min']).days
                 today = date.today()
-                for start in range(0, num_days + STEP, STEP):
+                for start in range(0, num_days, STEP):
                     stop = start + STEP
                     date_range = (today - timedelta(days=stop),
                                   today - timedelta(days=start))
-                    create_tasks(task, qs.filter(date__range=date_range))
+                    create_tasks(task, list(qs.filter(date__range=date_range)))
             else:
-                create_tasks(task, qs)
+                create_tasks(task, list(qs))
 
 
 def create_tasks(task, qs):
