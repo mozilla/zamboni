@@ -34,10 +34,12 @@ def downloads_series(request, addon, group, start, end, format):
     date_range = check_series_params_or_404(group, start, end, format)
     check_stats_permission(request, addon)
 
-    # resultkey to fieldname map - stored as a list to maintain order for csv
-    fields = [('date', 'start'), ('count', 'count')]
-    qs = DownloadCount.stats.filter(addon=addon, date__range=date_range)
-    gen = qs.period_summary(group, **dict(fields))
+    qs = (DownloadCount.search().order_by('-date')
+          .filter(addon=addon.id, date__range=date_range))[:365]
+    qs = [(v['count'], date(*v['date'].timetuple()[:3]))
+          for v in qs.values_dict('date', 'count')]
+    gen = [{'count': count, 'date': date_, 'end': date_}
+           for count, date_ in qs]
 
     if format == 'csv':
         gen, headings = csv_prep(gen, fields)
@@ -52,10 +54,13 @@ def usage_series(request, addon, group, start, end, format):
     date_range = check_series_params_or_404(group, start, end, format)
     check_stats_permission(request, addon)
 
-    # resultkey to fieldname map - stored as a list to maintain order for csv
-    fields = [('date', 'start'), ('count', DayAvg('count'))]
-    qs = UpdateCount.stats.filter(addon=addon, date__range=date_range)
-    gen = qs.period_summary(group, **dict(fields))
+    # Put a slice on it so we get more than 10 (the default), but limit to 365.
+    qs = (UpdateCount.search().order_by('-date')
+          .filter(addon=addon.id, date__range=date_range))[:365]
+    qs = [(v['count'], date(*v['date'].timetuple()[:3]))
+          for v in qs.values_dict('date', 'count')]
+    gen = [{'count': count, 'date': date_, 'end': date_}
+           for count, date_ in qs]
 
     if format == 'csv':
         gen, headings = csv_prep(gen, fields)
@@ -110,16 +115,32 @@ def contributions_detail(request, addon, start, end, format):
         return render_json(request, addon, gen)
 
 
+def extract(dicts):
+    """Turn a list of dicts like we store in ES into one big dict.
+
+    Also works if the list of dicts is nested inside another dict.
+
+    >>> extract([{'k': 'a', 'v': 1}, {'k': 'b', 'v': 2}])
+    {'a': 1, 'b': 2}
+    """
+    if hasattr(dicts, 'items'):
+        return dict((k, extract(v)) for k, v in dicts.items())
+    return dict((d['k'], d['v']) for d in dicts)
+
+
 @addon_view
 def sources_series(request, addon, group, start, end, format):
     """Generate download source breakdown."""
     date_range = check_series_params_or_404(group, start, end, format)
     check_stats_permission(request, addon)
 
-    # resultkey to fieldname map - stored as a list to maintain order for csv
-    fields = [('date', 'start'), ('count', 'count'), ('sources', 'sources')]
-    qs = DownloadCount.stats.filter(addon=addon, date__range=date_range)
-    gen = qs.period_summary(group, **dict(fields))
+    qs = (DownloadCount.search().order_by('-date')
+          .filter(addon=addon.id, date__range=date_range))[:365]
+    qs = [(v['count'], date(*v['date'].timetuple()[:3]), v['_source.sources'])
+          for v in qs.values_dict('date', 'count', '_source.sources')]
+    gen = [{'count': count, 'date': date_, 'end': date_,
+            'sources': extract(sources)}
+           for count, date_, sources in qs]
 
     if format == 'csv':
         gen, headings = csv_dynamic_prep(gen, qs, fields, 'count', 'sources')
@@ -135,12 +156,22 @@ def usage_breakdown_series(request, addon, group,
     date_range = check_series_params_or_404(group, start, end, format)
     check_stats_permission(request, addon)
 
-    # resultkey to fieldname map - stored as a list to maintain order for csv
-    # Use DayAvg so days with 0 rows affect the calculation.
-    fields = [('date', 'start'), ('count', DayAvg('count')),
-              (field, DayAvg(field))]
-    qs = UpdateCount.stats.filter(addon=addon, date__range=date_range)
-    gen = qs.period_summary(group, **dict(fields))
+    fields = {
+        'applications': '_source.apps',
+        'locales': '_source.locales',
+        'oses': '_source.os',
+        'versions': '_source.versions',
+        'statuses': '_source.status',
+    }
+    field_name = fields[field]
+
+    qs = (UpdateCount.search().order_by('-date')
+          .filter(addon=addon.id, date__range=date_range))[:365]
+    qs = list(qs.values_dict('addon', 'date', 'count', field_name))
+    for val in qs:
+        val['date'] = date(*val['date'].timetuple()[:3])
+    gen = [dict(count=v['count'], date=v['date'], end=v['date'],
+                **{field: extract(v[field_name])}) for v in qs]
 
     if format == 'csv':
         gen, headings = csv_dynamic_prep(gen, qs, fields,
