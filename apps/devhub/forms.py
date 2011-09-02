@@ -211,7 +211,7 @@ class CharityForm(happyforms.ModelForm):
         return super(CharityForm, self).save(commit)
 
 
-class SalesForm(TranslationFormMixin, happyforms.ModelForm):
+class SalesForm(happyforms.ModelForm):
     class Meta:
         model = Addon
         fields = ('paypal_id',)

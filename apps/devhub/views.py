@@ -49,6 +49,8 @@ from devhub import perf
 from editors.helpers import get_position
 from files.models import File, FileUpload, Platform
 from files.utils import parse_addon
+from market.models import AddonOffer, Price
+from market.forms import TierForm
 from paypal import (get_permissions_token, refund_permission_url,
                     check_refund_permission)
 from translations.models import Translation, delete_translation
@@ -432,7 +434,8 @@ def payments(request, addon_id, addon):
 @dev_required
 def acquire_refund_permission(request, addon_id, addon):
     amo.log(amo.LOG.EDIT_PROPERTIES, addon)
-    addon.update(paypal_permissions_token=get_permissions_token(
+    offer = AddonOffer.objects.get(addon=addon)
+    offer.update(paypal_permissions_token=get_permissions_token(
             request.GET['request_token'],
             request.GET['verification_code'],
             request.META.get('REMOTE_ADDR')))
@@ -448,10 +451,12 @@ def paypal_refund_permission_url(context, request, addon):
 @register.function
 @jinja2.contextfunction
 def check_paypal_refund_permission(context, request, addon):
-    if not (addon.paypal_id and addon.paypal_permissions_token):
+    offers = AddonOffer.objects.filter(addon=addon)
+    if not offers or not (addon.paypal_id and
+                          offers[0].paypal_permissions_token):
         return False
 
-    return check_refund_permission(addon.paypal_permissions_token,
+    return check_refund_permission(offers[0].paypal_permissions_token,
                                    request.META.get('REMOTE_ADDR'))
 
 
@@ -1248,9 +1253,7 @@ def start_marketplace(request, addon_id, addon):
     errors = None
     if request.method == 'POST':
             if sales_form.is_valid():
-                addon = sales_form.save(commit=False)
-                addon.premium_type = amo.ADDON_PREMIUM
-                addon.save()
+                addon = sales_form.save()
                 MarketplaceStep.objects.create(addon=addon, step=2)
                 return redirect('devhub.addons.marketplace.2', addon.slug)
             else:
@@ -1262,10 +1265,27 @@ def start_marketplace(request, addon_id, addon):
 @dev_required
 @marketplace_step(2)
 def marketplace_pricing(request, addon_id, addon, step):
+    offers = AddonOffer.objects.filter(addon=addon)
+    errors = None
+    if offers:
+        offer = offers[0]
+    else:
+        firstTier = next(iter(Price.objects.active().order_by('price')))
+        offer = AddonOffer.objects.create(addon=addon, tier=firstTier)
+    tier_form = TierForm(request.POST or None, instance=offer)
     if request.method == 'POST':
-        SubmitStep.objects.filter(addon=addon).delete()
+        if tier_form.save():
+            offer = tier_form.save()
+            addon.premium_type = amo.ADDON_PREMIUM
+            addon.save()
+            MarketplaceStep.objects.filter(addon=addon).delete()
+        else:
+            errors = tier_form.errors
     return jingo.render(request, 'devhub/addons/marketplace_pricing.html',
-                        {'step': step, 'addon': addon})
+                        {'tier_form': tier_form,
+                         'offer': offer, 'step': step,
+                         'addon': addon,
+                         'errors': errors})
 
 
 @dev_required

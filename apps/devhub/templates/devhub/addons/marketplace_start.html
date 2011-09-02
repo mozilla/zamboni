@@ -18,7 +18,7 @@
     <div>
       {{ sales_form.non_field_errors() }}
     </div>
-    <div id="marketplace-dev" class="brform paypal">
+    <div class="brform paypal">
       {{ sales_form.paypal_id.errors }}
       <label for="paypal_id">{{ _('What is your PayPal ID?') }}</label>
       <div>{{ sales_form.paypal_id }} <a class="extra" href="{{ settings.PAYPAL_CGI_URL + '?cmd=_registration-run' }}">{{ _('Sign up for Paypal') }}</a></div>
@@ -41,12 +41,7 @@
         {% include "devhub/includes/addons_create_profile.html" %}
       {% endwith %}
     {% endif %}
-    <button type="submit" name="is_premium">{{ _('Save Changes') if premium  else _('Activate Sales') }}</button>
-    <span class="{{ 'hidden' if premium }}">
-      {% trans %}
-        or <a id="marketplace-setup-cancel" href="#">Cancel</a>
-      {% endtrans %}
-    </span>
+    <button type="submit">{{ _('Continue') }}</button> or <a id="marketplace-setup-cancel" href="#">{{ _('Cancel') }}</a>
   </form>
 </div>
 {% endblock %}

@@ -52,6 +52,12 @@ class PriceCurrency(amo.models.ModelBase):
         return u'%s, %s: %s' % (self.tier.name, self.currency, self.price)
 
 
+class AddonOffer(amo.models.ModelBase):
+    addon = models.ForeignKey(Addon)
+    tier = models.ForeignKey(Price)
+    paypal_permissions_token = models.CharField(max_length=255, blank=True)
+
+
 class AddonPurchase(amo.models.ModelBase):
     addon = models.ForeignKey(Addon)
     user = models.ForeignKey(UserProfile)

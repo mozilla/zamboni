@@ -198,7 +198,6 @@ class Addon(amo.models.OnChangeMixin, amo.models.ModelBase):
 
     wants_contributions = models.BooleanField(default=False)
     paypal_id = models.CharField(max_length=255, blank=True)
-    paypal_permissions_token = models.CharField(max_length=255, blank=True)
     charity = models.ForeignKey('Charity', null=True)
     # TODO(jbalogh): remove nullify_invalid once remora dies.
     suggested_amount = DecimalCharField(

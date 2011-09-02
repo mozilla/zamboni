@@ -12,6 +12,18 @@
   <h2>{{ title }}</h2>
 </header>
 <div id="marketplace-pricing">
-filler text
+  <form id="marketplace-payments-setup-form" method="post" action="">
+    {{ csrf() }}
+    <div>
+      {{ tier_form.non_field_errors() }}
+    </div>
+    <div class="brform paypal">
+      {{ tier_form.tier.errors }}
+      <label for="tier">{{ _('Add-on price:') }}</label>
+      {{ tier_form.tier }}
+    </div>
+      <button type="submit">{{ _('Continue') }}</button> or <a id="marketplace-setup-cancel" href="#">{{ _('Cancel') }}</a>
+  </form>
+
 </div>
 {% endblock %}
