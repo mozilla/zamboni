@@ -200,6 +200,10 @@ def handler500(request):
     return jingo.render(request, 'amo/500.lhtml', status=500)
 
 
+def csrf_failure(request, reason=''):
+    return jingo.render(request, 'amo/403.lhtml', status=403)
+
+
 def loaded(request):
     return http.HttpResponse('%s' % request.META['wsgi.loaded'],
                              content_type='text/plain')

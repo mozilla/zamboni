@@ -1,0 +1,10 @@
+{% extends "impala/base.html" %}
+
+{% block title %}{{ _('Oops') }}{% endblock %}
+
+{% block content %}
+{% trans %}
+    <h1>Oops! Not allowed.</h1>
+    <p>You tried to do something that you weren't allowed to.</p>
+{% endtrans %}
+{% endblock %}
