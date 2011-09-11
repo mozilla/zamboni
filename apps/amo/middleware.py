@@ -15,9 +15,11 @@ from django.utils.cache import patch_vary_headers, patch_cache_control
 from django.utils.encoding import iri_to_uri, smart_str
 
 import commonware.log
+import lxml.html
 import MySQLdb as mysql
 import tower
 import jingo
+from statsd import statsd
 
 import amo
 from . import urlresolvers
@@ -175,4 +177,37 @@ class TimingMiddleware(object):
              'url': smart_str(request.path_info)}
         msg = '{method} "{url}" ({code}) {time:.2f} [{auth}]'.format(**d)
         timing_log.info(msg)
+        return response
+
+
+class LazyPjaxMiddleware(object):
+
+    def process_request(self, request):
+        # This activates JS in templates:
+        request.ALLOWS_PJAX = True
+
+    def process_response(self, request, response):
+        if request.META.get('HTTP_X_PJAX') and response.status_code == 200:
+            # TODO(Kumar) cache this.
+            with statsd.timer('pjax.parse'):
+                tree = lxml.html.document_fromstring(response.content)
+                parts = tree.cssselect(settings.PJAX_SELECTOR)
+                try:
+                    part = parts[0]
+                except IndexError:
+                    raise ValueError('pjax response for %s does not contain '
+                                     'selector %r'
+                                     % (request.path, settings.PJAX_SELECTOR))
+                else:
+                    # HTML is encoded as ascii with entity refs for non-ascii.
+                    html = []
+                    for elem in tree.cssselect('title'):
+                        # Inject a <title> for jquery-pjax
+                        html.append(lxml.html.tostring(elem, encoding=None))
+                    if part.text:
+                        html.append(part.text.encode('ascii',
+                                                     'xmlcharrefreplace'))
+                    for elem in part.iterchildren():
+                        html.append(lxml.html.tostring(elem, encoding=None))
+                    response.content = ''.join(html)
         return response
