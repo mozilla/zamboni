@@ -1254,12 +1254,17 @@ def version_stats(request, addon_id, addon):
 Step = collections.namedtuple('Step', 'current max')
 
 
-def submit_step(step):
+def submit_step(outer_step):
     """Wraps the function with a decorator that bounces to the right step."""
     def decorator(f):
         @functools.wraps(f)
         def wrapper(request, *args, **kw):
-            max_step = 7
+            step = outer_step
+            webapp = kw.get('webapp', False)
+            if webapp and step == 7:
+                # decorator calls this step 7, but it's step 5 for apps
+                step = 5
+            max_step = 5 if webapp else 7
             # We only bounce on pages with an addon id.
             if 'addon' in kw:
                 addon = kw['addon']
@@ -1268,11 +1273,18 @@ def submit_step(step):
                     max_step = on_step[0].step
                     if max_step < step:
                         # The step was too high, so bounce to the saved step.
-                        return redirect('devhub.submit.%s' % max_step,
-                                        addon.slug)
+                        if webapp:
+                            return redirect('devhub.submit_apps.%s' % max_step,
+                                            addon.slug)
+                        else:
+                            return redirect('devhub.submit.%s' % max_step,
+                                            addon.slug)
                 elif step != max_step:
                     # We couldn't find a step, so we must be done.
-                    return redirect('devhub.submit.7', addon.slug)
+                    if webapp:
+                        return redirect('devhub.submit_apps.5', addon.slug)
+                    else:
+                        return redirect('devhub.submit.7', addon.slug)
             kw['step'] = Step(step, max_step)
             return f(request, *args, **kw)
         # Tell @dev_required that this is a function in the submit flow so it
@@ -1395,7 +1407,10 @@ def submit_addon(request, step, webapp=False):
                 tasks.fetch_icon.delay(addon)
             AddonUser(addon=addon, user=request.amo_user).save()
             SubmitStep.objects.create(addon=addon, step=3)
-            return redirect('devhub.submit.3', addon.slug)
+            if webapp:
+                return redirect('devhub.submit_apps.3', addon.slug)
+            else:
+                return redirect('devhub.submit.3', addon.slug)
     template = 'upload_webapp.html' if webapp else 'upload.html'
     return jingo.render(request, 'devhub/addons/submit/%s' % template,
             {'step': step, 'webapp': webapp, 'new_addon_form': form})
@@ -1403,7 +1418,7 @@ def submit_addon(request, step, webapp=False):
 
 @dev_required
 @submit_step(3)
-def submit_describe(request, addon_id, addon, step):
+def submit_describe(request, addon_id, addon, step, webapp=False):
     form = forms.Step3Form(request.POST or None, instance=addon,
                            request=request)
     cat_form = addon_forms.CategoryFormSet(request.POST or None, addon=addon,
@@ -1412,7 +1427,10 @@ def submit_describe(request, addon_id, addon, step):
         addon = form.save(addon)
         cat_form.save()
         SubmitStep.objects.filter(addon=addon).update(step=4)
-        return redirect('devhub.submit.4', addon.slug)
+        if webapp:
+            return redirect('devhub.submit_apps.4', addon.slug)
+        else:
+            return redirect('devhub.submit.4', addon.slug)
     return jingo.render(request, 'devhub/addons/submit/describe.html',
                         {'form': form, 'cat_form': cat_form, 'addon': addon,
                          'step': step, 'webapp': addon.is_webapp()})
@@ -1420,7 +1438,7 @@ def submit_describe(request, addon_id, addon, step):
 
 @dev_required
 @submit_step(4)
-def submit_media(request, addon_id, addon, step):
+def submit_media(request, addon_id, addon, step, webapp=False):
     form_icon = addon_forms.AddonFormMedia(request.POST or None,
             request.FILES or None, instance=addon, request=request)
     form_previews = forms.PreviewFormSet(request.POST or None,
@@ -1434,7 +1452,10 @@ def submit_media(request, addon_id, addon, step):
             preview.save(addon)
 
         SubmitStep.objects.filter(addon=addon).update(step=5)
-        return redirect('devhub.submit.5', addon.slug)
+        if webapp:
+            return redirect('devhub.submit_apps.5', addon.slug)
+        else:
+            return redirect('devhub.submit.5', addon.slug)
 
     return jingo.render(request, 'devhub/addons/submit/media.html',
                         {'form': form_icon, 'addon': addon, 'step': step,
@@ -1444,7 +1465,7 @@ def submit_media(request, addon_id, addon, step):
 
 @dev_required
 @submit_step(5)
-def submit_license(request, addon_id, addon, step):
+def submit_license(request, addon_id, addon, step, webapp=False):
     fs, ctx = [], {}
     # Versions.
     license_form = forms.LicenseForm(request.POST or None, addon=addon)
@@ -1467,7 +1488,7 @@ def submit_license(request, addon_id, addon, step):
 
 @dev_required
 @submit_step(6)
-def submit_select_review(request, addon_id, addon, step):
+def submit_select_review(request, addon_id, addon, step, webapp=False):
     review_type_form = forms.ReviewTypeForm(request.POST or None)
     updated_status = None
 
@@ -1485,12 +1506,12 @@ def submit_select_review(request, addon_id, addon, step):
 
     return jingo.render(request, 'devhub/addons/submit/select-review.html',
                         {'addon': addon, 'review_type_form': review_type_form,
-                         'step': step})
+                         'step': step, 'webapp': addon.is_webapp()})
 
 
 @dev_required
 @submit_step(7)
-def submit_done(request, addon_id, addon, step):
+def submit_done(request, addon_id, addon, step, webapp=False):
     # Bounce to the versions page if they don't have any versions.
     if not addon.versions.exists():
         return redirect('devhub.versions', addon.slug)
