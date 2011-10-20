@@ -1365,9 +1365,8 @@ class TestSubmitStep3(TestSubmitBase):
         eq_(r.status_code, 302)
         eq_(self.get_step().step, 4)
         addon = self.get_addon()
-        assert r['Location'].endswith(reverse('devhub.submit_apps.4',
-                                              args=[addon.slug])), (
-            "Unexpected redirect to: %s" % r['Location'])
+        self.assertRedirects(r, reverse('devhub.submit_apps.4',
+                                        args=[addon.slug]))
         eq_(addon.name, 'Test name')
         eq_(addon.app_slug, 'testname')
         eq_(addon.description, 'desc')
@@ -1526,9 +1525,8 @@ class TestSubmitStep4(TestSubmitBase):
                              data_formset)
         eq_(r.status_code, 302)
         eq_(self.get_step().step, 5)
-        assert r['Location'].endswith(reverse('devhub.submit_apps.5',
-                                              args=[self.get_addon().slug])), (
-               "Unexpected redirect to: %s" % r['Location'])
+        self.assertRedirects(r, reverse('devhub.submit_apps.5',
+                                        args=[self.get_addon().slug]))
 
     def formset_new_form(self, *args, **kw):
         ctx = self.client.get(self.url).context
