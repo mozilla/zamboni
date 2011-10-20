@@ -2740,7 +2740,6 @@ class TestCreateWebApp(BaseWebAppTest):
     def test_post_addon_redirect(self, fia, v):
         fia.return_value = True
         v.return_value = True
-        waffle.models.Flag.objects.create(name='accept-webapps', everyone=True)
         r = self.post()
         addon = Addon.objects.get()
         self.assertRedirects(r, reverse('devhub.submit_apps.3',
