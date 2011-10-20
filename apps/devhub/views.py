@@ -1488,7 +1488,7 @@ def submit_license(request, addon_id, addon, step, webapp=False):
 
 @dev_required
 @submit_step(6)
-def submit_select_review(request, addon_id, addon, step, webapp=False):
+def submit_select_review(request, addon_id, addon, step):
     review_type_form = forms.ReviewTypeForm(request.POST or None)
     updated_status = None
 
@@ -1506,7 +1506,7 @@ def submit_select_review(request, addon_id, addon, step, webapp=False):
 
     return jingo.render(request, 'devhub/addons/submit/select-review.html',
                         {'addon': addon, 'review_type_form': review_type_form,
-                         'step': step, 'webapp': addon.is_webapp()})
+                         'step': step})
 
 
 @dev_required
