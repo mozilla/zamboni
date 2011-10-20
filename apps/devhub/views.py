@@ -1532,14 +1532,17 @@ def submit_resume(request, addon_id, addon):
 
 def _resume(addon, step):
     if step:
-        return redirect('devhub.submit.%s' % step[0].step, addon.slug)
+        if addon.is_webapp():
+            return redirect('devhub.submit_apps.%s' % step[0].step, addon.slug)
+        else:
+            return redirect('devhub.submit.%s' % step[0].step, addon.slug)
 
     return redirect('devhub.versions', addon.slug)
 
 
 @login_required
 @dev_required
-def submit_bump(request, addon_id, addon):
+def submit_bump(request, addon_id, addon, webapp=False):
     if not acl.action_allowed(request, 'Admin', 'EditSubmitStep'):
         return http.HttpResponseForbidden()
     step = SubmitStep.objects.filter(addon=addon)
@@ -1551,7 +1554,10 @@ def submit_bump(request, addon_id, addon):
         else:
             step = SubmitStep(addon=addon, step=new_step)
         step.save()
-        return redirect('devhub.submit.bump', addon.slug)
+        if addon.is_webapp():
+            return redirect('devhub.submit_apps.bump', addon.slug)
+        else:
+            return redirect('devhub.submit.bump', addon.slug)
     return jingo.render(request, 'devhub/addons/submit/bump.html',
                         dict(addon=addon, step=step))
 

@@ -26,6 +26,7 @@ submit_apps_patterns = patterns('',
     url('^3$', use_apps(views.submit_describe), name='devhub.submit_apps.3'),
     url('^4$', use_apps(views.submit_media), name='devhub.submit_apps.4'),
     url('^5$', use_apps(views.submit_done), name='devhub.submit_apps.5'),
+    url('^bump$', use_apps(views.submit_bump), name='devhub.submit_apps.bump'),
 )
 
 marketplace_patterns = patterns('',

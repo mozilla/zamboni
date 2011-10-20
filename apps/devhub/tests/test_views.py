@@ -1913,6 +1913,35 @@ class TestResumeStep(TestSubmitBase):
         self.assertRedirects(r, reverse('devhub.submit.4', args=['a3615']))
 
 
+class TestSubmitBump(TestSubmitBase):
+
+    def setUp(self):
+        super(TestSubmitBump, self).setUp()
+        self.url = reverse('devhub.submit.bump', args=['a3615'])
+
+    def test_bump_acl(self):
+        r = self.client.post(self.url, {'step': 4})
+        eq_(r.status_code, 403)
+
+    def test_bump_submit_and_redirect(self):
+        assert self.client.login(username='admin@mozilla.com',
+                                 password='password')
+        r = self.client.post(self.url, {'step': 4}, follow=True)
+        self.assertRedirects(r, reverse('devhub.submit.4', args=['a3615']))
+        step = SubmitStep.objects.get(addon=3615)
+        eq_(step.step, 4)
+
+    def test_apps_bump_submit_and_redirect(self):
+        assert self.client.login(username='admin@mozilla.com',
+                                 password='password')
+        self.get_addon().update(type=amo.ADDON_WEBAPP)
+        url = reverse('devhub.submit_apps.bump', args=['a3615'])
+        r = self.client.post(url, {'step': 4}, follow=True)
+        self.assertRedirects(r, reverse('devhub.submit_apps.4', args=['a3615']))
+        step = SubmitStep.objects.get(addon=3615)
+        eq_(step.step, 4)
+
+
 class TestSubmitSteps(amo.tests.TestCase):
     fixtures = ['base/apps', 'base/users', 'base/addon_3615']
 
