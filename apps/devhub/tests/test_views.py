@@ -1521,8 +1521,7 @@ class TestSubmitStep4(TestSubmitBase):
         self.get_addon().update(type=amo.ADDON_WEBAPP)
         assert self.get_addon().is_webapp(), "Unexpected: Addon not webapp"
 
-        data = dict(icon_type='')
-        data_formset = self.formset_media(**data)
+        data_formset = self.formset_media(icon_type='')
         r = self.client.post(reverse('devhub.submit_apps.4', args=['a3615']),
                              data_formset)
         eq_(r.status_code, 302)
