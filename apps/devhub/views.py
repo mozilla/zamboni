@@ -1273,18 +1273,10 @@ def submit_step(outer_step):
                     max_step = on_step[0].step
                     if max_step < step:
                         # The step was too high, so bounce to the saved step.
-                        if webapp:
-                            return redirect('devhub.submit_apps.%s' % max_step,
-                                            addon.slug)
-                        else:
-                            return redirect('devhub.submit.%s' % max_step,
-                                            addon.slug)
+                        return redirect(_step_url(max_step, webapp), addon.slug)
                 elif step != max_step:
                     # We couldn't find a step, so we must be done.
-                    if webapp:
-                        return redirect('devhub.submit_apps.5', addon.slug)
-                    else:
-                        return redirect('devhub.submit.7', addon.slug)
+                    return redirect(_step_url(7, webapp), addon.slug)
             kw['step'] = Step(step, max_step)
             return f(request, *args, **kw)
         # Tell @dev_required that this is a function in the submit flow so it
