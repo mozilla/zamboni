@@ -154,11 +154,11 @@ urlpatterns = decorate(write, patterns('',
     url('^addon/submit/2$', views.submit_addon, name='devhub.submit.2'),
 
     # Web App submission
-    url('^apps/submit/$',
+    url('^app/submit/$',
         lambda r: redirect('devhub.submit_apps.1', permanent=True)),
-    url('^apps/submit/1$', use_apps(views.submit),
+    url('^app/submit/1$', use_apps(views.submit),
         name='devhub.submit_apps.1'),
-    url('^apps/submit/2$', use_apps(views.submit_addon),
+    url('^app/submit/2$', use_apps(views.submit_addon),
         name='devhub.submit_apps.2'),
 
     # Standalone validator:
@@ -194,7 +194,7 @@ urlpatterns = decorate(write, patterns('',
 
     # URLs for a single add-on.
     url('^addon/%s/' % ADDON_ID, include(detail_patterns)),
-    url('^apps/%s/submit/' % ADDON_ID, include(submit_apps_patterns)),
+    url('^app/%s/submit/' % ADDON_ID, include(submit_apps_patterns)),
 
     url('^ajax/addon/%s/' % ADDON_ID, include(ajax_patterns)),
 
