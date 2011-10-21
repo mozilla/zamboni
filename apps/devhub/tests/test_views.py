@@ -2763,7 +2763,7 @@ class TestCreateWebApp(BaseWebAppTest):
 
     @mock.patch('devhub.tasks.fetch_icon')
     @mock.patch.object(waffle, 'flag_is_active')
-    def test_post_addon_redirect(self, fia, v):
+    def test_post_app_redirect(self, fia, v):
         fia.return_value = True
         v.return_value = True
         r = self.post()
