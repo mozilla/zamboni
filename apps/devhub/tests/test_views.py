@@ -1923,13 +1923,16 @@ class TestSubmitBump(TestSubmitBase):
         r = self.client.post(self.url, {'step': 4})
         eq_(r.status_code, 403)
 
+    def test_apps_bump_acl(self):
+        r = self.client.post(reverse('devhub.submit_apps.bump', args=['a3615']))
+        eq_(r.status_code, 403)
+
     def test_bump_submit_and_redirect(self):
         assert self.client.login(username='admin@mozilla.com',
                                  password='password')
         r = self.client.post(self.url, {'step': 4}, follow=True)
         self.assertRedirects(r, reverse('devhub.submit.4', args=['a3615']))
-        step = SubmitStep.objects.get(addon=3615)
-        eq_(step.step, 4)
+        eq_(self.get_step().step, 4)
 
     def test_apps_bump_submit_and_redirect(self):
         assert self.client.login(username='admin@mozilla.com',
@@ -1938,8 +1941,7 @@ class TestSubmitBump(TestSubmitBase):
         url = reverse('devhub.submit_apps.bump', args=['a3615'])
         r = self.client.post(url, {'step': 4}, follow=True)
         self.assertRedirects(r, reverse('devhub.submit_apps.4', args=['a3615']))
-        step = SubmitStep.objects.get(addon=3615)
-        eq_(step.step, 4)
+        eq_(self.get_step().step, 4)
 
 
 class TestSubmitSteps(amo.tests.TestCase):
