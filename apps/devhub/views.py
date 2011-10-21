@@ -1369,12 +1369,18 @@ def marketplace_confirm(request, addon_id, addon):
                          'premium': addon.premium})
 
 
+def _step_url(step, is_webapp):
+    url_base = 'devhub.submit%s' % ('_apps' if is_webapp else '')
+    if is_webapp and str(step).isdigit() and step > 5:
+        step = 5
+    return '%s.%s' % (url_base, step)
+
+
 @login_required
 @submit_step(1)
 def submit(request, step, webapp=False):
     if request.method == 'POST':
-        response = (redirect('devhub.submit_apps.2') if webapp else
-                    redirect('devhub.submit.2'))
+        response = redirect(_step_url(2, webapp))
         response.set_cookie(DEV_AGREEMENT_COOKIE)
         return response
 
@@ -1386,10 +1392,7 @@ def submit(request, step, webapp=False):
 @submit_step(2)
 def submit_addon(request, step, webapp=False):
     if DEV_AGREEMENT_COOKIE not in request.COOKIES:
-        if webapp:
-            return redirect('devhub.submit_apps.1')
-        else:
-            return redirect('devhub.submit.1')
+        return redirect(_step_url(1, webapp))
     NewItem = forms.NewWebappForm if webapp else forms.NewAddonForm
     form = NewItem(request.POST or None)
     if request.method == 'POST':
@@ -1407,10 +1410,7 @@ def submit_addon(request, step, webapp=False):
                 tasks.fetch_icon.delay(addon)
             AddonUser(addon=addon, user=request.amo_user).save()
             SubmitStep.objects.create(addon=addon, step=3)
-            if webapp:
-                return redirect('devhub.submit_apps.3', addon.slug)
-            else:
-                return redirect('devhub.submit.3', addon.slug)
+            return redirect(_step_url(3, webapp), addon.slug)
     template = 'upload_webapp.html' if webapp else 'upload.html'
     return jingo.render(request, 'devhub/addons/submit/%s' % template,
             {'step': step, 'webapp': webapp, 'new_addon_form': form})
@@ -1427,10 +1427,7 @@ def submit_describe(request, addon_id, addon, step, webapp=False):
         addon = form.save(addon)
         cat_form.save()
         SubmitStep.objects.filter(addon=addon).update(step=4)
-        if webapp:
-            return redirect('devhub.submit_apps.4', addon.slug)
-        else:
-            return redirect('devhub.submit.4', addon.slug)
+        return redirect(_step_url(4, webapp), addon.slug)
     return jingo.render(request, 'devhub/addons/submit/describe.html',
                         {'form': form, 'cat_form': cat_form, 'addon': addon,
                          'step': step, 'webapp': addon.is_webapp()})
@@ -1452,10 +1449,7 @@ def submit_media(request, addon_id, addon, step, webapp=False):
             preview.save(addon)
 
         SubmitStep.objects.filter(addon=addon).update(step=5)
-        if webapp:
-            return redirect('devhub.submit_apps.5', addon.slug)
-        else:
-            return redirect('devhub.submit.5', addon.slug)
+        return redirect(_step_url(5, webapp), addon.slug)
 
     return jingo.render(request, 'devhub/addons/submit/media.html',
                         {'form': form_icon, 'addon': addon, 'step': step,
@@ -1532,10 +1526,7 @@ def submit_resume(request, addon_id, addon):
 
 def _resume(addon, step):
     if step:
-        if addon.is_webapp():
-            return redirect('devhub.submit_apps.%s' % step[0].step, addon.slug)
-        else:
-            return redirect('devhub.submit.%s' % step[0].step, addon.slug)
+        return redirect(_step_url(step[0].step, addon.is_webapp()), addon.slug)
 
     return redirect('devhub.versions', addon.slug)
 
@@ -1554,10 +1545,7 @@ def submit_bump(request, addon_id, addon, webapp=False):
         else:
             step = SubmitStep(addon=addon, step=new_step)
         step.save()
-        if addon.is_webapp():
-            return redirect('devhub.submit_apps.bump', addon.slug)
-        else:
-            return redirect('devhub.submit.bump', addon.slug)
+        return redirect(_step_url('bump', webapp), addon.slug)
     return jingo.render(request, 'devhub/addons/submit/bump.html',
                         dict(addon=addon, step=step))
 
