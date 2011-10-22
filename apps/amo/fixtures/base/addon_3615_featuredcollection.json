@@ -29,7 +29,6 @@
         "model": "bandwagon.collection",
         "fields": {
             "rating": 0.0,
-            "downvotes": 0,
             "uuid": "78c35f98-a376-b2bf-cd66-3512b5078511",
             "author": 55021,
             "application": 1,

@@ -61,7 +61,7 @@ class TestHelpers(test.TestCase):
         barometer(c, collection)
         doc = pq(barometer(c, collection))
         eq_(doc('form')[0].action,
-            reverse('collections.vote', args=['clouserw', 'mccrackin', 'up']))
+            reverse('collections.vote', args=['clouserw', 'mccrackin']))
 
     def test_user_collection_list(self):
         c1 = Collection.objects.create(author=self.user,

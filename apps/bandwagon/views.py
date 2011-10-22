@@ -227,25 +227,26 @@ def get_notes(collection, raw=False):
 
 @write
 @login_required
-def collection_vote(request, username, slug, direction):
+def collection_vote(request, username, slug):
     c = get_collection(request, username, slug)
     if request.method != 'POST':
         return redirect(c.get_url_path())
 
-    vote = {'up': 1, 'down': -1}[direction]
     qs = (CollectionVote.objects.using('default')
           .filter(collection=c, user=request.amo_user))
+
+    vote = UPVOTE = 1
 
     if qs:
         cv = qs[0]
         if vote == cv.vote:  # Double vote => cancel.
             cv.delete()
         else:
-            cv.vote = vote
+            cv.vote = UPVOTE
             cv.save(force_update=True)
     else:
         CollectionVote.objects.create(collection=c, user=request.amo_user,
-                                      vote=vote)
+                                      vote=UPVOTE)
 
     if request.is_ajax():
         return http.HttpResponse()

@@ -28,7 +28,6 @@
         "model": "bandwagon.collection",
         "fields": {
             "rating": 0.0,
-            "downvotes": 0,
             "uuid": "78c35f98-a376-b2bf-cd66-3512b2078511",
             "author": 10482,
             "application": 1,
@@ -57,7 +56,6 @@
         "model": "bandwagon.collection",
         "fields": {
             "rating": 0.0,
-            "downvotes": 0,
             "uuid": "78c35f98-a376-b2bf-cd66-3512b3078511",
             "author": 10482,
             "application": 1,
@@ -86,7 +84,6 @@
         "model": "bandwagon.collection",
         "fields": {
             "rating": 0.0,
-            "downvotes": 0,
             "uuid": "78c35f98-a376-b2bf-cd66-3512b4078511",
             "author": 10482,
             "application": 1,
