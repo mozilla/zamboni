@@ -202,8 +202,15 @@ class AddonDetailView(APIView):
 
 def guid_search(request, api_version, guids):
     guids = [g.strip() for g in guids.split(',')] if guids else []
-    results = Addon.objects.filter(guid__in=guids, disabled_by_user=False,
-                                   status__in=SEARCHABLE_STATUSES)
+
+    results = []
+    for g in guids:
+        try:
+            results.append(Addon.objects.get(guid=g, disabled_by_user=False,
+                                             status__in=SEARCHABLE_STATUSES))
+        except Addon.DoesNotExist:
+            pass
+
     compat = (CompatOverride.objects.filter(guid__in=guids)
               .transform(CompatOverride.transformer))
     return render_xml(request, 'api/search.xml',
