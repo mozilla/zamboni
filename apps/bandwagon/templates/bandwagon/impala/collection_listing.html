@@ -22,16 +22,17 @@
     <h1>{{ title }}</h1>
   {% else %}
     {{ impala_breadcrumbs([(None, _('Collections'))]) }}
-    <masthead class="hero" id="collections-landing">
-      <h1>{{ title }}</h1>
-      <p>
-        {% trans url=url('collections.add') %}
+    {% trans url=url('collections.add') %}
+    <a href="{{ url }}" id="collections-creator" title="Create your own collection">
+      <masthead class="hero" id="collections-landing">
+        <h1>{{ title }}</h1>
+        <p>
           Collections are groups of related add-ons that anyone can create and
-          share. Explore collections created by other users or
-          <a href="{{ url }}">create your own</a>.
-        {% endtrans %}
-      </p>
-    </masthead>
+          share. Explore collections created by other users or create your own.
+        </p>
+      </masthead>
+    </a>
+    {% endtrans %}
   {% endif %}
   <div class="island hero c listing">
     <a href="{{ feed_url }}" id="subscribe">{{ _('Subscribe') }}</a>
