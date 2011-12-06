@@ -427,6 +427,8 @@ def _review(request, addon):
         if form.cleaned_data.get('notify'):
             EditorSubscription.objects.get_or_create(user=request.amo_user,
                                                      addon=addon)
+        if (form.cleaned_data.get('adminflag') and acl.action_allowed(request, 'Admin', '%')):
+            addon.update(admin_review=False)
         amo.messages.success(request, _('Review successfully processed.'))
         return redirect(redirect_url)
 
