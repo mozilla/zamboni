@@ -816,6 +816,21 @@ MINIFY_BUNDLES = {
 
 
 # Caching
+CACHES = {
+    'default': {
+        'BACKEND': 'django_pylibmc.memcached.PyLibMCCache',
+        'LOCATION': ['localhost:11211'],
+        'TIMEOUT': 500,
+        'BINARY': True,
+        'OPTIONS': {
+            'ketama': True,  # sets hash=md5 & distribution='consistent ketama'
+            'receive_timeout': 500 * 1000,  # 500ms
+            'send_timeout': 500 * 1000,  # 500ms
+            # For more pylibmc behaviors see:
+            # http://sendapatch.se/projects/pylibmc/behaviors.html
+        }
+    }
+}
 # Prefix for cache keys (will prevent collisions when running parallel copies)
 CACHE_PREFIX = 'amo:%s:' % build_id
 KEY_PREFIX = CACHE_PREFIX
@@ -826,7 +841,7 @@ FETCH_BY_ID = True
 CACHE_COUNT_TIMEOUT = 60
 
 # To enable pylibmc compression (in bytes)
-PYLIBMC_MIN_COMPRESS_LEN = 0  # disabled
+PYLIBMC_MIN_COMPRESS_LEN = 0  # Disabled. Try something like: 150 * 1024
 
 # External tools.
 SPHINX_INDEXER = 'indexer'
