@@ -252,6 +252,12 @@ class APITest(TestCase):
                 """hash="sha256:3808b13ef8341378b9c8305ca64820095"""
                 '4ee7dcd8dce09fef55f2673458bc31f"')
 
+    def test_license_response(self):
+        """Test for license information in response"""
+        response = self.client.get('/en-US/firefox/api/%.1f/addon/3615' % api.CURRENT_VERSION)
+        doc = pq(response.content)
+        eq_(doc('<license>').length,1)
+
     def test_whitespace(self):
         """Whitespace is apparently evil for learnmore and install."""
         r = make_call('addon/3615')
@@ -465,7 +471,7 @@ class APITest(TestCase):
                             '<thumbnail type="" width="200" height="150">')
 
     def test_performance_data(self):
-        with self.assertNumQueries(23):
+        with self.assertNumQueries(26):
             response = self.client.get('/en-US/firefox/api/%.1f/addon/3615' %
                                        api.CURRENT_VERSION)
         doc = pq(response.content)
