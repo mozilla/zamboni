@@ -212,10 +212,10 @@
         </label>
         {{ form.notify.errors }}
       </div>
-      {% if acl.action_allowed(self.request, 'Admin', '%') %}
+      {% if addon.admin_review and is_admin %}
       <div class="review-actions-section">
         {{ form.adminflag }}
-        <label for="id_adminflag">
+        <label for="{{ form.adminflag.auto_id }}">
           {{ form.adminflag.label }}
         </label>
         {{ form.adminflag.errors }}
