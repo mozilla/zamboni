@@ -1681,7 +1681,7 @@ class TestReview(ReviewBase):
         eq_(admin.length, 0)
 
     def test_unflag_option_notflagged_as_admin(self):
-        self.login_as_editor()
+        self.login_as_admin()
         self.addon.update(admin_review=False)
         response = self.client.get(self.url)
 
@@ -1691,6 +1691,7 @@ class TestReview(ReviewBase):
 
     def test_unadmin_flag(self):
         self.addon.update(admin_review=True)
+        self.login_as_admin()
         response = self.client.post(self.url, {'action': 'info',
                                                'comments': 'hello sailor',
                                                'adminflag': True})
