@@ -65,9 +65,29 @@ addon_view = addon_view_factory(qs=Addon.objects.valid)
 @json_view
 def ajax(request):
     """Query for a user matching a given email."""
+
+    if 'q' not in request.GET:
+        raise http.Http404()
+
     email = request.GET.get('q', '').strip()
-    u = get_object_or_404(UserProfile, email=email)
-    return dict(id=u.id, name=u.name)
+    u = UserProfile.objects.filter(email=email)
+
+    extra = {}
+    status = 0
+    message = ''
+
+    if u:
+        status = 1
+        extra['id'] = u[0].id
+        extra['name'] = u[0].name
+    else:
+        message = _('Sorry. A user by that email address does not exist.')
+
+    data = dict(status=status, message=message)
+    for key, val in extra.iteritems():
+        data[key] = val
+
+    return data
 
 
 @no_login_required
