@@ -476,11 +476,22 @@ if ($('body.collections-contributors')) {
 
             $('#contributor-ac').removeClass("ui-autocomplete-loading");
 
-            // TODO(potch): gently yell at user if they add someone twice.
-            if ($('input[name=contributor][value='+d.id+']').length == 0 &&
-                my_id != d.id) {
-                var str = user_row({id: d.id, name: d.name, email: email});
-                $('#contributor-ac-button').closest('tbody').append(str);
+            if (d.status) {
+                // TODO(potch): gently yell at user if they add someone twice.
+                if ($('input[name=contributor][value='+d.id+']').length == 0 &&
+                    my_id != d.id) {
+                    var str = user_row({id: d.id, name: d.name, email: email});
+                    $('#contributor-ac-button').closest('tbody').append(str);
+
+                    $('#contributor-ac-error').html('');
+                    $('#contributor-ac-error').removeClass('error');
+                } else {
+                    $('#contributor-ac-error').html(gettext('You have already added that user.'));
+                    $('#contributor-ac-error').addClass('error');
+                }
+            } else {
+                $('#contributor-ac-error').html(d.message);
+                $('#contributor-ac-error').addClass('error');
             }
 
             $('#contributor-ac').val('');
