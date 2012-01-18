@@ -2,6 +2,7 @@ from email.Utils import formatdate
 import json
 import re
 from time import time
+from urlparse import parse_qsl
 
 from utils import (log_exception, log_info, mypool, settings,
                    CONTRIB_CHARGEBACK, CONTRIB_PURCHASE, CONTRIB_REFUND)
@@ -47,7 +48,8 @@ class Verify:
         # if it doesn't match the URL, then it's wrong.
         receipt_addon_id = None
         try:
-            receipt_addon_id = int(receipt['product']['storedata'])
+            storedata = receipt['product']['storedata']
+            receipt_addon_id = int(dict(parse_qsl(storedata)).get('id', ''))
         except (KeyError, TypeError):
             # At some point, we'll want to make this a hard failure,
             # before the beta of apps store. But doing so now will break
@@ -55,7 +57,7 @@ class Verify:
             if settings.WEBAPPS_RECEIPT_REQUIRE_STOREDATA:
                 self.log('Invalid required store data')
                 return self.invalid()
-        except ValueError:
+        except:
             # There was some value for storedata but it was invalid.
             self.log('Invalid store data')
             return self.invalid()

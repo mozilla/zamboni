@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 import json
 import time
+from urllib import urlencode
 import urlparse
 
 from django.conf import settings
@@ -188,7 +189,7 @@ def create_receipt(installed_pk):
     detail = reverse('users.purchases.receipt', args=[addon_pk])
     receipt = dict(typ='purchase-receipt',
                    product={'url': installed.addon.origin,
-                            'storedata': int(addon_pk)},
+                            'storedata': urlencode({'id': int(addon_pk)})},
                    user={'type': 'email',
                          'value': installed.email},
                    iss=settings.SITE_URL,

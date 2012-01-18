@@ -1,6 +1,7 @@
 # -*- coding: utf8 -*-
 from django.db import connection
 from django.conf import settings
+from urllib import urlencode
 
 from nose.tools import eq_
 
@@ -105,20 +106,23 @@ class TestVerify(amo.tests.TestCase):
     def test_product_wrong_store_data(self):
         self.make_install()
         data = self.user_data.copy()
-        data['product'] = {'url': 'http://f.com', 'storedata': 123}
+        data['product'] = {'url': 'http://f.com',
+                           'storedata': urlencode({'id': 123})}
         eq_(self.get(3615, data)['status'], 'invalid')
 
     def test_product_ok_store_data(self):
         self.make_install()
         data = self.user_data.copy()
-        data['product'] = {'url': 'http://f.com', 'storedata': 3615}
+        data['product'] = {'url': 'http://f.com',
+                           'storedata': urlencode({'id': 3615})}
         eq_(self.get(3615, data)['status'], 'ok')
 
     def test_product_barf_store_data(self):
         self.make_install()
-        data = self.user_data.copy()
-        data['product'] = {'url': 'http://f.com', 'storedata': 'NaN'}
-        eq_(self.get(3615, data)['status'], 'invalid')
+        for storedata in (urlencode({'id': 'NaN'}), 'NaN'):
+            data = self.user_data.copy()
+            data['product'] = {'url': 'http://f.com', 'storedata': storedata}
+            eq_(self.get(3615, data)['status'], 'invalid')
 
     @mock.patch.object(utils.settings, 'WEBAPPS_RECEIPT_REQUIRE_STOREDATA',
                        True)

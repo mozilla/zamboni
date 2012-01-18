@@ -225,7 +225,7 @@ class TestReceipt(amo.tests.TestCase):
         assert ins.receipt
         product = encode.call_args[0][0]['product']
         eq_(product['url'], self.webapp.manifest_url[:-1])
-        eq_(product['storedata'], ins.addon.pk)
+        eq_(product['storedata'], 'id=%s' % int(ins.addon.pk))
 
 
 @mock.patch.object(settings, 'WEBAPPS_RECEIPT_KEY',
