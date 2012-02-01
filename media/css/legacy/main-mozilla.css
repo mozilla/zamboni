@@ -1615,8 +1615,8 @@ html[xmlns] .clearfix {
     background-color: #ffc3c6;
 }
 
-/* .upvotes and .downvotes are the numbers + thumb images, in inputs. */
-.barometer .upvotes, .barometer .downvotes {
+/* .upvotes are the numbers + thumb images, in inputs. */
+.barometer .upvotes {
     /* Override native input styling. */
     margin: 0;
     padding: 0;
@@ -1656,33 +1656,8 @@ html[xmlns] .clearfix {
     background-position: right 0;
 }
 
-.barometer .downvotes {
-    color: #d93a40;
-    padding-right: 1.2em; /* Space for the image. */
-    margin-left: 0.2em; /* Space between number and bar. */
-    background-image: url('../../img/icons/thumbs.png');
-    background-position: right 100%;
-}
-
-.html-rtl .barometer .downvotes {
-    padding: 0 0 0 1.2em; /* Space for the image. */
-    margin: 0 0.2em 0 0; /* Space between number and bar. */
-    background-position: left 100%;
-}
-
-.barometer .downvotes.voted,
-.barometer .downvotes:hover {
-    background-image: url('../../img/icons/thumbs.png');
-    background-position: right 67%;
-}
-
-.html-rtl .barometer .downvotes.voted,
-.html-rtl .barometer .downvotes:hover {
-    background-position: left 67.2%;
-}
-
-.barometer .downvotes:hover, .barometer .upvotes:hover,
-.barometer .downvotes.voted, .barometer .upvotes.voted {
+.barometer .upvotes:hover,
+.barometer .upvotes.voted {
     font-weight: bold;
     text-shadow: none;
 }

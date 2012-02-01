@@ -26,13 +26,12 @@ def collection_votes(*ids, **kw):
     using = kw.get('using')
     for collection in ids:
         v = CollectionVote.objects.filter(collection=collection).using(using)
-        votes = dict(v.values_list('vote').annotate(Count('vote')))
+        upvotes = v.filter(vote=1).count()
         c = Collection.objects.get(id=collection)
-        c.upvotes = up = votes.get(1, 0)
-        c.downvotes = down = votes.get(-1, 0)
+        c.upvotes = upvotes
         try:
             # Use log to limit the effect of the multiplier.
-            c.rating = (up - down) * math.log(up + down)
+            c.rating = upvotes * math.log(upvotes)
         except ValueError:
             c.rating = 0
         c.save()

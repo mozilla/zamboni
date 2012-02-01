@@ -199,11 +199,7 @@ class Collection(CollectionBase, amo.models.ModelBase):
 
     def upvote_url(self):
         return reverse('collections.vote',
-                       args=[self.author_username, self.slug, 'up'])
-
-    def downvote_url(self):
-        return reverse('collections.vote',
-                       args=[self.author_username, self.slug, 'down'])
+                       args=[self.author_username, self.slug])
 
     def edit_url(self):
         return reverse('collections.edit',

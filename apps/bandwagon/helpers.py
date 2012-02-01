@@ -73,9 +73,7 @@ def barometer(context, collection):
     if request.user.is_authenticated():
         # TODO: Use reverse when bandwagon is on Zamboni.
         up_action = collection.upvote_url()
-        down_action = collection.downvote_url()
         up_title = _('Add a positive vote for this collection')
-        down_title = _('Add a negative vote for this collection')
         cancel_title = _('Remove my vote for this collection')
 
         if 'collection_votes' in context:
@@ -86,29 +84,15 @@ def barometer(context, collection):
                 user_vote = votes[0]
 
     else:
-        up_action = down_action = login_link(c)
+        up_action = login_link(c)
         login_title = _('Log in to vote for this collection')
-        up_title = down_title = cancel_title = login_title
+        up_title = cancel_title = login_title
 
     up_class = 'upvotes'
-    down_class = 'downvotes'
     cancel_class = 'cancel_vote'
 
-    total_votes = collection.upvotes + collection.downvotes
-
-    if total_votes:
-        up_ratio = int(math.ceil(round(100 * collection.upvotes
-                                       / total_votes, 2)))
-        down_ratio = 100 - up_ratio
-
-        up_width = max(up_ratio - 1, 0)
-        down_width = max(down_ratio - 1, 0)
-
     if user_vote:
-        if user_vote.vote > 0:
-            up_class += ' voted'
-        else:
-            down_class += ' voted'
+        up_class += ' voted'
     else:
         cancel_class += ' hidden'
 

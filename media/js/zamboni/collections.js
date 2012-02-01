@@ -323,11 +323,7 @@ $(document).ready(function() {
             e.preventDefault();
             var the_form = this;
             var dropdown = $('.collection-rate-dropdown', $(the_form).closest('.barometer'));
-                if ($(the_form).hasClass('downvote')) {
-                    dropdown.addClass('left');
-                } else {
-                    dropdown.removeClass('left');
-                }
+                dropdown.removeClass('left');
                 dropdown.detach().appendTo(the_form).show();
 
             // Clear popup when we click outside it.

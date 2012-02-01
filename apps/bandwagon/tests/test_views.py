@@ -214,8 +214,7 @@ class TestVotes(amo.tests.TestCase):
         args = ['fligtar', 'slug']
         Collection.objects.create(slug='slug', author_id=9945)
         self.c_url = reverse('collections.detail', args=args)
-        self.up = reverse('collections.vote', args=args + ['up'])
-        self.down = reverse('collections.vote', args=args + ['down'])
+        self.up = reverse('collections.vote', args=args)
 
     def test_login_required(self):
         self.client.logout()
@@ -228,28 +227,14 @@ class TestVotes(amo.tests.TestCase):
         r = self.client.get(self.up, follow=True)
         self.assertRedirects(r, self.c_url)
 
-    def check(self, upvotes=0, downvotes=0):
+    def check(self, upvotes=0):
         c = Collection.uncached.get(slug='slug', author=9945)
         eq_(c.upvotes, upvotes)
-        eq_(c.downvotes, downvotes)
         eq_(CollectionVote.objects.filter(user=4043307, vote=1).count(),
             upvotes)
-        eq_(CollectionVote.objects.filter(user=4043307, vote=-1).count(),
-            downvotes)
-        eq_(CollectionVote.objects.filter(user=4043307).count(),
-            upvotes + downvotes)
+        eq_(CollectionVote.objects.filter(user=4043307).count(), upvotes)
 
     def test_upvote(self):
-        self.client.post(self.up)
-        self.check(upvotes=1)
-
-    def test_downvote(self):
-        self.client.post(self.down)
-        self.check(downvotes=1)
-
-    def test_down_then_up(self):
-        self.client.post(self.down)
-        self.check(downvotes=1)
         self.client.post(self.up)
         self.check(upvotes=1)
 

@@ -12,7 +12,7 @@ edit_urls = patterns('',
 
 detail_urls = patterns('',
     url('^$', views.collection_detail, name='collections.detail'),
-    url('^vote/(?P<direction>up|down)$', views.collection_vote,
+    url('^vote/up$', views.collection_vote,
         name='collections.vote'),
     url('^edit/', include(edit_urls)),
     url('^delete$', views.delete, name='collections.delete'),

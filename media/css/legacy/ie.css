@@ -39,14 +39,14 @@ form fieldset .container {
 
 /** Collection barometer fixes **/
 .barometer .bars,
-.barometer .upbar, .barometer .downbar,
-.barometer .upvotes, .barometer .downvotes {
+.barometer .upbar,
+.barometer .upvotes {
     float: left;
 }
 
 .html-rtl .barometer .bars,
-.html-rtl .barometer .upbar, .html-rtl .barometer .downbar,
-.html-rtl .barometer .upvotes, .html-rtl .barometer .downvotes {
+.html-rtl .barometer .upbar,
+.html-rtl .barometer .upvotes {
     float: right;
 }
 
