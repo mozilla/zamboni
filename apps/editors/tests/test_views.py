@@ -1721,6 +1721,42 @@ class TestReview(ReviewBase):
         admin = doc('#actions-addon li')
         eq_(admin.length, 1)
 
+    def test_unflag_option_forflagged_as_admin(self):
+        self.login_as_admin()
+        self.addon.update(admin_review=True)
+        response = self.client.get(self.url)
+
+        doc = pq(response.content)
+        admin = doc('#id_adminflag input')
+        eq_(admin.length, 1)
+
+    def test_unflag_option_forflagged_as_editor(self):
+        self.login_as_editor()
+        self.addon.update(admin_review=True)
+        response = self.client.get(self.url)
+
+        doc = pq(response.content)
+        admin = doc('#id_adminflag input')
+        eq_(admin.length, 0)
+
+    def test_unflag_option_notflagged_as_admin(self):
+        self.login_as_admin()
+        self.addon.update(admin_review=False)
+        response = self.client.get(self.url)
+
+        doc = pq(response.content)
+        admin = doc('#id_adminflag input')
+        eq_(admin.length, 0)
+
+    def test_unadmin_flag(self):
+        self.addon.update(admin_review=True)
+        self.login_as_admin()
+        response = self.client.post(self.url, {'action': 'info',
+                                               'comments': 'hello sailor',
+                                               'adminflag': True})
+        eq_(response.status_code, 302)
+        eq_(Addon.objects.get(pk=self.addon.pk).admin_review, False)
+        
     def test_no_public(self):
         s = amo.STATUS_PUBLIC
 
