@@ -1129,16 +1129,24 @@ class TestProfileSections(amo.tests.TestCase):
         eq_(r.attr('href'), delete_url)
 
         # Editors get the Delete Review link.
-        self.client.login(username='editor@mozilla.com')
+        self.client.login(username='editor@mozilla.com', password='password')
         r = self.client.get(reverse('users.profile', args=[999]))
         doc = pq(r.content)('#reviews')
         r = doc('#review-218207 .item-actions a.delete-review')
         eq_(r.length, 1)
         eq_(r.attr('href'), delete_url)
 
-        # Author does not get Delete Review link.
+        # Author gets the Delete Review link.
         self.client.login(username='regular@mozilla.com', password='password')
-        r = self.client.get(self.url)
+        r = self.client.get(reverse('users.profile', args=[999]))
+        doc = pq(r.content)('#reviews')
+        r = doc('#review-218207 .item-actions a.delete-review')
+        eq_(r.length, 1)
+        eq_(r.attr('href'), delete_url)
+
+        # Other user does not get the Delete Review link.
+        self.client.login(username='clouserw@gmail.com', password='password')
+        r = self.client.get(reverse('users.profile', args=[999]))
         doc = pq(r.content)('#reviews')
         r = doc('#review-218207 .item-actions a.delete-review')
         eq_(r.length, 0)
