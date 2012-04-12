@@ -988,7 +988,6 @@ class Addon(amo.models.OnChangeMixin, amo.models.ModelBase):
 
     @property
     def takes_contributions(self):
-        # TODO(jbalogh): config.paypal_disabled
         return (self.status == amo.STATUS_PUBLIC and self.wants_contributions
                 and (self.paypal_id or self.charity_id))
 
@@ -1533,7 +1532,6 @@ class BlacklistedGuid(amo.models.ModelBase):
 class Category(amo.models.ModelBase):
     name = TranslatedField()
     slug = models.SlugField(max_length=50, help_text='Used in Category URLs.')
-    description = TranslatedField()
     type = models.PositiveIntegerField(db_column='addontype_id',
                                        choices=do_dictsort(amo.ADDON_TYPE))
     application = models.ForeignKey('applications.Application', null=True,
