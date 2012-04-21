@@ -94,6 +94,9 @@ CSS = {
         'css/impala/lightbox.less',
         'css/mkt/lightbox.less',
     ),
+    'mkt/ecosystem': (
+        'css/ecosystem/landing.less',
+	),
     'mkt/in-app-payments': (
         'css/mkt/reset.less',
         'css/mkt/typography.less',
