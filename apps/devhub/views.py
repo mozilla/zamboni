@@ -1266,6 +1266,7 @@ def version_delete(request, addon_id, addon):
     version = get_object_or_404(Version, pk=version_id, addon=addon)
     messages.success(request, _('Version %s deleted.') % version.version)
     version.delete()
+    addon.update_status(using='default')
     return redirect(addon.get_dev_url('versions'))
 
 
