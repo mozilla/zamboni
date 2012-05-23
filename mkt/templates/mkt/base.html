@@ -64,12 +64,12 @@
         {% if logged %}
           signed in as
           {% if request.can_view_consumer %}
-            <a href="{{ request.user.get_profile().get_url_path() }}">
+            <a id="user-account" href="{{ request.user.get_profile().get_url_path() }}">
               {{ request.amo_user.email }}</a>
           {% else %}
             {{ request.amo_user.email }}
           {% endif %}
-          <a href="{{ url('users.logout') }}">(log out)</a>
+          <a id="user-logout" href="{{ url('users.logout') }}">(log out)</a>
           <p>
             {% for link in tools_links %}
               <a href="{{ link.href }}">{{ link.text }}</a>
@@ -81,10 +81,10 @@
               &middot;
             {% endif %}
             {% if request.can_view_consumer %}
-              <a href="{{ url('account.purchases') }}">
+              <a id="account-history" href="{{ url('account.purchases') }}">
                 {{ _('Account History') }}</a>
               &middot;
-              <a href="{{ url('account.settings') }}">
+              <a id="account-settings" href="{{ url('account.settings') }}">
                 {{ _('Account Settings') }}</a>
             {% endif %}
           </p>
