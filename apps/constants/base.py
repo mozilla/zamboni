@@ -224,6 +224,7 @@ MAX_CATEGORIES = 2
 
 # Icon upload sizes
 ADDON_ICON_SIZES = [32, 48, 64, 128, 256, 512]
+ADDON_ICON_SIZES_REVERSED = [512, 256, 128, 64, 48, 32]
 
 # Preview upload sizes [thumb, full]
 ADDON_PREVIEW_SIZES = [(200, 150), (700, 525)]
