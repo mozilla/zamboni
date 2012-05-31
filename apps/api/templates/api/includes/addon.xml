@@ -42,7 +42,9 @@
   {%- endif -%}
   {# The 32px icon must be the last icon specified. #}
   {%- for size in amo.ADDON_ICON_SIZES_REVERSED %}
+  {%- if addon.has_icon(size) -%}
   <icon size="{{ size }}">{{ addon.get_icon_url(size, use_default=False) }}</icon>
+  {%- endif -%}
   {%- endfor -%}
   <compatible_applications>
     {%- if version -%}
