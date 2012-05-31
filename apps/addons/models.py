@@ -750,7 +750,17 @@ class Addon(amo.models.OnChangeMixin, amo.models.ModelBase):
             return size == 32 or size == 64
 
         icon_dir = self.get_icon_dir()
-        return os.path.exists(os.path.join(icon_dir, '%s-%s.png' % (self.id, size)))
+        icon_file = os.path.join(icon_dir, '%s-%s.png' % (self.id, size))
+        if not os.path.exists(icon_file):
+            return False
+
+        smaller_sizes = [s for s in amo.ADDON_ICON_SIZES if s < size]
+        if len(smaller_sizes) == 0:
+            return True
+
+        smaller_icon_file = os.path.join(icon_dir, '%s-%s.png' % (self.id, smaller_sizes[-1]))
+        return (not os.path.exists(smaller_icon_file) or
+            os.path.getsize(smaller_icon_file) != os.path.getsize(icon_file))
 
     def get_icon_url(self, size, use_default=True):
         """
