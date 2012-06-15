@@ -4,6 +4,7 @@ import itertools
 import json
 import os
 from datetime import datetime, timedelta
+import shutil
 import tempfile
 from urlparse import urlparse
 
@@ -23,6 +24,7 @@ import amo.tests
 from amo import set_user
 from amo.helpers import absolutify
 from amo.signals import _connect, _disconnect
+from amo.tests.test_helpers import get_image_path
 from addons.models import (Addon, AddonCategory, AddonDependency,
                            AddonDeviceType, AddonRecommendation, AddonType,
                            AddonUpsell, AddonUser, AppSupport, BlacklistedGuid,
@@ -224,12 +226,16 @@ class TestAddonModels(amo.tests.TestCase):
 
     def setUp(self):
         TranslationSequence.objects.create(id=99243)
-        # TODO(andym): use Mock appropriately here.
-        self.old_version = amo.FIREFOX.latest_version
-        amo.FIREFOX.latest_version = '3.6.15'
 
-    def tearDown(self):
-        amo.FIREFOX.latest_version = self.old_version
+        patcher = patch.object(amo.FIREFOX, 'latest_version', '3.6.15')
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+        temp_icons_dir = tempfile.mkdtemp()
+        patcher = patch.object(settings, 'ADDON_ICONS_PATH', temp_icons_dir)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        self.addCleanup(lambda:shutil.rmtree(temp_icons_dir))
 
     def test_current_version(self):
         """
@@ -384,6 +390,25 @@ class TestAddonModels(amo.tests.TestCase):
         av.save()
         a = Addon.objects.get(pk=3615)
         eq_(a.incompatible_latest_apps(), [])
+
+    def test_has_icon(self):
+        addon = Addon.objects.get(pk=3615)
+        dirname = os.path.join(settings.ADDON_ICONS_PATH, '3')
+        os.mkdir(dirname)
+        src = get_image_path('transparent-expected.png')
+        shutil.copy(src, os.path.join(dirname, '3615-32.png'))
+        shutil.copy(src, os.path.join(dirname, '3615-48.png'))
+
+        eq_(addon.has_icon(32), True)
+        eq_(addon.has_icon(48), False)
+        eq_(addon.has_icon(64), False)
+
+    def test_has_icon_default(self):
+        addon = Addon.objects.get(pk=5299)
+        addon.update(icon_type='')
+        eq_(addon.has_icon(32), False)
+        eq_(addon.has_icon(48), False)
+        eq_(addon.has_icon(64), False)
 
     def test_icon_url(self):
         """
@@ -1399,6 +1424,11 @@ class TestPersonaModel(amo.tests.TestCase):
         self.persona.header = 'header.jpg'
         self.persona.footer = 'footer.jpg'
         self.persona.save()
+
+    def test_has_icon(self):
+        eq_(self.addon.has_icon(32), True)
+        eq_(self.addon.has_icon(48), False)
+        eq_(self.addon.has_icon(64), False)
 
     def test_image_urls(self):
         self.persona.persona_id = 0

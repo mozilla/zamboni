@@ -11,6 +11,8 @@ from datetime import datetime, timedelta
 
 from django.conf import settings
 from django.core.cache import cache
+from django.core.files.storage import (FileSystemStorage,
+                                       default_storage as storage)
 from django.db import models, transaction
 from django.dispatch import receiver
 from django.db.models import Q, Max, signals as dbsignals
@@ -28,8 +30,8 @@ import amo.models
 from amo.decorators import use_master
 from amo.fields import DecimalCharField
 from amo.helpers import absolutify, shared_url
-from amo.utils import (cache_ns_key, chunked, JSONEncoder, send_mail, slugify,
-                       sorted_groupby, to_language, urlparams)
+from amo.utils import (cache_ns_key, chunked, memoize, JSONEncoder, send_mail,
+                       slugify, sorted_groupby, to_language, urlparams)
 from amo.urlresolvers import get_outgoing_url, reverse
 from compat.models import CompatReport
 from files.models import File
@@ -757,6 +759,24 @@ class Addon(amo.models.OnChangeMixin, amo.models.ModelBase):
         return os.path.join(settings.ADDON_ICONS_PATH,
                             '%s' % (self.id / 1000))
 
+    def has_icon(self, size):
+        """
+        Returns whether we have an icon of size |size|, to avoid cases
+        where get_icon_url returns a URL to a smaller icon than requested.
+        """
+        # All personas have a 32px icon
+        if self.type == amo.ADDON_PERSONA:
+            return size == 32
+        # Default icons are ignored
+        if not self.icon_type:
+            return False
+        # Built in icons have only 32px and 64px versions
+        if self.icon_type.split('/')[0] == 'icon':
+            return size in (32, 64)
+
+        icon_dir = self.get_icon_dir()
+        return has_icon_internal(self.id, icon_dir, size)
+
     def get_icon_url(self, size, use_default=True):
         """
         Returns either the addon's icon url.
@@ -1338,6 +1358,26 @@ class Addon(amo.models.OnChangeMixin, amo.models.ModelBase):
             return False
 
         return self.installed.filter(user=user).exists()
+
+
+@memoize(prefix='has_icon')
+def has_icon_internal(id, icon_dir, size):
+    """
+    Cached method to do I/O-heavy work of Addon.has_icon.
+    """
+    icon_file = os.path.join(icon_dir, '%s-%s.png' % (id, size))
+    if not storage.exists(icon_file):
+        return False
+
+    smaller_sizes = [s for s in amo.ADDON_ICON_SIZES if s < size]
+    if len(smaller_sizes) == 0:
+        return True
+
+    # Test if the icon we want is the same as the next-largest icon
+    smaller_icon_file = os.path.join(icon_dir,
+        '%s-%s.png' % (id, smaller_sizes[-1]))
+    return (not storage.exists(smaller_icon_file) or
+        storage.size(smaller_icon_file) != storage.size(icon_file))
 
 
 class AddonDeviceType(amo.models.ModelBase):
