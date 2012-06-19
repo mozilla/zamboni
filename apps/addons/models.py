@@ -757,6 +757,32 @@ class Addon(amo.models.OnChangeMixin, amo.models.ModelBase):
         return os.path.join(settings.ADDON_ICONS_PATH,
                             '%s' % (self.id / 1000))
 
+    def has_icon(self, size):
+        """
+        Returns if the addon has an icon of the requested size.
+        If the file is a copy of a smaller icon, returns False.
+        """
+        if self.type == amo.ADDON_PERSONA:
+            return size == 32
+        if not self.icon_type:
+            return self.type == amo.ADDON_THEME and size == 32
+        if self.icon_type.split('/')[0] == 'icon':
+            return size == 32 or size == 64
+
+        icon_dir = self.get_icon_dir()
+        icon_file = os.path.join(icon_dir, '%s-%s.png' % (self.id, size))
+        if not os.path.exists(icon_file):
+            return False
+
+        smaller_sizes = [s for s in amo.ADDON_ICON_SIZES if s < size]
+        if len(smaller_sizes) == 0:
+            return True
+
+        smaller_icon_file = os.path.join(icon_dir,
+            '%s-%s.png' % (self.id, smaller_sizes[-1]))
+        return (not os.path.exists(smaller_icon_file) or
+            os.path.getsize(smaller_icon_file) != os.path.getsize(icon_file))
+
     def get_icon_url(self, size, use_default=True):
         """
         Returns either the addon's icon url.
