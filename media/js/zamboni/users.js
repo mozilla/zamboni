@@ -12,12 +12,21 @@ $('#recaptcha_different').click(function(e) {
     Recaptcha.reload();
 });
 
-$('#recaptcha_audio').click(function(e) {
+$('#recaptcha_audio_button').click(function(e) {
     e.preventDefault();
     Recaptcha.switch_type('audio');
+    $('#recaptcha_image_container').css('display', 'none');
+    $('#recaptcha_audio_container').css('display', 'inline');
 });
 
-$('#recaptcha_help').click(function(e) {
+$('#recaptcha_image_button').click(function(e) {
+    e.preventDefault();
+    Recaptcha.switch_type('image');
+    $('#recaptcha_image_container').css('display', 'inline');
+    $('#recaptcha_audio_container').css('display', 'none');
+});
+
+$('#recaptcha-help').click(function(e) {
     e.preventDefault();
     Recaptcha.showhelp();
 });

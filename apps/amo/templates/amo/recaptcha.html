@@ -10,10 +10,15 @@
       Please enter <strong>both words</strong> below,
       <strong>separated by a space</strong>.
     </p>
-    <p>
+    <p id="recaptcha_image_container">
       If this is hard to read, you can
       <a href="#" id="recaptcha_different">try different words</a> or
-      <a href="#" id="recaptcha_audio">listen to something</a> instead.
+      <a href="#" id="recaptcha_audio_button">listen to something</a> instead.
+    </p>
+    <p id="recaptcha_audio_container" style="display: none;">
+      If this is hard to understand, you can
+      <a href="#" id="recaptcha_different">try different words</a> or
+      <a href="#" id="recaptcha_image_button">go back to the image</a> instead.
     </p>
   {% endtrans %}
   <div id="recaptcha_image"></div>
