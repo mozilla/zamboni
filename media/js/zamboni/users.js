@@ -7,7 +7,7 @@ $('#admin-login').click(function() {
 // Recaptcha
 var RecaptchaOptions = { theme : 'custom' };
 
-$('#recaptcha_different').click(function(e) {
+$('.recaptcha_different').click(function(e) {
     e.preventDefault();
     Recaptcha.reload();
 });
