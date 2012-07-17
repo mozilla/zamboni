@@ -3,9 +3,17 @@ $('#admin-login').click(function() {
     window.location = $(this).attr('data-url');
 });
 
-
 // Recaptcha
 var RecaptchaOptions = { theme : 'custom' };
+
+var RecaptchaUtils = {
+    toggleType: function(event, type) {
+        event.preventDefault();
+        Recaptcha.switch_type(type);
+        $('#recaptcha_image_container').toggle();
+        $('#recaptcha_audio_container').toggle();
+    }
+}
 
 $('.recaptcha_different').click(function(e) {
     e.preventDefault();
@@ -13,17 +21,10 @@ $('.recaptcha_different').click(function(e) {
 });
 
 $('#recaptcha_audio_button').click(function(e) {
-    e.preventDefault();
-    Recaptcha.switch_type('audio');
-    $('#recaptcha_image_container').css('display', 'none');
-    $('#recaptcha_audio_container').css('display', 'inline');
-});
+    RecaptchaUtils.toggleType(e, 'audio');});
 
 $('#recaptcha_image_button').click(function(e) {
-    e.preventDefault();
-    Recaptcha.switch_type('image');
-    $('#recaptcha_image_container').css('display', 'inline');
-    $('#recaptcha_audio_container').css('display', 'none');
+    RecaptchaUtils.toggleType(e, 'image');
 });
 
 $('#recaptcha-help').click(function(e) {
