@@ -21,6 +21,7 @@ from editors.views import reviewer_required
 from lib.metrics import send_request
 from lib.crypto.receipt import SigningError
 from lib.cef_loggers import receipt_cef
+import mkt
 from mkt.webapps.models import Installed, Webapp
 from services.verify import Verify
 from users.models import UserProfile
