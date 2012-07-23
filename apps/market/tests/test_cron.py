@@ -131,5 +131,5 @@ class TestGarbage(amo.tests.TestCase):
 
     def test_garbage_collection(self):
         eq_(ActivityLog.objects.all().count(), 1)
-        mkt_gc(test_result=False)
+        mkt_gc()
         eq_(ActivityLog.objects.all().count(), 0)
