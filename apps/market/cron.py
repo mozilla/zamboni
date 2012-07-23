@@ -78,4 +78,6 @@ def mkt_gc(**kw):
             .exclude(action__in=amo.LOG_KEEP).values_list('id', flat=True))
 
     for chunk in chunked(logs, 100):
+        chunk.sort()
+        log.debug('Deleting log entries: %s' % str(chunk))
         amo.tasks.delete_logs.delay(chunk)
