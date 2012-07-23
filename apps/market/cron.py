@@ -67,10 +67,9 @@ def mail_pending_refunds():
 
 
 @cronjobs.register
-def gc(test_result=True):
+def mkt_gc(**kw):
     """Site-wide garbage collections."""
-    ## cribbed from ../amo/cron.py
-    
+
     days_ago = lambda days: datetime.today() - timedelta(days=days)
 
     log.debug('Collecting data to delete')
@@ -80,5 +79,3 @@ def gc(test_result=True):
 
     for chunk in chunked(logs, 100):
         amo.tasks.delete_logs.delay(chunk)
-
-    
