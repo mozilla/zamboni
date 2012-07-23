@@ -9,7 +9,8 @@ from nose.tools import eq_
 import amo
 import amo.tests
 from addons.models import Addon, AddonUser
-from market.cron import clean_out_addonpremium, mail_pending_refunds
+from devhub.models import ActivityLog
+from market.cron import clean_out_addonpremium, gc, mail_pending_refunds
 from market.models import AddonPremium, Refund
 from stats.models import Contribution
 from users.models import UserProfile
@@ -118,3 +119,17 @@ class TestPendingRefunds(amo.tests.TestCase):
         assert '1 request' in email.body
         assert 'not.this.domain.com' in email.body
         eq_(email.to, [self.author.email])
+
+
+class GarbageTest(amo.tests.TestCase):
+
+    def setUp(self):
+        self.user = UserProfile.objects.create(email='gc_test@example.com',
+                name='gc_test')
+        amo.log(amo.LOG.CUSTOM_TEXT, 'testing', user=self.user, 
+                created=datetime(2001,1,1))
+
+    def test_garbage_collection(self):
+        eq_(ActivityLog.objects.all().count(), 1)
+        gc(test_result=False)
+        eq_(ActivityLog.objects.all().count(), 0);
