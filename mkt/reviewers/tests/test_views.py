@@ -257,6 +257,11 @@ class TestAppQueue(AppReviewerTest, AccessMixin):
         # self.apps[2] is not pending so doesn't show up either.
         eq_(list(res.context['addons']), [self.apps[1]])
 
+        doc = pq(res.content)
+        eq_(doc('.tabnav li a:eq(0)').text(), u'Apps (1)')
+        eq_(doc('.tabnav li a:eq(1)').text(), u'Re-reviews (1)')
+        eq_(doc('.tabnav li a:eq(2)').text(), u'Escalations (1)')
+
 
 class TestRereviewQueue(AppReviewerTest, AccessMixin):
     fixtures = ['base/devicetypes', 'base/users']
@@ -340,6 +345,11 @@ class TestRereviewQueue(AppReviewerTest, AccessMixin):
         EscalationQueue.objects.create(addon=self.apps[0])
         res = self.client.get(self.url)
         eq_(res.context['addons'], self.apps[1:])
+
+        doc = pq(res.content)
+        eq_(doc('.tabnav li a:eq(0)').text(), u'Apps (0)')
+        eq_(doc('.tabnav li a:eq(1)').text(), u'Re-reviews (2)')
+        eq_(doc('.tabnav li a:eq(2)').text(), u'Escalations (1)')
 
 
 class TestEscalationQueue(AppReviewerTest, AccessMixin):
