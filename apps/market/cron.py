@@ -8,7 +8,7 @@ from django.db.models import Count
 
 from addons.models import Addon, AddonUser
 import amo
-from amo.utils import send_mail_jinja, chunked
+from amo.utils import chunked, send_mail_jinja
 from market.models import AddonPremium, Refund
 from devhub.models import ActivityLog
 
