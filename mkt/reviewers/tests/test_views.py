@@ -13,19 +13,20 @@ from nose.tools import eq_, ok_
 from pyquery import PyQuery as pq
 
 import amo
+import reviews
 from abuse.models import AbuseReport
-from access.models import Group, GroupUser
+from access.models import GroupUser
 from addons.models import AddonDeviceType, AddonUser, DeviceType
-from amo.tests import app_factory, check_links
+from amo.tests import app_factory, check_links, formset, initial
 from amo.urlresolvers import reverse
 from amo.utils import urlparams
-from devhub.models import AppLog
+from devhub.models import ActivityLog, AppLog
 from editors.models import CannedResponse, ReviewerScore
-from users.models import UserProfile
-from zadmin.models import get_config, set_config
-
 from mkt.reviewers.models import EscalationQueue, RereviewQueue
 from mkt.webapps.models import Webapp
+from reviews.models import Review, ReviewFlag
+from users.models import UserProfile
+from zadmin.models import get_config, set_config
 
 
 class AppReviewerTest(amo.tests.TestCase):
@@ -41,6 +42,12 @@ class AppReviewerTest(amo.tests.TestCase):
     def login_as_editor(self):
         assert self.client.login(username='editor@mozilla.com',
                                  password='password')
+
+    def login_as_senior_reviewer(self):
+        self.client.logout()
+        user = UserProfile.objects.get(email='editor@mozilla.com')
+        self.grant_permission(user, 'Addons:Edit,Apps:ReviewEscalated')
+        self.login_as_editor()
 
     def check_actions(self, expected, elements):
         """Check the action buttons on the review page.
@@ -74,13 +81,20 @@ class TestReviewersHome(AppReviewerTest, AccessMixin):
     def setUp(self):
         self.login_as_editor()
         super(TestReviewersHome, self).setUp()
+        self.url = reverse('reviewers.home')
         self.apps = [app_factory(name='Antelope',
                                  status=amo.WEBAPPS_UNREVIEWED_STATUS),
                      app_factory(name='Bear',
                                  status=amo.WEBAPPS_UNREVIEWED_STATUS),
                      app_factory(name='Cougar',
                                  status=amo.WEBAPPS_UNREVIEWED_STATUS)]
-        self.url = reverse('reviewers.home')
+        # Add a disabled app for good measure.
+        app_factory(name='Dungeness Crab', disabled_by_user=True,
+                    status=amo.WEBAPPS_UNREVIEWED_STATUS)
+        # Escalate one app to make sure it doesn't affect stats.
+        escalated = app_factory(name='Eyelash Pit Viper',
+                                status=amo.WEBAPPS_UNREVIEWED_STATUS)
+        EscalationQueue.objects.create(addon=escalated)
 
     def test_stats_waiting(self):
         now = datetime.datetime.now()
@@ -242,9 +256,20 @@ class TestAppQueue(AppReviewerTest, AccessMixin):
         doc = pq(r.content)
         eq_(doc('.tabnav li a:eq(0)').text(), u'Apps (2)')
         eq_(doc('.tabnav li a:eq(1)').text(), u'Re-reviews (1)')
+        eq_(doc('.tabnav li a:eq(2)').text(), u'Moderated Reviews (0)')
+
+    def test_queue_count_senior_reviewer(self):
+        self.login_as_senior_reviewer()
+        r = self.client.get(self.url)
+        eq_(r.status_code, 200)
+        doc = pq(r.content)
+        eq_(doc('.tabnav li a:eq(0)').text(), u'Apps (2)')
+        eq_(doc('.tabnav li a:eq(1)').text(), u'Re-reviews (1)')
         eq_(doc('.tabnav li a:eq(2)').text(), u'Escalations (0)')
+        eq_(doc('.tabnav li a:eq(3)').text(), u'Moderated Reviews (0)')
 
     def test_escalated_not_in_queue(self):
+        self.login_as_senior_reviewer()
         EscalationQueue.objects.create(addon=self.apps[0])
         res = self.client.get(self.url)
         # self.apps[2] is not pending so doesn't show up either.
@@ -254,6 +279,7 @@ class TestAppQueue(AppReviewerTest, AccessMixin):
         eq_(doc('.tabnav li a:eq(0)').text(), u'Apps (1)')
         eq_(doc('.tabnav li a:eq(1)').text(), u'Re-reviews (1)')
         eq_(doc('.tabnav li a:eq(2)').text(), u'Escalations (1)')
+        eq_(doc('.tabnav li a:eq(3)').text(), u'Moderated Reviews (0)')
 
     # TODO(robhudson): Add sorting back in.
     #def test_sort(self):
@@ -300,13 +326,28 @@ class TestRereviewQueue(AppReviewerTest, AccessMixin):
         ]
         check_links(expected, links, verify=False)
 
-    def test_action_buttons_public(self):
+    def test_action_buttons_public_senior_reviewer(self):
+        self.login_as_senior_reviewer()
+
         r = self.client.get(self.review_url(self.apps[0]))
         eq_(r.status_code, 200)
         actions = pq(r.content)('#review-actions input')
         expected = [
             (u'Reject', 'reject'),
             (u'Disable app', 'disable'),
+            (u'Clear Re-review', 'clear_rereview'),
+            (u'Escalate', 'escalate'),
+            (u'Request more information', 'info'),
+            (u'Comment', 'comment'),
+        ]
+        self.check_actions(expected, actions)
+
+    def test_action_buttons_public(self):
+        r = self.client.get(self.review_url(self.apps[0]))
+        eq_(r.status_code, 200)
+        actions = pq(r.content)('#review-actions input')
+        expected = [
+            (u'Reject', 'reject'),
             (u'Clear Re-review', 'clear_rereview'),
             (u'Escalate', 'escalate'),
             (u'Request more information', 'info'),
@@ -339,9 +380,20 @@ class TestRereviewQueue(AppReviewerTest, AccessMixin):
         doc = pq(r.content)
         eq_(doc('.tabnav li a:eq(0)').text(), u'Apps (0)')
         eq_(doc('.tabnav li a:eq(1)').text(), u'Re-reviews (3)')
+        eq_(doc('.tabnav li a:eq(2)').text(), u'Moderated Reviews (0)')
+
+    def test_queue_count_senior_reviewer(self):
+        self.login_as_senior_reviewer()
+        r = self.client.get(self.url)
+        eq_(r.status_code, 200)
+        doc = pq(r.content)
+        eq_(doc('.tabnav li a:eq(0)').text(), u'Apps (0)')
+        eq_(doc('.tabnav li a:eq(1)').text(), u'Re-reviews (3)')
         eq_(doc('.tabnav li a:eq(2)').text(), u'Escalations (0)')
+        eq_(doc('.tabnav li a:eq(3)').text(), u'Moderated Reviews (0)')
 
     def test_escalated_not_in_queue(self):
+        self.login_as_senior_reviewer()
         EscalationQueue.objects.create(addon=self.apps[0])
         res = self.client.get(self.url)
         eq_(res.context['addons'], self.apps[1:])
@@ -350,6 +402,7 @@ class TestRereviewQueue(AppReviewerTest, AccessMixin):
         eq_(doc('.tabnav li a:eq(0)').text(), u'Apps (0)')
         eq_(doc('.tabnav li a:eq(1)').text(), u'Re-reviews (2)')
         eq_(doc('.tabnav li a:eq(2)').text(), u'Escalations (1)')
+        eq_(doc('.tabnav li a:eq(3)').text(), u'Moderated Reviews (0)')
 
 
 class TestEscalationQueue(AppReviewerTest, AccessMixin):
@@ -370,11 +423,19 @@ class TestEscalationQueue(AppReviewerTest, AccessMixin):
         eq3 = EscalationQueue.objects.create(addon=self.apps[2])
         eq3.update(created=days_ago(1))
 
-        self.login_as_editor()
+        self.login_as_senior_reviewer()
         self.url = reverse('reviewers.apps.queue_escalated')
 
     def review_url(self, app):
         return urlparams(reverse('reviewers.apps.review', args=[app.app_slug]))
+
+    def test_no_access_regular_reviewer(self):
+        # Since setUp added a new group, remove all groups and start over.
+        user = UserProfile.objects.get(email='editor@mozilla.com')
+        GroupUser.objects.filter(user=user).delete()
+        self.grant_permission(user, 'Apps:Review')
+        res = self.client.get(self.url)
+        eq_(res.status_code, 403)
 
     def test_template_links(self):
         r = self.client.get(self.url)
@@ -409,6 +470,7 @@ class TestEscalationQueue(AppReviewerTest, AccessMixin):
         actions = pq(r.content)('#review-actions input')
         expected = [
             (u'Push to public', 'public'),
+            (u'Disable app', 'disable'),
             (u'Clear Escalation', 'clear_escalation'),
             (u'Request more information', 'info'),
             (u'Comment', 'comment'),
@@ -443,6 +505,7 @@ class TestEscalationQueue(AppReviewerTest, AccessMixin):
         eq_(doc('.tabnav li a:eq(0)').text(), u'Apps (0)')
         eq_(doc('.tabnav li a:eq(1)').text(), u'Re-reviews (0)')
         eq_(doc('.tabnav li a:eq(2)').text(), u'Escalations (3)')
+        eq_(doc('.tabnav li a:eq(3)').text(), u'Moderated Reviews (0)')
 
 
 class TestReviewApp(AppReviewerTest, AccessMixin):
@@ -502,6 +565,13 @@ class TestReviewApp(AppReviewerTest, AccessMixin):
         assert len(scores) > 0
         eq_(scores[0].score, amo.REVIEWED_SCORES[reviewed_type])
         eq_(scores[0].note_key, reviewed_type)
+
+    def test_xss(self):
+        self.post({'action': 'comment',
+                   'comments': '<script>alert("xss")</script>'})
+        res = self.client.get(self.url)
+        assert '<script>alert' not in res.content
+        assert '&lt;script&gt;alert' in res.content
 
     def test_pending_to_public(self):
         waffle.models.Switch.objects.create(name='reviewer-incentive-points',
@@ -586,13 +656,24 @@ class TestReviewApp(AppReviewerTest, AccessMixin):
         adm_msg = mail.outbox[1]
         self._check_admin_email(adm_msg, 'Escalated Review Requested')
 
-    def test_pending_to_disable(self):
+    def test_pending_to_disable_senior_reviewer(self):
+        self.login_as_senior_reviewer()
+
         self.app.update(status=amo.STATUS_PUBLIC)
         self.post({'action': 'disable', 'comments': 'disabled ur app'})
         eq_(self.get_app().status, amo.STATUS_DISABLED)
         self._check_log(amo.LOG.APP_DISABLED)
         eq_(len(mail.outbox), 1)
         self._check_email(mail.outbox[0], 'App disabled by reviewer')
+
+    def test_pending_to_disable(self):
+        self.app.update(status=amo.STATUS_PUBLIC)
+        res = self.client.post(self.url, {'action': 'disable',
+                                          'comments': 'disabled ur app'})
+        eq_(res.status_code, 200)
+        ok_('action' in res.context['form'].errors)
+        eq_(self.get_app().status, amo.STATUS_PUBLIC)
+        eq_(len(mail.outbox), 0)
 
     def test_escalation_to_public(self):
         EscalationQueue.objects.create(addon=self.app)
@@ -634,7 +715,9 @@ class TestReviewApp(AppReviewerTest, AccessMixin):
         self._check_email(msg, 'Submission Update')
         self._check_email_body(msg)
 
-    def test_escalation_to_disable(self):
+    def test_escalation_to_disable_senior_reviewer(self):
+        self.login_as_senior_reviewer()
+
         EscalationQueue.objects.create(addon=self.app)
         self.app.update(status=amo.STATUS_PUBLIC)
         self.post({'action': 'disable', 'comments': 'disabled ur app'},
@@ -644,6 +727,18 @@ class TestReviewApp(AppReviewerTest, AccessMixin):
         eq_(EscalationQueue.objects.count(), 0)
         eq_(len(mail.outbox), 1)
         self._check_email(mail.outbox[0], 'App disabled by reviewer')
+
+    def test_escalation_to_disable(self):
+        EscalationQueue.objects.create(addon=self.app)
+        self.app.update(status=amo.STATUS_PUBLIC)
+        res = self.client.post(self.url, {'action': 'disable',
+                                          'comments': 'disabled ur app'},
+                               queue='escalated')
+        eq_(res.status_code, 200)
+        ok_('action' in res.context['form'].errors)
+        eq_(self.get_app().status, amo.STATUS_PUBLIC)
+        eq_(EscalationQueue.objects.count(), 1)
+        eq_(len(mail.outbox), 0)
 
     def test_clear_escalation(self):
         self.app.update(status=amo.STATUS_PUBLIC)
@@ -675,7 +770,9 @@ class TestReviewApp(AppReviewerTest, AccessMixin):
         self._check_email(msg, 'Submission Update')
         self._check_email_body(msg)
 
-    def test_rereview_to_disable(self):
+    def test_rereview_to_disable_senior_reviewer(self):
+        self.login_as_senior_reviewer()
+
         RereviewQueue.objects.create(addon=self.app)
         self.app.update(status=amo.STATUS_PUBLIC)
         self.post({'action': 'disable', 'comments': 'disabled ur app'},
@@ -685,6 +782,18 @@ class TestReviewApp(AppReviewerTest, AccessMixin):
         eq_(RereviewQueue.objects.filter(addon=self.app).count(), 0)
         eq_(len(mail.outbox), 1)
         self._check_email(mail.outbox[0], 'App disabled by reviewer')
+
+    def test_rereview_to_disable(self):
+        RereviewQueue.objects.create(addon=self.app)
+        self.app.update(status=amo.STATUS_PUBLIC)
+        res = self.client.post(self.url, {'action': 'disable',
+                                          'comments': 'disabled ur app'},
+                               queue='rereview')
+        eq_(res.status_code, 200)
+        ok_('action' in res.context['form'].errors)
+        eq_(self.get_app().status, amo.STATUS_PUBLIC)
+        eq_(RereviewQueue.objects.filter(addon=self.app).count(), 1)
+        eq_(len(mail.outbox), 0)
 
     def test_clear_rereview(self):
         self.app.update(status=amo.STATUS_PUBLIC)
@@ -821,6 +930,12 @@ class TestReviewLog(AppReviewerTest, AccessMixin):
                                  status=amo.WEBAPPS_UNREVIEWED_STATUS)]
         self.url = reverse('reviewers.apps.logs')
 
+        self.task_user = UserProfile.objects.get(email='admin@mozilla.com')
+        patcher = mock.patch.object(settings, 'TASK_USER_ID',
+                                    self.task_user.id)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
     def get_user(self):
         return UserProfile.objects.all()[0]
 
@@ -828,6 +943,9 @@ class TestReviewLog(AppReviewerTest, AccessMixin):
         for app in self.apps:
             amo.log(amo.LOG.REJECT_VERSION, app, app.current_version,
                     user=self.get_user(), details={'comments': 'youwin'})
+            # Throw in a few tasks logs that shouldn't get queried.
+            amo.log(amo.LOG.REREVIEW_MANIFEST_CHANGE, app, app.current_version,
+                    user=self.task_user, details={'comments': 'foo'})
 
     def make_an_approval(self, action, comment='youwin', username=None,
                          app=None):
@@ -1013,9 +1131,7 @@ class TestMotd(AppReviewerTest, AccessMixin):
     def test_motd_change(self):
         # Only users in the MOTD group can POST.
         user = UserProfile.objects.get(email='editor@mozilla.com')
-        group = Group.objects.create(name='App Reviewer MOTD',
-                                     rules='AppReviewerMOTD:Edit')
-        GroupUser.objects.create(user=user, group=group)
+        self.grant_permission(user, 'AppReviewerMOTD:Edit')
         self.login_as_editor()
 
         # Get is a 200 with a form.
@@ -1055,3 +1171,93 @@ class TestAbuseReports(amo.tests.TestCase):
         reports = r.context['reports']
         eq_(len(reports), 2)
         eq_(sorted([r.message for r in reports]), [u'eff', u'yeah'])
+
+
+class TestModeratedQueue(AppReviewerTest, AccessMixin):
+    fixtures = ['base/users']
+
+    def setUp(self):
+        self.app = app_factory()
+
+        self.reviewer = UserProfile.objects.get(email='editor@mozilla.com')
+        self.users = list(UserProfile.objects.exclude(pk=self.reviewer.id))
+
+        self.url = reverse('reviewers.apps.queue_moderated')
+
+        self.review1 = Review.objects.create(addon=self.app, body='body',
+                                             user=self.users[0], rating=3,
+                                             editorreview=True)
+        ReviewFlag.objects.create(review=self.review1, flag=ReviewFlag.SPAM,
+                                  user=self.users[0])
+        self.review2 = Review.objects.create(addon=self.app, body='body',
+                                             user=self.users[1], rating=4,
+                                             editorreview=True)
+        ReviewFlag.objects.create(review=self.review2, flag=ReviewFlag.SUPPORT,
+                                  user=self.users[1])
+
+        self.client.login(username=self.reviewer.email, password='password')
+
+    def _post(self, action):
+        ctx = self.client.get(self.url).context
+        data_formset = formset(initial(ctx['reviews_formset'].forms[0]))
+        data_formset['form-0-action'] = action
+
+        res = self.client.post(self.url, data_formset)
+        self.assert3xx(res, self.url)
+
+    def _get_logs(self, action):
+        return ActivityLog.objects.filter(action=action.id)
+
+    def test_setup(self):
+        eq_(Review.objects.filter(editorreview=True).count(), 2)
+        eq_(ReviewFlag.objects.filter(flag=ReviewFlag.SPAM).count(), 1)
+
+        res = self.client.get(self.url)
+        doc = pq(res.content)('#reviews-flagged')
+
+        # Test the default action is "skip".
+        eq_(doc('#id_form-0-action_1:checked').length, 1)
+
+    def test_skip(self):
+        # Skip the first review, which still leaves two.
+        self._post(reviews.REVIEW_MODERATE_SKIP)
+        res = self.client.get(self.url)
+        eq_(len(res.context['page'].object_list), 2)
+
+    def test_delete(self):
+        # Delete the first review, which leaves one.
+        self._post(reviews.REVIEW_MODERATE_DELETE)
+        res = self.client.get(self.url)
+        eq_(len(res.context['page'].object_list), 1)
+        eq_(self._get_logs(amo.LOG.DELETE_REVIEW).count(), 1)
+
+    def test_keep(self):
+        # Keep the first review, which leaves one.
+        self._post(reviews.REVIEW_MODERATE_KEEP)
+        res = self.client.get(self.url)
+        eq_(len(res.context['page'].object_list), 1)
+        eq_(self._get_logs(amo.LOG.APPROVE_REVIEW).count(), 1)
+
+    def test_no_reviews(self):
+        Review.objects.all().delete()
+        res = self.client.get(self.url)
+        eq_(res.status_code, 200)
+        eq_(pq(res.content)('#reviews-flagged .no-results').length, 1)
+
+    def test_queue_count(self):
+        r = self.client.get(self.url)
+        eq_(r.status_code, 200)
+        doc = pq(r.content)
+        eq_(doc('.tabnav li a:eq(0)').text(), u'Apps (0)')
+        eq_(doc('.tabnav li a:eq(1)').text(), u'Re-reviews (0)')
+        eq_(doc('.tabnav li a:eq(2)').text(), u'Moderated Reviews (2)')
+
+    def test_queue_count_senior_reviewer(self):
+        self.login_as_senior_reviewer()
+        r = self.client.get(self.url)
+        eq_(r.status_code, 200)
+        doc = pq(r.content)
+        eq_(doc('.tabnav li a:eq(0)').text(), u'Apps (0)')
+        eq_(doc('.tabnav li a:eq(1)').text(), u'Re-reviews (0)')
+        eq_(doc('.tabnav li a:eq(2)').text(), u'Escalations (0)')
+        eq_(doc('.tabnav li a:eq(3)').text(), u'Moderated Reviews (2)')
