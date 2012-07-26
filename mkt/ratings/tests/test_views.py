@@ -4,9 +4,10 @@ from pyquery import PyQuery as pq
 from access.models import Group, GroupUser
 import amo
 from amo.helpers import numberfmt
+from amo.urlresolvers import reverse
 import amo.tests
 from reviews.models import Review, ReviewFlag
-from stats.models import ClientData
+from stats.models import ClientData, Contribution
 from users.models import UserProfile
 from zadmin.models import DownloadSource
 
@@ -224,7 +225,7 @@ class TestCreate(ReviewTest):
         r = self.client.get(self.detail)
         eq_(pq(r.content)('#add-first-review').length, 0)
 
-    def test_no_reviews_premium_add_review_link(self):
+    def test_reviews_premium_add_review_link(self):
         # Ensure 'Review this App' link exists for purchased premium apps.
         self.enable_waffle()
         Review.objects.all().delete()
@@ -232,6 +233,26 @@ class TestCreate(ReviewTest):
         self.webapp.update(premium_type=amo.ADDON_PREMIUM)
         r = self.client.get(self.detail)
         eq_(pq(r.content)('#add-first-review').length, 1)
+
+    def test_reviews_premium_refunded(self):
+        # Ensure 'Review this App' link exists for refunded premium apps.
+        self.enable_waffle()
+        Review.objects.all().delete()
+        self.webapp.addonpurchase_set.create(user=self.user,
+                                             type=amo.CONTRIB_REFUND)
+        self.webapp.update(premium_type=amo.ADDON_PREMIUM)
+        r = self.client.get(self.detail)
+        eq_(pq(r.content)('#add-first-review').length, 1)
+
+    def test_add_review_premium_refunded(self):
+        # Ensure able to add review for refunded premium apps.
+        self.enable_waffle()
+        Review.objects.all().delete()
+        self.webapp.addonpurchase_set.create(user=self.user,
+                                             type=amo.CONTRIB_REFUND)
+        self.webapp.update(premium_type=amo.ADDON_PREMIUM)
+        r = self.client.get(self.add)
+        eq_(r.status_code, 200)
 
     def test_review_link_plural(self):
         # We have reviews.
@@ -251,16 +272,33 @@ class TestCreate(ReviewTest):
             'Rated 4 out of 5 stars 1 review')
 
     def test_support_link(self):
+        # Test no link if no support url or contribution.
         self.enable_waffle()
         r = self.client.get(self.add)
         eq_(pq(r.content)('.support-link').length, 0)
 
+        # Test support email if no support url.
+        self.webapp.support_email = {'en-US': 'test@test.com'}
+        self.webapp.save()
+        r = self.client.get(self.add)
+        doc = pq(r.content)('.support-link')
+        eq_(doc.length, 1)
+
+        # Test link to support url if support url.
         self.webapp.support_url = {'en-US': 'test'}
         self.webapp.save()
         r = self.client.get(self.add)
         doc = pq(r.content)('.support-link a')
         eq_(doc.length, 1)
         eq_(doc.attr('href'), 'test')
+
+        # Test link to support flow if contribution.
+        c = Contribution.objects.create(addon=self.webapp, user=self.user,
+                                        type=amo.CONTRIB_PURCHASE)
+        r = self.client.get(self.add)
+        doc = pq(r.content)('.support-link a')
+        eq_(doc.length, 1)
+        eq_(doc.attr('href'), reverse('support', args=[c.id]))
 
     def test_not_rated(self):
         # We don't have any reviews, and I'm not allowed to submit a review.

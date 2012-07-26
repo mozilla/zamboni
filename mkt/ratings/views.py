@@ -8,7 +8,8 @@ from tower import ugettext as _
 from access import acl
 import amo
 import amo.log
-from addons.decorators import addon_view_factory, has_purchased
+from amo.urlresolvers import reverse
+from addons.decorators import addon_view_factory, has_purchased_or_refunded
 from addons.models import Addon
 from amo.helpers import absolutify
 from amo.decorators import (json_view, login_required, post_required,
@@ -19,7 +20,7 @@ from reviews.models import Review
 from reviews.helpers import user_can_delete_review
 from reviews.tasks import addon_review_aggregates
 from reviews.views import get_flags
-from stats.models import ClientData
+from stats.models import ClientData, Contribution
 
 from mkt.site import messages
 from mkt.ratings.forms import ReviewForm
@@ -110,7 +111,7 @@ def reply(request, addon, review_id):
 @addon_view
 @login_required
 @restricted_content
-@has_purchased
+@has_purchased_or_refunded
 def add(request, addon):
     if addon.has_author(request.user):
         # Don't let app owners review their own apps.
@@ -195,5 +196,21 @@ def add(request, addon):
         # just show a blank version of the form.
         form = ReviewForm()
 
+    # Get app's support url, either from support flow if contribution exists or
+    # author's support url.
+    support_email = str(addon.support_email) if addon.support_email else None
+    try:
+        contrib_id = (Contribution.objects
+                      .filter(user=request.user, addon=addon,
+                              type__in=(amo.CONTRIB_PURCHASE,
+                                        amo.CONTRIB_INAPP,
+                                        amo.CONTRIB_REFUND))
+                      .order_by('-created')[0].id)
+        support_url = reverse('support', args=[contrib_id])
+    except IndexError:
+        support_url = addon.support_url
+
     return jingo.render(request, 'ratings/add.html',
-                        {'product': addon, 'form': form})
+                        {'product': addon, 'form': form,
+                         'support_url': support_url,
+                         'support_email': support_email})
