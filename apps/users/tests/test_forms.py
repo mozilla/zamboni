@@ -485,7 +485,7 @@ class TestUserRegisterForm(UserFormBase):
         u.password = ''
         u.save()
         data = {'email': 'jbalogh@mozilla.com'}
-        r = self.client.post('/en-US/firefox/users/register', data)
+        r = self.client.post('/users/register', data)
         self.assertContains(r, 'already have an account')
 
     def good_data(self):
