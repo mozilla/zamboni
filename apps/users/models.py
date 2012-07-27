@@ -285,7 +285,7 @@ class UserProfile(amo.models.OnChangeMixin, amo.models.ModelBase):
 
     def generate_confirmationcode(self):
         if not self.confirmationcode:
-            self.confirmationcode = ''.join(random.sample(string.letters +
+            self.confirmationcode = ''.join(random.sample(string.letters
                                                           string.digits, 60))
         return self.confirmationcode
 
