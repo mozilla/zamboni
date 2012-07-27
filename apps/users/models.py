@@ -21,7 +21,6 @@ import caching.base as caching
 import commonware.log
 from tower import ugettext as _
 
-from __init__ import LOGIN_SOURCES
 from access.models import AccessWhitelist
 import amo
 import amo.models
@@ -224,11 +223,7 @@ class UserProfile(amo.models.OnChangeMixin, amo.models.ModelBase):
 
     @amo.cached_property
     def needs_tougher_password(user):
-<<<<<<< HEAD
         if user.source == amo.LOGIN_SOURCES[amo.LOGIN_SOURCE_BROWSERID]:
-=======
-        if user.source == LOGIN_SOURCES['browserid']:
->>>>>>> af1d34ea3852b1893e99f8d26895e64f3d8cba97
             return False
         from access import acl
         return (acl.action_allowed_user(user, 'Admin', '%') or
@@ -313,11 +308,7 @@ class UserProfile(amo.models.OnChangeMixin, amo.models.ModelBase):
 
     def check_password(self, raw_password):
         # BrowserID does not store a password.
-<<<<<<< HEAD
         if self.source == amo.LOGIN_SOURCES[amo.LOGIN_SOURCE_BROWSERID]:
-=======
-        if self.source == LOGIN_SOURCES['browserid']:
->>>>>>> af1d34ea3852b1893e99f8d26895e64f3d8cba97
             return True
         if '$' not in self.password:
             valid = (get_hexdigest('md5', '', raw_password) == self.password)
