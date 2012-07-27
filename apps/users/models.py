@@ -130,7 +130,7 @@ class UserProfile(amo.models.OnChangeMixin, amo.models.ModelBase):
                                              editable=False)
     failed_login_attempts = models.PositiveIntegerField(default=0,
                                                         editable=False)
-    source = models.CharField(default=amo.LOGIN_SOURCE_UNKNOWN,
+    source = models.CharField(default=amo.LOGIN_SOURCE_UNKNOWN, 
             max_length=10, editable=False)
     user = models.ForeignKey(DjangoUser, null=True, editable=False, blank=True)
 
@@ -285,7 +285,7 @@ class UserProfile(amo.models.OnChangeMixin, amo.models.ModelBase):
 
     def generate_confirmationcode(self):
         if not self.confirmationcode:
-            self.confirmationcode = ''.join(random.sample(string.letters +
+            self.confirmationcode = ''.join(random.sample(string.letters
                                                           string.digits, 60))
         return self.confirmationcode
 
