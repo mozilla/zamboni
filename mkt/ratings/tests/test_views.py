@@ -141,6 +141,26 @@ class TestCreate(ReviewTest):
         # production; we're handling it because there are reviews like this
         # on staging/dev.
 
+    def test_review_reply_edit(self):
+        self.log_in_dev()
+        old_cnt = Review.objects.filter(reply_to__isnull=False).count()
+        log_count = ActivityLog.objects.count()
+
+        self.client.post(
+            self.webapp.get_ratings_url('reply',
+                                        args=[self.reply.reply_to_id]),
+            {'body': 'revision'})
+        eq_(Review.objects.filter(reply_to__isnull=False).count(), old_cnt)
+        eq_(ActivityLog.objects.count(), log_count + 1,
+            'Expected EDIT_REVIEW entry')
+
+    def test_delete_reply(self):
+        """Test that replies are deleted when reviews are edited."""
+        self.log_in_regular()
+        old_cnt = Review.objects.count()
+        self.client.post(self.add, {'body': 'revision', 'rating': 2})
+        eq_(Review.objects.count(), old_cnt - 1)
+
     def test_can_review_purchased(self):
         self.webapp.addonpurchase_set.create(user=self.user)
         self.webapp.update(premium_type=amo.ADDON_PREMIUM)
@@ -162,7 +182,9 @@ class TestCreate(ReviewTest):
         self.enable_waffle()
         self.client.logout()
         r = self.client.get(self.detail)
-        eq_(pq(r.content)('#add-first-review').length, 1)
+        submit_button = pq(r.content)('#add-first-review')
+        eq_(submit_button.length, 1)
+        eq_(submit_button.text(), 'Submit a Review')
 
     def test_add_link_logged(self):
         # Ensure logged user can see Add Review links.
@@ -233,6 +255,23 @@ class TestCreate(ReviewTest):
         self.webapp.update(premium_type=amo.ADDON_PREMIUM)
         r = self.client.get(self.detail)
         eq_(pq(r.content)('#add-first-review').length, 1)
+
+    def test_reviews_premium_edit_review_link(self):
+        # Ensure 'Review this App' link exists for purchased premium apps.
+        self.enable_waffle()
+        Review.objects.create(
+            rating=4,
+            body={'ru': 'I \u042f so hard.'},
+            addon=self.webapp,
+            user=self.user,
+            ip_address='63.245.213.8'
+        )
+        self.webapp.addonpurchase_set.create(user=self.user)
+        self.webapp.update(premium_type=amo.ADDON_PREMIUM)
+        r = self.client.get(self.detail)
+        submit_button = pq(r.content)('#add-first-review')
+        eq_(submit_button.length, 1)
+        eq_(submit_button.text(), 'Edit Your Review')
 
     def test_reviews_premium_refunded(self):
         # Ensure 'Review this App' link exists for refunded premium apps.

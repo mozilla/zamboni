@@ -114,18 +114,18 @@
       </p>
       <p class="how mac">
         {% trans %}
-          Click the "Launch" button above or launch this app from your <b>Applications</b> directory.
+          Launch this app from your <b>Applications</b> directory.
         {% endtrans %}
       </p>
       <p class="how windows">
         {% trans %}
-          Click the "Launch" button above or launch this app from your <b>Windows desktop</b> or
+          Launch this app from your <b>Windows desktop</b> or
           <b>Start &#9658; All Programs</b>.
         {% endtrans %}
       </p>
       <p class="how linux">
         {% trans %}
-          Click the "Launch" button above or launch this app from your <b>Dash</b>, <b>Application picker</b>,
+          Launch this app from your <b>Dash</b>, <b>Application picker</b>,
           or <b>Applications menu</b>.
         {% endtrans %}
       </p>
@@ -245,7 +245,7 @@
         {% if can_review %}
           <p><a class="overall-reviews arrow" id="add-first-review"
              href="{{ product.get_ratings_url('add') }}">
-            {{ _('Submit a Review') }}</a></p>
+            {{ _('Edit Your Review') if has_review else _('Submit a Review') }}</a></p>
         {% elif not reviews %}
           <p class="not-rated">{{ _('This app is not yet rated.') }}</p>
         {% endif %}
