@@ -482,12 +482,12 @@ class TestUserRegisterForm(UserFormBase):
 
     def test_browserid_registered(self):
         u = UserProfile.objects.create(email='bid_test@mozilla.com',
-                source=amo.LOGIN_SOURCES[amo.LOGIN_SOURCE_BROWSERID],
+                source=amo.LOGIN_SOURCE_BROWSERID,
                 password='')
         data = {'email': u.email}
         r = self.client.post('/en-US/firefox/users/register', data)
         self.assertContains(r, 'already have an account')
-        UserProfile.objects.filter(email=u.email).delete();
+        UserProfile.objects.filter(email=u.email).delete()
 
     def good_data(self):
         return {

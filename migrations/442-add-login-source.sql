@@ -1,6 +1,5 @@
-ALTER TABLE `users` ADD COLUMN `source` VARCHAR(10) NOT NULL DEFAULT 'unknown';
+ALTER TABLE `users` ADD COLUMN `source` CHAR(1) NOT NULL DEFAULT 'u';
 
--- if you know a user record came from BrowserID, set the 'source' to 'bid'
--- Since BrowserID records do not have passwords, the following may also work.
+-- if you know a user record came from BrowserID, set the 'source' to 'b'
 
--- UPDATE TABLE `users` SET `source`='bid' WHERE `password`='';
+UPDATE `users` SET `source`='b' WHERE `password`='' and `notes`='__market__';

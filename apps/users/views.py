@@ -338,7 +338,7 @@ def browserid_authenticate(request, assertion):
               'Learn more</a>')
         return (None, _m)
     profile = UserProfile.objects.create(username=username, email=email,
-                          source=amo.LOGIN_SOURCES[amo.LOGIN_SOURCE_BROWSERID],
+                          source=amo.LOGIN_SOURCE_BROWSERID,
                           display_name=username)
     profile.create_django_user()
     profile.user.backend = 'django_browserid.auth.BrowserIDBackend'
@@ -655,7 +655,7 @@ def register(request):
             # Handle BrowserID
             if (mkt_user.count() == 1 and
                 mkt_user[0].source ==
-                        amo.LOGIN_SOURCES[amo.LOGIN_SOURCE_BROWSERID]):
+                        amo.LOGIN_SOURCE_BROWSERID):
                 messages.info(request, _('You already have an account.'))
                 form = None
             else:
