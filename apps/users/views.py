@@ -1,3 +1,4 @@
+t
 from datetime import datetime, timedelta
 from functools import partial
 
@@ -50,6 +51,7 @@ from translations.query import order_by_translation
 from users.models import UserNotification
 import users.notifications as notifications
 
+from __init__ import LOGIN_SOURCES
 from .models import UserProfile
 from .signals import logged_out
 from . import forms
