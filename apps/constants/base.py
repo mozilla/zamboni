@@ -428,5 +428,5 @@ REVIEWED_SCORES = {
 MKT_CUT = .70
 
 # Login credential source
-LOGIN_SOURCE_UNKNOWN = 'unknown'
-LOGIN_SOURCE_BROWSERID = 'browserid' 
+LOGIN_SOURCE_UNKNOWN = 'u'
+LOGIN_SOURCE_BROWSERID = 'b' 
