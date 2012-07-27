@@ -482,7 +482,7 @@ class TestUserRegisterForm(UserFormBase):
 
     def test_browserid_registered(self):
         u = UserProfile.objects.create(email='bid_test@mozilla.com',
-                source=amo.LOGIN_SOURCES[amo.LOGIN_SOURCE_BROWSERID],
+                source=amo.LOGIN_SOURCE_BROWSERID,
                 password='')
         data = {'email': u.email}
         r = self.client.post('/en-US/firefox/users/register', data)
