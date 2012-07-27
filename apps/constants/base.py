@@ -429,4 +429,4 @@ MKT_CUT = .70
 
 # Login credential source
 LOGIN_SOURCE_UNKNOWN = 'u'
-LOGIN_SOURCE_BROWSERID = 'b' 
+LOGIN_SOURCE_BROWSERID = 'b'

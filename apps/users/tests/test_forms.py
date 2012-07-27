@@ -487,7 +487,7 @@ class TestUserRegisterForm(UserFormBase):
         data = {'email': u.email}
         r = self.client.post('/en-US/firefox/users/register', data)
         self.assertContains(r, 'already have an account')
-        UserProfile.objects.filter(email=u.email).delete();
+        UserProfile.objects.filter(email=u.email).delete()
 
     def good_data(self):
         return {
