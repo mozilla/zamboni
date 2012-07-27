@@ -2,12 +2,12 @@ from nose.tools import eq_
 from pyquery import PyQuery as pq
 
 from access.models import Group, GroupUser
-from addons.models import Addon
 import amo
 from amo.helpers import numberfmt
+from amo.urlresolvers import reverse
 import amo.tests
 from reviews.models import Review, ReviewFlag
-from stats.models import ClientData
+from stats.models import ClientData, Contribution
 from users.models import UserProfile
 from zadmin.models import DownloadSource
 
@@ -141,6 +141,26 @@ class TestCreate(ReviewTest):
         # production; we're handling it because there are reviews like this
         # on staging/dev.
 
+    def test_review_reply_edit(self):
+        self.log_in_dev()
+        old_cnt = Review.objects.filter(reply_to__isnull=False).count()
+        log_count = ActivityLog.objects.count()
+
+        self.client.post(
+            self.webapp.get_ratings_url('reply',
+                                        args=[self.reply.reply_to_id]),
+            {'body': 'revision'})
+        eq_(Review.objects.filter(reply_to__isnull=False).count(), old_cnt)
+        eq_(ActivityLog.objects.count(), log_count + 1,
+            'Expected EDIT_REVIEW entry')
+
+    def test_delete_reply(self):
+        """Test that replies are deleted when reviews are edited."""
+        self.log_in_regular()
+        old_cnt = Review.objects.count()
+        self.client.post(self.add, {'body': 'revision', 'rating': 2})
+        eq_(Review.objects.count(), old_cnt - 1)
+
     def test_can_review_purchased(self):
         self.webapp.addonpurchase_set.create(user=self.user)
         self.webapp.update(premium_type=amo.ADDON_PREMIUM)
@@ -162,7 +182,9 @@ class TestCreate(ReviewTest):
         self.enable_waffle()
         self.client.logout()
         r = self.client.get(self.detail)
-        eq_(pq(r.content)('#add-first-review').length, 1)
+        submit_button = pq(r.content)('#add-first-review')
+        eq_(submit_button.length, 1)
+        eq_(submit_button.text(), 'Submit a Review')
 
     def test_add_link_logged(self):
         # Ensure logged user can see Add Review links.
@@ -225,7 +247,7 @@ class TestCreate(ReviewTest):
         r = self.client.get(self.detail)
         eq_(pq(r.content)('#add-first-review').length, 0)
 
-    def test_no_reviews_premium_add_review_link(self):
+    def test_reviews_premium_add_review_link(self):
         # Ensure 'Review this App' link exists for purchased premium apps.
         self.enable_waffle()
         Review.objects.all().delete()
@@ -233,6 +255,43 @@ class TestCreate(ReviewTest):
         self.webapp.update(premium_type=amo.ADDON_PREMIUM)
         r = self.client.get(self.detail)
         eq_(pq(r.content)('#add-first-review').length, 1)
+
+    def test_reviews_premium_edit_review_link(self):
+        # Ensure 'Review this App' link exists for purchased premium apps.
+        self.enable_waffle()
+        Review.objects.create(
+            rating=4,
+            body={'ru': 'I \u042f so hard.'},
+            addon=self.webapp,
+            user=self.user,
+            ip_address='63.245.213.8'
+        )
+        self.webapp.addonpurchase_set.create(user=self.user)
+        self.webapp.update(premium_type=amo.ADDON_PREMIUM)
+        r = self.client.get(self.detail)
+        submit_button = pq(r.content)('#add-first-review')
+        eq_(submit_button.length, 1)
+        eq_(submit_button.text(), 'Edit Your Review')
+
+    def test_reviews_premium_refunded(self):
+        # Ensure 'Review this App' link exists for refunded premium apps.
+        self.enable_waffle()
+        Review.objects.all().delete()
+        self.webapp.addonpurchase_set.create(user=self.user,
+                                             type=amo.CONTRIB_REFUND)
+        self.webapp.update(premium_type=amo.ADDON_PREMIUM)
+        r = self.client.get(self.detail)
+        eq_(pq(r.content)('#add-first-review').length, 1)
+
+    def test_add_review_premium_refunded(self):
+        # Ensure able to add review for refunded premium apps.
+        self.enable_waffle()
+        Review.objects.all().delete()
+        self.webapp.addonpurchase_set.create(user=self.user,
+                                             type=amo.CONTRIB_REFUND)
+        self.webapp.update(premium_type=amo.ADDON_PREMIUM)
+        r = self.client.get(self.add)
+        eq_(r.status_code, 200)
 
     def test_review_link_plural(self):
         # We have reviews.
@@ -250,6 +309,35 @@ class TestCreate(ReviewTest):
         r = self.client.get(self.detail)
         eq_(pq(r.content)('.average-rating').text(),
             'Rated 4 out of 5 stars 1 review')
+
+    def test_support_link(self):
+        # Test no link if no support url or contribution.
+        self.enable_waffle()
+        r = self.client.get(self.add)
+        eq_(pq(r.content)('.support-link').length, 0)
+
+        # Test support email if no support url.
+        self.webapp.support_email = {'en-US': 'test@test.com'}
+        self.webapp.save()
+        r = self.client.get(self.add)
+        doc = pq(r.content)('.support-link')
+        eq_(doc.length, 1)
+
+        # Test link to support url if support url.
+        self.webapp.support_url = {'en-US': 'test'}
+        self.webapp.save()
+        r = self.client.get(self.add)
+        doc = pq(r.content)('.support-link a')
+        eq_(doc.length, 1)
+        eq_(doc.attr('href'), 'test')
+
+        # Test link to support flow if contribution.
+        c = Contribution.objects.create(addon=self.webapp, user=self.user,
+                                        type=amo.CONTRIB_PURCHASE)
+        r = self.client.get(self.add)
+        doc = pq(r.content)('.support-link a')
+        eq_(doc.length, 1)
+        eq_(doc.attr('href'), reverse('support', args=[c.id]))
 
     def test_not_rated(self):
         # We don't have any reviews, and I'm not allowed to submit a review.
