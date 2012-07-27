@@ -50,7 +50,6 @@ from translations.query import order_by_translation
 from users.models import UserNotification
 import users.notifications as notifications
 
-from __init__ import LOGIN_SOURCES
 from .models import UserProfile
 from .signals import logged_out
 from . import forms
@@ -339,8 +338,8 @@ def browserid_authenticate(request, assertion):
               'Learn more</a>')
         return (None, _m)
     profile = UserProfile.objects.create(username=username, email=email,
-                                         source=LOGIN_SOURCES['browserid'],
-                                         display_name=username)
+                          source=amo.LOGIN_SOURCES[amo.LOGIN_SOURCE_BROWSERID],
+                          display_name=username)
     profile.create_django_user()
     profile.user.backend = 'django_browserid.auth.BrowserIDBackend'
     if settings.APP_PREVIEW:
@@ -654,8 +653,9 @@ def register(request):
 
         elif mkt_user.exists():
             # Handle BrowserID
-            if (mkt_user.count() == 1 and 
-                mkt_user[0].source == LOGIN_SOURCES['browserid']):
+            if (mkt_user.count() == 1 and
+                mkt_user[0].source ==
+                        amo.LOGIN_SOURCES[amo.LOGIN_SOURCE_BROWSERID]):
                 messages.info(request, _('You already have an account.'))
                 form = None
             else:
