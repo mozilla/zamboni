@@ -95,6 +95,18 @@ class TestCreate(ReviewTest):
         r = self.client.post(self.add, {'body': 'no rating'})
         self.assertFormError(r, 'form', 'rating', 'This field is required.')
 
+    def test_body_has_url(self):
+        for body in ['url http://example.com', 'address 127.0.0.1',
+                'url https://example.com/foo/bar', 'host example.org']:
+            self.client.post(self.add, {'body': body, 'rating': 2})
+            ff = Review.objects.filter(addon=self.webapp)
+            rf = ReviewFlag.objects.filter(review=ff[0])
+            eq_(ff[0].flag, True)
+            eq_(ff[0].editorreview, True)
+            eq_(rf[0].note, 'URLs')
+            ff.delete()
+            rf.delete()
+
     def test_review_success(self):
         Review.objects.all().delete()
 
