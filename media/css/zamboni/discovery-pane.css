@@ -377,6 +377,8 @@ section#featured-addons {
     height: 271px;
     top: 0;
     left: 0;
+    transition-duration: .3s;
+    transition-property: top, bottom;
     -moz-transition-duration: .3s;
     -moz-transition-property: top, bottom;
     -webkit-transition-duration: .3s;

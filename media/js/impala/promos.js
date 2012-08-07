@@ -47,6 +47,6 @@ $.fn.promoPager = function() {
     function setPage(pager, dots, pageNum) {
         var offset = -271 * pageNum + 'px';
         dots.eq(pageNum).addClass('selected');
-        $(pager).siblings('.pages').css("top", offset);
+        $(pager).siblings('.pages').css('top', offset);
     }
 };
