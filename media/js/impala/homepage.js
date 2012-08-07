@@ -13,6 +13,7 @@
             btnNext: $('.next', $promos)
         });
 
+        // Intialize the pager for any paging promos
         $('.pager', $promos).promoPager();
 
         $('.addons h3', $promos).truncate({dir: 'h'});

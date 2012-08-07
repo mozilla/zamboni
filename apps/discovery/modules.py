@@ -284,6 +284,12 @@ class Olympics(TemplatePromo):
     slug = 'Olympics'
     template = 'discovery/modules/olympics.html'
 
+
 class ContestWinners(TemplatePromo):
     slug= 'Contest Winners'
     template = 'discovery/modules/contest-winners.html'
+
+    def render(self, module_context='discovery'):
+        c = {'src_target': 'disco-contest-winners' if module_context == 'discovery' else 'hp-contest-winners'}
+        return jinja2.Markup(
+            jingo.render_to_string(self.request, self.template, c))

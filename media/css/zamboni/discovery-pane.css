@@ -372,6 +372,7 @@ section#featured-addons {
     box-shadow: none;
 }
 
+.pages,
 .slider {
     white-space: nowrap;
     position: relative;
@@ -387,6 +388,7 @@ section#featured-addons {
     -webkit-transition: none;
 }
 
+.pages > li,
 .slider > li {
     width: 100%;
     white-space: normal;

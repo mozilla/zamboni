@@ -35,19 +35,20 @@ function initPromos($context, module_context, version, platform) {
 }
 
 $.fn.promoPager = function() {
-    $.each(this, function(index, pager){
+    var prop = ($("body").hasClass("html-rtl") ? "right" : "left");
+
+    $.each(this, function(index, pager) {
         var $dots = $('.dot', pager);
 
-        $('.dot', pager).click(function(ev){
-            ev.preventDefault();
+        $('.dot', pager).click(_pd(function(ev) {
             $('.selected', pager).removeClass('selected');
             setPage(pager, $dots, $dots.index(ev.target));
-        });
-    })
+        }));
+    });
 
     function setPage(pager, dots, pageNum) {
-        var offset = -100*pageNum+'%';
+        var offset = -100 * pageNum + '%';
         dots.eq(pageNum).addClass('selected');
-        $(pager).siblings('.pages').css('left', offset);
+        $(pager).siblings('.pages').css(prop, offset);
     }
 };
