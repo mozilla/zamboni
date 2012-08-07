@@ -372,7 +372,17 @@ section#featured-addons {
     box-shadow: none;
 }
 
-.pages,
+.pages {
+    position: relative;
+    height: 271px;
+    top: 0;
+    left: 0;
+    -moz-transition-duration: .3s;
+    -moz-transition-property: top, bottom;
+    -webkit-transition-duration: .3s;
+    -webkit-transition-property: top, bottom;
+}
+
 .slider {
     white-space: nowrap;
     position: relative;

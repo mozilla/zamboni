@@ -35,8 +35,6 @@ function initPromos($context, module_context, version, platform) {
 }
 
 $.fn.promoPager = function() {
-    var prop = ($("body").hasClass("html-rtl") ? "right" : "left");
-
     $.each(this, function(index, pager) {
         var $dots = $('.dot', pager);
 
@@ -47,8 +45,8 @@ $.fn.promoPager = function() {
     });
 
     function setPage(pager, dots, pageNum) {
-        var offset = -100 * pageNum + '%';
+        var offset = -271 * pageNum + 'px';
         dots.eq(pageNum).addClass('selected');
-        $(pager).siblings('.pages').css(prop, offset);
+        $(pager).siblings('.pages').css("top", offset);
     }
 };
