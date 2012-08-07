@@ -12,6 +12,9 @@
             btnPrev: $('.prev', $promos),
             btnNext: $('.next', $promos)
         });
+
+        $('.pager', $promos).promoPager();
+
         $('.addons h3', $promos).truncate({dir: 'h'});
         $('.addons .desc', $promos).truncate({dir: 'v'});
         $('.install', $promos).installButton();

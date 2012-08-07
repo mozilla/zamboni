@@ -33,3 +33,21 @@ function initPromos($context, module_context, version, platform) {
         }
     });
 }
+
+$.fn.promoPager = function() {
+    $.each(this, function(index, pager){
+        var $dots = $('.dot', pager);
+
+        $('.dot', pager).click(function(ev){
+            ev.preventDefault();
+            $('.selected', pager).removeClass('selected');
+            setPage(pager, $dots, $dots.index(ev.target));
+        });
+    })
+
+    function setPage(pager, dots, pageNum) {
+        var offset = -100*pageNum+'%';
+        dots.eq(pageNum).addClass('selected');
+        $(pager).siblings('.pages').css('left', offset);
+    }
+};
