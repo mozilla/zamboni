@@ -10,8 +10,7 @@ var RecaptchaUtils = {
     toggleType: function(event, type) {
         event.preventDefault();
         Recaptcha.switch_type(type);
-        $('#recaptcha_image_container').toggle();
-        $('#recaptcha_audio_container').toggle();
+        $('.recaptcha-toggable').toggle();
     }
 }
 
@@ -21,7 +20,8 @@ $('.recaptcha_different').click(function(e) {
 });
 
 $('#recaptcha_audio_button').click(function(e) {
-    RecaptchaUtils.toggleType(e, 'audio');});
+    RecaptchaUtils.toggleType(e, 'audio');
+});
 
 $('#recaptcha_image_button').click(function(e) {
     RecaptchaUtils.toggleType(e, 'image');
