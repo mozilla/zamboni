@@ -273,9 +273,6 @@ class APITest(TestCase):
             u'<author>55021 \u0627\u0644\u062a\u0637\u0628</author>')
         self.assertContains(response, "<summary>Delicious Bookmarks is the")
         self.assertContains(response, "<description>This extension integrates")
-
-        icon_url = settings.ADDON_ICON_URL % (3, 3615, 32, '')
-        self.assertContains(response, '<icon size="32">' + icon_url)
         self.assertContains(response, "<application>")
         self.assertContains(response, "<name>Firefox</name>")
         self.assertContains(response, "<application_id>1</application_id>")
@@ -490,10 +487,18 @@ class APITest(TestCase):
                                           lang=lang, app=app),
                                 '<featured>%s</featured>' % result)
 
+    @patch.object(Addon, 'has_icon', lambda self, size: size in (32, 48))
+    def test_icon(self):
+        icon_url = settings.ADDON_ICON_URL % (5, 5299, 32, '')
+        self.assertContains(make_call('addon/5299'), '<icon size="32">' + icon_url)
+        icon_url = settings.ADDON_ICON_URL % (5, 5299, 48, '')
+        self.assertContains(make_call('addon/5299'), '<icon size="48">' + icon_url)
+        self.assertNotContains(make_call('addon/5299'), '<icon size="64">')
+
     def test_default_icon(self):
         addon = Addon.objects.get(pk=5299)
         addon.update(icon_type='')
-        self.assertContains(make_call('addon/5299'), '<icon size="32"></icon>')
+        self.assertNotContains(make_call('addon/5299'), '<icon')
 
     def test_thumbnail_size(self):
         addon = Addon.objects.get(pk=5299)
