@@ -434,3 +434,9 @@ MKT_CUT = .70
 # Login credential source
 LOGIN_SOURCE_UNKNOWN = 0
 LOGIN_SOURCE_BROWSERID = 1
+
+# This is an aggressive matcher for most RFC 3986 URLs (including the new
+# ICANN extended domains), and IPv4 octets,
+URL_PATTERNS = re.compile('((https?://[^\s]+)|(([a-z][0-9a-z\-%]+){1,63}'
+             '\.)(([0-9a-z\-%]+){1,63}\.)*([\da-z\-]+){1,63})|((\d{1,3}\.){3}'
+             '(\d{1,3}))', re.I | re.L | re.U | re.M)
