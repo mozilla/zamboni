@@ -1,3 +1,5 @@
+from urllib import unquote
+
 from django import http
 from django.shortcuts import get_object_or_404, redirect
 from django.template import Context, loader
@@ -16,6 +18,7 @@ import amo.utils
 from access import acl
 from addons.decorators import addon_view_factory, has_purchased
 from addons.models import Addon
+from constants.base import URL_PATTERNS
 
 from .helpers import user_can_delete_review
 from .models import Review, ReviewFlag, GroupedRating, Spam
@@ -182,6 +185,8 @@ def add(request, addon, template=None):
     if (request.method == 'POST' and form.is_valid() and
         not request.POST.get('detailed')):
         details = _review_details(request, addon, form)
+        if URL_PATTERNS.search(unquote(details['body'])):
+            details.update({'editorreview': True})
         review = Review.objects.create(**details)
         amo.log(amo.LOG.ADD_REVIEW, addon, review)
         log.debug('New review: %s' % review.id)
@@ -220,6 +225,8 @@ def edit(request, addon, review_id):
         for field in form.fields:
             if field in form.cleaned_data:
                 setattr(review, field, form.cleaned_data[field])
+        if (URL_PATTERNS.search(unquote(form.cleaned_data.get('body', '')))):
+            review.editorreview = True
         amo.log(amo.LOG.EDIT_REVIEW, addon, review)
         review.save()
         return http.HttpResponse()

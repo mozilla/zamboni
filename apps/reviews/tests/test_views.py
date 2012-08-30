@@ -127,6 +127,39 @@ class TestViews(ReviewTest):
         classes = sorted(c.get('class') for c in actions.find('li a'))
         eq_(classes, ['delete-review', 'review-edit'])
 
+    test_url_bodies = ['url http://example.com', 'address 127.0.0.1',
+                'url https://example.com/foo/bar', 'host example.org',
+                'quote example%2eorg', 'IDNA www.xn--ie7ccp.xxx',
+                'ICANN2 example.mobile']
+
+    def test_review_add_urls(self):
+        self.login_admin()
+        originalReviewIds = sorted(c.id for c in
+                Review.objects.filter(addon=self.addon.id))
+        for body in self.test_url_bodies:
+            self.client.post(shared_url('reviews.add', self.addon),
+                        {'title': 'test', 'body': body, 'rating': 1})
+            mr = Review.objects.filter(addon=self.addon.id)
+            for cr in mr:
+                if cr.id not in originalReviewIds:
+                    if (cr.body.localized_string == body and
+                            not cr.editorreview):
+                        self.fail('URL %s not detected in new review' % body)
+                    break
+            else:
+                self.fail('No new review added for %s' % body)
+
+    def test_review_edit_urls(self):
+        self.login_admin()
+        originalReview = Review.objects.filter(addon=self.addon.id)[0]
+        for body in self.test_url_bodies:
+            self.client.post(shared_url('reviews.edit', self.addon,
+                    originalReview.id),
+                    {'body': body})
+            mr = Review.objects.filter(id=originalReview.id)[0]
+            eq_(mr.body.localized_string, body)
+            eq_(mr.editorreview, True)
+
 
 class TestFlag(ReviewTest):
 
@@ -306,12 +339,6 @@ class TestCreate(ReviewTest):
         GroupUser.objects.create(group=g, user=self.user)
         r = self.client.post(self.add, {'body': 'x', 'rating': 1})
         eq_(r.status_code, 403)
-
-    def test_review_success(self):
-        old_cnt = self.qs.count()
-        log_count = self.log_count()
-        r = self.client.post(self.add, {'body': 'xx', 'rating': 3})
-        eq_(r.status_code, 200)
 
     def test_review_success(self):
         old_cnt = self.qs.count()
