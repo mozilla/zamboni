@@ -15,7 +15,10 @@ function registerAddonAutocomplete(node) {
     },
     select: function(event, ui) {
         updateAppsList($("#categories"),
-                       ui.item.id);
+                       ui.item.id).then(
+                           function(x) {
+                               registerDatepickers($("#featured-webapps"));
+                           });
         return false;
         }
     }).data('autocomplete')._renderItem = function(ul, item) {
@@ -24,43 +27,48 @@ function registerAddonAutocomplete(node) {
     };
 }
 
+function registerDatepickers() {
+    $("#featured-webapps .featured-app").each(function (i, n) { registerDatepicker($(n));});
+}
+
 function registerDatepicker(node) {
     var $startPicker = node.find('.start-date-picker');
-    var $tabl = $startPicker.closest('table');
+    var $tabl = $startPicker.closest('table').last();
     var url = $tabl.data('url');
     var appid = $tabl.data('app-id');
+    var $start = node.find('.date-range-start');
+    var $end = node.find('.date-range-end');
     $startPicker.datepicker({
         dateFormat: 'yy-mm-dd',
         onSelect: function(dateText) {
-            node.find('.date-range-start').val(dateText);
-            saveFeaturedDate('startdate', url, appid, dateText);
+                $start.val(dateText);
+            saveFeaturedDate(url, appid, dateText, $end.val());
         }
     });
     var $endPicker = node.find('.end-date-picker');
     $endPicker.datepicker({
         dateFormat: 'yy-mm-dd',
         onSelect: function(dateText) {
-            node.find('.date-range-end').val(dateText);
-            saveFeaturedDate('enddate', url, appid, dateText);
+                $end.val(dateText);
+            saveFeaturedDate(url, appid, $start.val(), dateText);
         }
     });
 
-  var $start = node.find('.date-range-start');
     $start.change(
       function (e) {
-        saveFeaturedDate('startdate', $tabl.data('url'), $tabl.data('app-id'), $start.val());
+        saveFeaturedDate($tabl.data('url'), $tabl.data('app-id'), $start.val(), $end.val());
       });
-  var $end = node.find('.date-range-end');
     $end.change(
       function (e) {
-        saveFeaturedDate('enddate', $tabl.data('url'), $tabl.data('app-id'), $end.val());
+        saveFeaturedDate($tabl.data('url'), $tabl.data('app-id'), $start.val(), $end.val());
       });
 
 }
 
-function saveFeaturedDate(which, url, appid, val) {
+function saveFeaturedDate(url, appid, start, end) {
     var data = {};
-    data[which] = val;
+    data["startdate"] = start;
+    data["enddate"] = end;
     data.app = appid;
     $.ajax({type: 'POST', url: url, data: data});
 }
@@ -70,7 +78,6 @@ function newAddonSlot(id) {
     var $form = $tbody.next().children("tr").clone();
     var $input = $form.find('input.placeholder');
     registerAddonAutocomplete($input);
-    registerDatepicker($form);
     $tbody.append($form);
 }
 
@@ -131,20 +138,19 @@ $(document).ready(function(){
         })
     );
     var categories = $("#categories");
-    var appslist = $("#featured-webapps");
     var p = $.ajax({type: 'GET',
                     url: categories.data("src")});
     p.then(function(data) {
         categories.html(data);
         showAppsList(categories).then(
             function () {
-                registerDatepicker(appslist);
+                registerDatepickers();
             });
     });
     categories.change(function (e) {
         showAppsList(categories).then(
             function () {
-                registerDatepicker(appslist);
+                registerDatepickers();
             });
     });
     $('#featured-add').click(_pd(function() { newAddonSlot(); }));

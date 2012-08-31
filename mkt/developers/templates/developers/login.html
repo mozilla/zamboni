@@ -5,6 +5,7 @@
 {% block bodyclass %}login {{ super() }}{% endblock %}
 
 {% block content %}
+  <h1 id="top">{{ _('Firefox Marketplace') }}</h1>
   {% set dst = request.GET.get('to') %}
   {% if dst and dst not in (url('ecosystem.landing'), url('mkt.developers.apps')) %}
     <section class="notification-box error full">
@@ -48,7 +49,6 @@
           <a href="{{ url('site.terms') }}">
             {{ _('Terms of Use') }}</a>
         </nav>
-        {% include 'site/includes/languages.html' %}
       </div>
     </div>
   </footer>

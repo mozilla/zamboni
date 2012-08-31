@@ -138,7 +138,7 @@ body .loading-fragment {
 }
 
 @media (min-width: @10col) {
-    #site-header section, #page {
+    #site-header section, #page, #site-footer {
         .width(14);
         margin: 0 auto;
     }
@@ -186,8 +186,79 @@ body .loading-fragment {
 }
 
 .force-mobile {
-    #site-header > section, #page {
+    #site-header > section, #page, #site-footer {
         width: 320px;
         margin: 0 auto;
+    }
+}
+
+#site-footer {
+    display: none;
+}
+
+@media (min-width: @7col) {
+    #site-footer {
+        border-top: 1px solid rgba(0,0,0,.3);
+        display: block;
+        padding: 15px 0 30px;
+        .account {
+            color: @dark-gray;
+            font-weight: 400;
+            margin-bottom: 5px;
+            a {
+                font-weight: 600;
+            }
+            .logout {
+                font-weight: 200;
+            }
+        }
+    }
+    body:not(.force-mobile) {
+        .account.anonymous,
+        .account.anonymous + .footer-links {
+            text-align: center;
+        }
+        .account.anonymous + .footer-links {
+            margin-top: 10px;
+        }
+        .footer-links {
+            p {
+                margin: 0;
+                + p {
+                    margin-top: 5px;
+                }
+            }
+            a:first-child {
+                padding-right: 5px;
+            }
+            a + a {
+                border-left: 1px solid @light-gray;
+                padding-left: 10px;
+                padding-right: 5px;
+                line-height: 15px;
+            }
+        }
+    }
+    .force-mobile {
+        .account, .footer-links a {
+            padding: 4px;
+        }
+        .footer-links {
+            p {
+                margin: 0;
+            }
+            a {
+                display: block;
+                &:hover {
+                    background-color: rgba(255,255,255,.35);
+                    color: @link-dark;
+                    text-decoration: underline;
+                }
+            }
+            p + p,
+            a + a {
+                border-top: 1px solid @light-gray;
+            }
+        }
     }
 }
