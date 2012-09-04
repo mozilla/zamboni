@@ -6,6 +6,7 @@ import logging
 import socket
 
 from django.utils.functional import lazy
+from metlog.config import client_from_dict_config
 
 WAFFLE_TABLE_SUFFIX = 'amo'
 LOG_TABLE_SUFFIX = ''
@@ -1137,7 +1138,6 @@ METLOG_CONF = {
     },
 }
 
-from metlog.config import client_from_dict_config
 METLOG = client_from_dict_config(METLOG_CONF)
 
 CEF_PRODUCT = "amo"

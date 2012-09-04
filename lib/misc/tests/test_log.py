@@ -136,10 +136,12 @@ class TestMetlogStdLibLogging(amo.tests.TestCase):
         self.metlog = client_from_dict_config(METLOG_CONF)
         self.logger = logging.getLogger('z.metlog')
 
-        # when logging.config.dictConfig is used to configure logging
-        # with a 'one-shot' config dictionary, any previously
-        # instantiated singleton loggers (ie: all old loggers not in
-        # the new config) will be explicitly disabled
+        """
+        When logging.config.dictConfig is used to configure logging
+        with a 'one-shot' config dictionary, any previously
+        instantiated singleton loggers (ie: all old loggers not in
+        the new config) will be explicitly disabled.
+        """
         self.logger.disabled = False
 
         self._orig_handlers = self.logger.handlers

@@ -1,3 +1,6 @@
+import json
+
+from django.conf import settings
 from nose.tools import eq_
 from pyquery import PyQuery as pq
 
@@ -12,8 +15,6 @@ from users.models import UserProfile
 from mkt.webapps.models import Webapp
 from mkt.zadmin.models import FeaturedApp, FeaturedAppRegion
 
-import json
-from django.conf import settings
 
 class TestGenerateError(amo.tests.TestCase):
     fixtures = ['base/users']
@@ -25,7 +26,7 @@ class TestGenerateError(amo.tests.TestCase):
 
     def test_metlog_statsd(self):
         self.url = reverse('zadmin.generate-error')
-        resp = self.client.post(self.url,
+        self.client.post(self.url,
                          {'error': 'metlog_statsd'})
 
         eq_(len(self.metlog.sender.msgs), 1)
@@ -40,7 +41,7 @@ class TestGenerateError(amo.tests.TestCase):
 
     def test_metlog_json(self):
         self.url = reverse('zadmin.generate-error')
-        resp = self.client.post(self.url,
+        self.client.post(self.url,
                          {'error': 'metlog_json'})
 
         eq_(len(self.metlog.sender.msgs), 1)
