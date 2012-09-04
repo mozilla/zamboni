@@ -273,8 +273,6 @@ class CompatForm(BaseCompatForm):
     ratio = forms.ChoiceField(choices=_ratio_choices, required=False)
 
 
-
-
 class GenerateErrorForm(happyforms.Form):
     error = forms.ChoiceField(choices=(
                     ['zerodivisionerror', 'Zero Division Error (will email)'],
@@ -282,12 +280,11 @@ class GenerateErrorForm(happyforms.Form):
                     ['metlog_statsd', 'Metlog statsd message'],
                     ['metlog_json', 'Metlog JSON message']))
 
-
     def explode(self):
         error = self.cleaned_data.get('error')
 
         if error == 'zerodivisionerror':
-            1/0
+            1 / 0
         elif error == 'iorequesterror':
             class IOError(Exception):
                 pass
@@ -295,5 +292,5 @@ class GenerateErrorForm(happyforms.Form):
         elif error == 'metlog_statsd':
             settings.METLOG.incr(name=LOGGER_NAME)
         elif error == 'metlog_json':
-            settings.METLOG.metlog(type="metlog_json", fields={'foo': 'bar', 'secret': 42})
-
+            settings.METLOG.metlog(type="metlog_json",
+                    fields={'foo': 'bar', 'secret': 42})
