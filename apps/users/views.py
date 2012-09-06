@@ -27,7 +27,7 @@ from django_statsd.clients import statsd
 import jingo
 from radagast.wizard import Wizard
 from tower import ugettext as _, ugettext_lazy as _lazy
-from session_csrf import anonymous_csrf, anonymous_csrf_exempt
+from session_csrf import anonymous_csrf, anonymous_csrf_exempt, csrf_exempt
 from mobility.decorators import mobile_template
 import waffle
 
@@ -307,6 +307,7 @@ def _clean_next_url(request):
     return request
 
 
+@anonymous_csrf_exempt
 def browserid_authenticate(request, assertion):
     """
     Verify a BrowserID login attempt. If the BrowserID assertion is
@@ -347,11 +348,11 @@ def browserid_authenticate(request, assertion):
     return (profile, None)
 
 
-@anonymous_csrf_exempt
+#note: BID sends assertions via REST with no csrf.
+@csrf_exempt
 @post_required
 @no_login_required
 @transaction.commit_on_success
-#@ratelimit(block=True, rate=settings.LOGIN_RATELIMIT_ALL_USERS)
 def browserid_login(request):
     if waffle.switch_is_active('browserid-login'):
         if request.user.is_authenticated():

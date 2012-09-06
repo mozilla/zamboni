@@ -211,8 +211,12 @@ def check_spam(review_id, **kw):
               .filter(user=review.user, created__gte=thirty_days))
     if len(others) > 10:
         spam.add(review, 'numbers')
-    if bleach.url_re.search(review.body.localized_string):
-        spam.add(review, 'urls')
+    try:
+        if bleach.url_re.search(review.body.localized_string):
+            spam.add(review, 'urls')
+    except AttributeError:
+        # No localized_string.
+        pass
     for other in others:
         if ((review.title and review.title == other.title)
             or review.body == other.body):

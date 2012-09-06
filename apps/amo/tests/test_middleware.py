@@ -14,9 +14,10 @@ from test_utils import RequestFactory
 import amo.tests
 from amo.decorators import no_login_required
 from amo.middleware import (LazyPjaxMiddleware, LoginRequiredMiddleware,
-                            NoAddonsMiddleware)
+                            NoAddonsMiddleware, BIDAuthenticationMiddleware)
 from amo.urlresolvers import reverse
 from reviews.feeds import ReviewsRss
+from users.models import UserProfile
 from zadmin.models import Config, _config_cache
 
 
@@ -236,3 +237,33 @@ class TestNoAddonsMiddleware(amo.tests.TestCase):
         self.assertRaises(http.Http404, self.process, 'some.addons')
         self.assertRaises(http.Http404, self.process, 'some.addons.thingy')
         assert not self.process('something.else')
+
+class TestBIDAuthenticationMiddleware(amo.tests.TestCase):
+
+    def process_post(self, args={}, session={}, mockBid=None):
+        class fakeSession (dict):
+            def cycle_key(self):
+                pass
+
+        request = RequestFactory().post('/', args)
+        request.session = fakeSession()
+        request.session.update(session)
+        reply = BIDAuthenticationMiddleware().get_user(request, mockBid)
+        return reply
+
+    @patch('django_browserid.auth')
+    def test_middlware_bid_auth(self, mockBid):
+        regular = UserProfile.objects.get(email='regular@mozilla.com')
+        mockBid.BrowserIDBackend.return_value.authenticate.return_value =\
+            regular
+        mockBid.get_audience.return_value = ''
+        #Due to a refcount issue with BrowserIDBackend, pass the mockBid
+        res = self.process_post(args={'assertion': 'fakeassertion'},
+                                mockBid=mockBid)
+        eq_(regular, res)
+
+    def test_middleware_from_cache(self):
+        regular = UserProfile.objects.get(email='regular@mozilla.com')
+        res = self.process_post(session={'_auth_user_id':
+                                                       regular.id})
+        eq_(regular.id, res.id)
