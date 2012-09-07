@@ -15,7 +15,7 @@ body {
 
 #site-header {
     .logo a {
-        background-image: url(../../img/ecosystem/developers_logo.png);
+        background-image: url(../../img/mkt/logo.png);
         height: 54px;
         margin: 0px;
         width: 375px;
@@ -67,13 +67,14 @@ body {
 
     nav {
         float: right;
-        max-width: 450px;
+        max-width: 500px;
     }
 }
 
 #top-marketing {
     .grain;
     border-bottom: darken(#404f5a, 5%) 1px solid;
+    .box-shadow(0 2px 2px fadeOut(#000, 80%));
     background-color: @navy-gray;
     margin: 0 auto;
     text-shadow: 0 1px 2px #000;
@@ -81,10 +82,6 @@ body {
         margin: 0 auto;
         max-height: 250px;
         max-width: 70%;
-    }
-    p {
-        margin: 0 auto;
-        width: 70%;
     }
 }
 
@@ -99,9 +96,9 @@ body {
     div {
         float: left;
         text-align: center;
-        width: 320px;
+        width: 46%;
         color: white;
-        margin-top: 40px;
+        margin-top: 20px;
         p {
             margin: 10px 0 20px;
         }
@@ -126,6 +123,10 @@ body {
     width: 984px;
     img {
         max-width: 100%;
+    }
+
+    .link-panel h2 {
+        font-weight: bold;
     }
 }
 
@@ -185,21 +186,24 @@ body {
 
 .marketing-block.half {
     float: left;
-    margin-bottom: 25px;
     min-height: 280px;
-    width: 43.5%;
-    #marketing-horz {
-        li {
-            margin-bottom: 5px;
-            max-width: 100%;
-            padding: 0;
-            text-align: left;
-            width: 100%;
+    width: 480px;
+    .marketing-horz {
+        li.splash {
+            min-height: 300px;
+            margin: 0 auto;
+            max-width: 480px;
+            text-align: center;
+            width: 480px;
         }
     }
 
     &.primary {
         margin-right: 20px;
+    }
+
+    &.support {
+        width: 430px;
     }
 
     img.logo {
@@ -208,6 +212,8 @@ body {
 }
 
 .marketing-block.single {
+    float: left;
+    margin-bottom: 25px;
     width: 100%;
 
     li {
@@ -242,6 +248,22 @@ body {
     p {
         margin-bottom: 20px;
     }
+
+    &.linkable {
+        a {
+            color: @medium-gray;
+            display: block;
+            text-decoration: none;
+
+            ul {
+                padding: 0;
+
+                li {
+                    list-style: none;
+                }
+            }
+        }
+    }
 }
 
 .partners {
@@ -260,6 +282,10 @@ body {
         }
         h2, ul {
             padding-left: 300px;
+        }
+
+        ul li {
+            list-style: none;
         }
     }
 }

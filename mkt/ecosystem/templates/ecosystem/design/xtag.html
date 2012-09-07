@@ -2,24 +2,28 @@
 {% from "ecosystem/macros.html" import navigation with context %}
 
 {% block title %}
-  {{ _('Mozilla: App Design Guidelines: Building Blocks: ') }}
-  {{ title }} | {{ super() }}
+  {{ _('Mozilla') }} | {{ _('Building Blocks') }} | {{ title }}
 {% endblock %}
 
 {% block siteheader %}
   {% include 'ecosystem/header.html' %}
 {% endblock %}
 
+{% block extrahead %}
+  {{ css('mkt/ecosystem') }}
+  {{ css('mkt/xtags') }}
+{% endblock %}
+
 {% block bodyclass %}secondary-landing{% endblock %}
 
 {% block content %}
+  {{ navigation('design') }}
   <div class="design-wrapper">
     {% include 'ecosystem/mdn_documentation/design_nav.html' %}
 
     <article class="marketing-block">
       <h1>{{ title }}</h1>
 
-      <h2>{{ _('Description') }}</h2>
       <p>
         {% block description %}{% endblock %}
       </p>
@@ -41,8 +45,6 @@
       {% block related_links %}{% endblock %}
     </article>
   </div>
-
-  {{ navigation('design') }}
 {% endblock %}
 
 {% block js %}

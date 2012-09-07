@@ -5,12 +5,12 @@ import socket
 
 from django import forms
 from django.conf import settings
-from django.forms.models import modelformset_factory
+from django.forms.models import formset_factory, modelformset_factory
 
 import commonware
 import happyforms
 import waffle
-from quieter_formset.formset import BaseModelFormSet
+from quieter_formset.formset import BaseFormSet, BaseModelFormSet
 from tower import ugettext as _, ugettext_lazy as _lazy, ungettext as ngettext
 
 
@@ -33,10 +33,12 @@ from translations.models import Translation
 from translations.widgets import TransInput, TransTextarea
 
 import mkt
+from mkt.constants import APP_IMAGE_SIZES
 from mkt.inapp_pay.models import InappConfig
 from mkt.reviewers.models import RereviewQueue
 from mkt.site.forms import AddonChoiceField, APP_UPSELL_CHOICES
-from mkt.webapps.models import AddonExcludedRegion, ContentRating, Webapp
+from mkt.webapps.models import (AddonExcludedRegion, ContentRating, ImageAsset,
+                                Webapp)
 
 from . import tasks
 
@@ -283,6 +285,49 @@ class PreviewForm(happyforms.ModelForm):
         fields = ('caption', 'file_upload', 'upload_hash', 'id', 'position')
 
 
+class ImageAssetForm(happyforms.Form):
+    file_upload = forms.FileField(required=False)
+    upload_hash = forms.CharField(required=False)
+    # This lets us POST the data URIs of the unsaved previews so we can still
+    # show them if there were form errors.
+    unsaved_image_data = forms.CharField(required=False,
+                                         widget=forms.HiddenInput)
+
+    def setup(self, data):
+        self.size = data.get('size')
+        self.required = data.get('required')
+        self.slug = data.get('slug')
+        self.name = data.get('name')
+        self.description = data.get('description')
+
+    def get_id(self):
+        return '_'.join(map(str, self.size))
+
+    def save(self, addon):
+        if self.cleaned_data:
+
+            if self.cleaned_data['upload_hash']:
+                if not self.instance:
+                    self.instance, c = ImageAsset.objects.get_or_create(
+                        addon=addon, slug=self.slug)
+                upload_hash = self.cleaned_data['upload_hash']
+                upload_path = os.path.join(settings.TMP_PATH, 'image',
+                                           upload_hash)
+                self.instance.update(filetype='image/png')
+                tasks.resize_imageasset.delay(
+                    upload_path, self.instance.image_path, self.size,
+                    set_modified_on=[self.instance])
+
+    def clean(self):
+        self.cleaned_data = super(ImageAssetForm, self).clean()
+        if self.required and not self.cleaned_data['upload_hash']:
+            raise forms.ValidationError(
+                # L10n: {0} is the name of the image asset type.
+                _('The {0} image asset is required.').format(self.name))
+
+        return self.cleaned_data
+
+
 class AdminSettingsForm(PreviewForm):
     DELETE = forms.BooleanField(required=False)
     mozilla_contact = forms.EmailField(required=False)
@@ -322,6 +367,15 @@ class AdminSettingsForm(PreviewForm):
 
     def clean_position(self):
         return -1
+
+    def clean_app_ratings(self):
+        ratings_ids = self.cleaned_data.get('app_ratings')
+        ratings = [ALL_RATINGS[int(i)] for i in ratings_ids]
+        ratingsbodies = set([r.ratingsbody for r in ratings])
+        if len(ratingsbodies) != len(ratings):
+            raise forms.ValidationError(_('Only one rating from each ratings '
+                                          'body may be selected.'))
+        return ratings_ids
 
     def save(self, addon, commit=True):
         if (self.cleaned_data.get('DELETE') and
@@ -378,6 +432,36 @@ PreviewFormSet = modelformset_factory(Preview, formset=BasePreviewFormSet,
                                       extra=1)
 
 
+class BaseImageAssetFormSet(BaseFormSet):
+
+    def __init__(self, *args, **kw):
+        self.app = kw.pop('app')
+        super(BaseImageAssetFormSet, self).__init__(*args, **kw)
+
+        self.initial = APP_IMAGE_SIZES
+
+        # Reconstruct the forms according to the initial data.
+        self._construct_forms()
+        for data, form in zip(APP_IMAGE_SIZES, self.forms):
+            form.setup(data)
+            form.app = self.app
+
+            try:
+                form.instance = ImageAsset.objects.get(addon=self.app,
+                                                       slug=form.slug)
+            except ImageAsset.DoesNotExist:
+                form.instance = None
+
+    def save(self):
+        for f in self.forms:
+            f.save(self.app)
+
+
+ImageAssetFormSet = formset_factory(form=ImageAssetForm,
+                                    formset=BaseImageAssetFormSet,
+                                    can_delete=False, extra=0)
+
+
 class NewManifestForm(happyforms.Form):
     manifest = forms.URLField(verify_exists=False)
 
@@ -405,7 +489,6 @@ class PremiumForm(happyforms.Form):
                                        required=False)
     free = AddonChoiceField(queryset=Addon.objects.none(), required=False,
                             empty_label='')
-    text = forms.CharField(widget=forms.Textarea(), required=False)
 
     def __init__(self, *args, **kw):
         self.extra = kw.pop('extra')
@@ -421,7 +504,6 @@ class PremiumForm(happyforms.Form):
         upsell = self.addon.upsold
         if upsell:
             kw['initial'].update({
-                'text': upsell.text,
                 'free': upsell.free,
                 'do_upsell': 1,
             })
@@ -451,12 +533,6 @@ class PremiumForm(happyforms.Form):
             raise_required()
         return self.cleaned_data['price']
 
-    def clean_text(self):
-        if (self.cleaned_data['do_upsell']
-            and not self.cleaned_data['text']):
-            raise_required()
-        return self.cleaned_data['text']
-
     def clean_free(self):
         if (self.cleaned_data['do_upsell']
             and not self.cleaned_data['free']):
@@ -473,8 +549,7 @@ class PremiumForm(happyforms.Form):
             premium.save()
 
         upsell = self.addon.upsold
-        if (self.cleaned_data['do_upsell'] and
-            self.cleaned_data['text'] and self.cleaned_data['free']):
+        if self.cleaned_data['do_upsell'] and self.cleaned_data['free']:
 
             # Check if this app was already a premium version for another app.
             if upsell and upsell.free != self.cleaned_data['free']:
@@ -482,7 +557,6 @@ class PremiumForm(happyforms.Form):
 
             if not upsell:
                 upsell = AddonUpsell(premium=self.addon)
-            upsell.text = self.cleaned_data['text']
             upsell.free = self.cleaned_data['free']
             upsell.save()
         elif not self.cleaned_data['do_upsell'] and upsell:
@@ -725,8 +799,7 @@ class AppAppealForm(happyforms.Form):
     If a developer's app is rejected he can make changes and request
     another review.
     """
-
-    release_notes = forms.CharField(
+    notes = forms.CharField(
         label=_lazy(u'Your comments'),
         required=False, widget=forms.Textarea(attrs={'rows': 2}))
 
@@ -735,17 +808,17 @@ class AppAppealForm(happyforms.Form):
         super(AppAppealForm, self).__init__(*args, **kw)
 
     def save(self):
-        v = self.product.versions.order_by('-created')[0]
-        v.releasenotes = self.cleaned_data['release_notes']
-        v.save()
-        amo.log(amo.LOG.EDIT_VERSION, v.addon, v)
-        # Mark app as pending again.
-        self.product.mark_done()
-        return v
+        version = self.product.versions.latest()
+        version.update(approvalnotes=self.cleaned_data['notes'])
+        amo.log(amo.LOG.EDIT_VERSION, self.product, version)
+        # Mark app and file as pending again.
+        self.product.update(status=amo.WEBAPPS_UNREVIEWED_STATUS)
+        version.all_files[0].update(status=amo.WEBAPPS_UNREVIEWED_STATUS)
+        return version
 
 
 class RegionForm(forms.Form):
-    regions = forms.MultipleChoiceField(required=True,
+    regions = forms.MultipleChoiceField(required=False,
         label=_lazy(u'Choose at least one region your app will '
                      'be listed in:'),
         choices=mkt.regions.REGIONS_CHOICES_NAME[1:],

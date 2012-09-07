@@ -1,6 +1,8 @@
 import json
 
 from django.conf import settings
+from datetime import date
+
 from nose.tools import eq_
 from pyquery import PyQuery as pq
 
@@ -51,6 +53,20 @@ class TestGenerateError(amo.tests.TestCase):
         eq_(msg['logger'], 'zamboni')
         eq_(msg['fields']['foo'], 'bar')
         eq_(msg['fields']['secret'], 42)
+
+
+class TestEcosystem(amo.tests.TestCase):
+    fixtures = ['base/users']
+
+    def setUp(self):
+        self.url = reverse('mkt.zadmin.ecosystem')
+
+    def test_staff_access(self):
+        user = UserProfile.objects.get(email='regular@mozilla.com')
+        self.grant_permission(user, 'AdminTools:View')
+        self.client.login(username='regular@mozilla.com', password='password')
+        res = self.client.get(self.url)
+        eq_(res.status_code, 200)
 
 
 class TestFeaturedApps(amo.tests.TestCase):
@@ -154,12 +170,49 @@ class TestFeaturedApps(amo.tests.TestCase):
     def test_set_region(self):
         f = FeaturedApp.objects.create(app=self.a1, category=None)
         FeaturedAppRegion.objects.create(featured_app=f, region=1)
-        r = self.client.post(reverse('zadmin.set_region_ajax'),
+        r = self.client.post(reverse('zadmin.set_attrs_ajax'),
                              data={'app': f.pk, 'region[]': (3, 2)})
         eq_(r.status_code, 200)
         eq_(list(FeaturedApp.objects.get(pk=f.pk).regions.values_list(
                     'region', flat=True)),
             [2, 3])
+
+    def test_set_startdate(self):
+        f = FeaturedApp.objects.create(app=self.a1, category=None)
+        FeaturedAppRegion.objects.create(featured_app=f, region=1)
+        r = self.client.post(reverse('zadmin.set_attrs_ajax'),
+                             data={'app': f.pk, 'startdate': '2012-08-01'})
+        eq_(r.status_code, 200)
+        eq_(FeaturedApp.objects.get(pk=f.pk).start_date, date(2012, 8, 1))
+
+    def test_set_enddate(self):
+        f = FeaturedApp.objects.create(app=self.a1, category=None)
+        FeaturedAppRegion.objects.create(featured_app=f, region=1)
+        r = self.client.post(reverse('zadmin.set_attrs_ajax'),
+                             data={'app': f.pk, 'enddate': '2012-08-31'})
+        eq_(r.status_code, 200)
+        eq_(FeaturedApp.objects.get(pk=f.pk).end_date, date(2012, 8, 31))
+
+    def test_remove_startdate(self):
+        f = FeaturedApp.objects.create(app=self.a1, category=None)
+        f.start_date = date(2012, 8, 1)
+        f.save()
+        FeaturedAppRegion.objects.create(featured_app=f, region=1)
+        r = self.client.post(reverse('zadmin.set_attrs_ajax'),
+                             data={'app': f.pk})
+        eq_(r.status_code, 200)
+        eq_(FeaturedApp.objects.get(pk=f.pk).start_date, None)
+
+    def test_remove_enddate(self):
+        f = FeaturedApp.objects.create(app=self.a1, category=None)
+        FeaturedAppRegion.objects.create(featured_app=f, region=1)
+        f.end_date = date(2012, 8, 1)
+        f.save()
+        r = self.client.post(reverse('zadmin.set_attrs_ajax'),
+                             data={'app': f.pk, 'startdate': '2012-07-01',
+                                   'enddate': ''})
+        eq_(r.status_code, 200)
+        eq_(FeaturedApp.objects.get(pk=f.pk).end_date, None)
 
 
 class TestAddonSearch(amo.tests.ESTestCase):

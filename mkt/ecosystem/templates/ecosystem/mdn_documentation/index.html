@@ -1,6 +1,8 @@
 {% extends "ecosystem/mdn_documentation/layout.html" %}
 {% from "ecosystem/macros.html" import navigation with context %}
 
+{% block bodyclass %}secondary-landing mdn-ecosystem{% endblock %}
+
 {% block content %}
   {{ navigation('get_started') }}
 
@@ -26,8 +28,28 @@
               </a>
             </li>
             <li>
-              <a href="{{ url('ecosystem.documentation', page='example_apps') }}">
-                {{ _('Example Apps') }}
+              <a href="{{ url('ecosystem.documentation', page='firefox_os') }}">
+                {{ _('Firefox OS') }}
+              </a>
+            </li>
+          </ol>
+        </li>
+        <li>
+          <span>{{ _('Tutorials and Examples') }}</span>
+          <ol>
+            <li>
+              <a href="{{ url('ecosystem.documentation', page='tutorial_general') }}">
+                {{ _('How to Build an App') }}
+              </a>
+            </li>
+            <li>
+              <a href="{{ url('ecosystem.documentation', page='tutorial_weather') }}">
+                {{ _('Using Apps Templates') }}
+              </a>
+            </li>
+            <li>
+              <a href="{{ url('ecosystem.documentation', page='tutorial_serpent') }}">
+                {{ _('Serpent Game') }}
               </a>
             </li>
           </ol>

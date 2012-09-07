@@ -29,6 +29,9 @@
 {% endif %}
 
 {% block content %}
+  {% if product.is_premium() %}
+    {{ disabled_payments_notice(addon=product) }}
+  {% endif %}
   <h1 id="top">{{ _('App Details') }}</h1>
   {% include 'purchase/error.html' %}
   {{ mkt_breadcrumbs(items=[(url('browse.apps'), _('Apps')),
@@ -97,12 +100,24 @@
     </section>
 
     {% if waffle.switch('ratings') %}
-      <section class="reviews c infobox">
+      <section class="reviews c">
         <div id="{% if reviews %}reviews-detail{% else %}reviews{% endif %}">
           <div class="review-stars-header">
-            <h3 class="wide">{{ _('Reviews') }}</h3>
+            <ul data-edit-url="{{ product.get_ratings_url('add') }}">
+              {% for review in reviews %}
+                {% include 'ratings/rating.html' %}
+              {% endfor %}
+              {% if reply %}
+                {% with review=reply.reply_to %}
+                  {% include 'ratings/rating.html' %}
+                {% endwith %}
+                {% with review=reply %}
+                  {% include 'ratings/rating.html' %}
+                {% endwith %}
+              {% endif %}
+            </ul>
             {% if reviews %}
-              <a class="overall-reviews average-rating arrow"
+              <a class="overall-reviews average-rating"
                  href="{{ product.get_ratings_url() }}">
                 {{ product.average_rating|float|stars }}
                 <span>
@@ -122,7 +137,7 @@
               <p class="not-rated">{{ _('This app is not yet rated.') }}</p>
             {% endif %}
             {% if can_review %}
-              <p><a class="overall-reviews add-edit-review arrow" id="add-first-review"
+              <p><a class="overall-reviews add-edit-review" id="add-first-review"
                  href="{{ product.get_ratings_url('add') }}">
                 {{ _('Edit Your Review') if has_review else _('Submit a Review')
                 }}</a></p>
@@ -167,22 +182,21 @@
               {{ _('Report Abuse') }}</a></li>
           {% endif %}
         </ul>
-        {% set upsell = product.upsell %}
-        {% if upsell %}
-          {% set prm = upsell.premium_addon %}
-          {% if prm %}
-            <a id="upsell" class="narrow"
-               href="{{ prm.get_url_path()|urlparams(src='mkt-detail-upsell') }}">
-               <span class="avail">{{ _('Premium version available') }}</span>
-               <img class="icon" src="{{ prm.get_icon_url(16) }}">
-               <span class="name">{{ prm.name }}</span>
-            </a>
+        {% if not waffle.switch('disabled-payments') %}
+          {% set upsell = product.upsell %}
+          {# no payments for now #}
+          {% if upsell %}
+            {% set prm = upsell.premium_addon %}
+            {% if prm %}
+              <a id="upsell" class="narrow"
+                 href="{{ prm.get_url_path()|urlparams(src='mkt-detail-upsell') }}">
+                 <span class="avail">{{ _('Premium version available') }}</span>
+                 <img class="icon" src="{{ prm.get_icon_url(16) }}">
+                 <span class="name">{{ prm.name }}</span>
+              </a>
+            {% endif %}
           {% endif %}
         {% endif %}
-        <dl class="narrow">
-          <dt>{{ _('Published') }}</dt>
-          <dd>{{ product.created|timelabel }}</dd>
-        </dl>
         {% if content_ratings %}
           <div class="content-ratings c">
             <h3>

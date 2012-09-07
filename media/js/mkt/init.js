@@ -10,7 +10,9 @@ var z = {
         return '-' + z.prefix + '-' + property;
     },
     canInstallApps: true,
-    allowAnonInstalls: !!$('body').data('allow-anon-installs')
+    allowAnonInstalls: !!$('body').data('allow-anon-installs'),
+    // if ($('#myDialog li').length > z.confirmBreakNum) add class 'two-col'.
+    confirmBreakNum: 6
 };
 
 z.prefixUpper = z.prefix[0].toUpperCase() + z.prefix.substr(1);
@@ -94,12 +96,6 @@ z.page.on('fragmentloaded', function() {
         $outer.animate({scrollTop: $outer.height()}, 1000);
     }));
 
-    // $header.on('focus.search', '#search-q', function() {
-    //     $('#search-go').show();
-    // }).blur('blur.search', '#search-q', function() {
-    //     $('#search-go').hide();
-    // });
-
     $(window).bind('overlay_dismissed', function() {
        $nav.removeClass('active');
     }).bind('app_install_mark', function(e, product) {
@@ -132,6 +128,22 @@ z.page.on('fragmentloaded', function() {
             // Dismiss looks like back but actually just dismisses an overlay.
             $('#filters').hide();
         } else if ($this.hasClass('filter')) {
+            // Yea...
+            var sortoption = z.getVars(location.href);
+
+            // This will not scale if we have more than two.
+            $('#filter-sort li a').removeClass('sel');
+            switch(sortoption.sort) {
+                case 'None':
+                    $('#filter-sort li.relevancy a').addClass('sel');
+                    break;
+                case 'popularity':
+                    $('#filter-sort li.popularity a').addClass('sel');
+                    break;
+                case 'rating':
+                    $('#filter-sort li.rating a').addClass('sel');
+
+            }
             $('#filters').show();
         } else if ($this.hasClass('search')) {
             z.body.addClass('show-search');
@@ -141,6 +153,11 @@ z.page.on('fragmentloaded', function() {
             $('#search-q').blur();
             $btns.blur();
         }
+
+        z.page.on('fragmentloaded', function() {
+            z.body.removeClass('show-search');
+            $('#search-q').blur();
+        });
         e.preventDefault();
     });
 

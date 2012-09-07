@@ -124,9 +124,6 @@ class TestAppBreadcrumbs(AppHubTest):
 
 class TestAppDashboard(AppHubTest):
 
-    def setUp(self):
-        super(TestAppDashboard, self).setUp()
-
     def test_no_apps(self):
         Addon.objects.all().delete()
         r = self.client.get(self.url)
@@ -161,8 +158,7 @@ class TestAppDashboard(AppHubTest):
         eq_(doc('.more-actions-popup').length, 0)
 
     def test_action_links(self):
-        waffle.models.Switch.objects.get_or_create(name='app-stats',
-                                                   active=True)
+        self.create_switch('app-stats')
         app = self.get_app()
         app.update(public_stats=True)
         self.make_mine()
@@ -177,10 +173,25 @@ class TestAppDashboard(AppHubTest):
         amo.tests.check_links([('View Statistics', app.get_stats_url())],
             doc('a.stats-link'), verify=False)
 
+    def test_disabled_payments_action_links(self):
+        self.create_switch('app-stats')
+        self.create_switch('disabled-payments')
+        app = self.get_app()
+        app.update(public_stats=True)
+        self.make_mine()
+        doc = pq(self.client.get(self.url).content)
+        expected = [
+            ('Edit Listing', app.get_dev_url()),
+            ('Manage Authors', app.get_dev_url('owner')),
+            ('Manage Status', app.get_dev_url('versions')),
+            ('View Listing', app.get_url_path()),
+            ('View Statistics', app.get_stats_url()),
+        ]
+        amo.tests.check_links(expected, doc('a.action-link'), verify=False)
+
     def test_action_links_with_payments(self):
-        waffle.models.Switch.objects.create(name='allow-refund', active=True)
-        waffle.models.Switch.objects.create(name='in-app-payments',
-            active=True)
+        self.create_switch('allow-refund')
+        self.create_switch('in-app-payments')
         app = self.get_app()
         for status in [amo.ADDON_PREMIUM_INAPP, amo.ADDON_FREE_INAPP]:
             app.update(premium_type=status)
@@ -192,7 +203,22 @@ class TestAppDashboard(AppHubTest):
                 ('Manage PayPal', app.get_dev_url('paypal_setup')),
                 ('Manage Refunds', app.get_dev_url('refunds')),
             ]
+            eq_(doc('.status-link').length, 0)
             amo.tests.check_links(expected, doc('.more-actions-popup a'))
+
+    def test_disabled_payments_action_links_with_payments(self):
+        self.create_switch('allow-refund')
+        self.create_switch('in-app-payments')
+        self.create_switch('disabled-payments')
+        app = self.get_app()
+        for status in [amo.ADDON_PREMIUM_INAPP, amo.ADDON_FREE_INAPP]:
+            app.update(premium_type=status)
+            self.make_mine()
+            doc = pq(self.client.get(self.url).content)
+            status_link = doc('.status-link')
+            eq_(status_link.length, 1)
+            eq_(status_link.attr('href'), app.get_dev_url('versions'))
+            eq_(doc('.more-actions-popup').length, 0)
 
 
 class TestManageLinks(AppHubTest):
@@ -433,7 +459,6 @@ class TestMarketplace(MarketplaceMixin, amo.tests.TestCase):
             'price': self.price.pk,
             'free': self.other_addon.pk,
             'do_upsell': 1,
-            'text': 'some upsell',
             'premium_type': amo.ADDON_PREMIUM,
             'support_email': 'c@c.com',
         }
@@ -477,11 +502,6 @@ class TestMarketplace(MarketplaceMixin, amo.tests.TestCase):
         eq_(len(res.context['form'].errors['free']), 1)
         eq_(len(self.addon._upsell_to.all()), 0)
 
-    def test_set_upsell_required(self):
-        self.setup_premium()
-        res = self.client.post(self.url, data=self.get_data(text=''))
-        eq_(res.status_code, 200)
-
     def test_set_upsell_not_mine(self):
         self.setup_premium()
         self.other_addon.authors.clear()
@@ -496,31 +516,22 @@ class TestMarketplace(MarketplaceMixin, amo.tests.TestCase):
         self.client.post(self.url, data=self.get_data(do_upsell=0))
         eq_(len(self.addon._upsell_to.all()), 0)
 
-    def test_change_upsell(self):
-        self.setup_premium()
-        AddonUpsell.objects.create(free=self.other_addon,
-                                   premium=self.addon, text='foo')
-        eq_(self.addon._upsell_to.all()[0].text, 'foo')
-        self.client.post(self.url, data=self.get_data(text='bar'))
-        eq_(self.addon._upsell_to.all()[0].text, 'bar')
-
     def test_replace_upsell(self):
         self.setup_premium()
         # Make this add-on an upsell of some free add-on.
-        AddonUpsell.objects.create(free=self.other_addon,
-                                   premium=self.addon, text='foo')
+        upsell = AddonUpsell.objects.create(free=self.other_addon,
+                                            premium=self.addon)
         # And this will become our new upsell, replacing the one above.
         new = Addon.objects.create(type=amo.ADDON_WEBAPP,
-                                   premium_type=amo.ADDON_FREE)
-        new.update(status=amo.STATUS_PUBLIC)
+                                   premium_type=amo.ADDON_FREE,
+                                   status=amo.STATUS_PUBLIC)
         AddonUser.objects.create(addon=new, user=self.addon.authors.all()[0])
 
-        eq_(self.addon._upsell_to.all()[0].text, 'foo')
-        self.client.post(self.url, self.get_data(free=new.id, text='bar'))
+        eq_(self.addon._upsell_to.all()[0], upsell)
+        self.client.post(self.url, self.get_data(free=new.id))
         upsell = self.addon._upsell_to.all()
         eq_(len(upsell), 1)
         eq_(upsell[0].free, new)
-        eq_(upsell[0].text, 'bar')
 
     def test_no_free(self):
         self.setup_premium()
@@ -1407,6 +1418,7 @@ class TestUploadDetail(BaseUploadTest):
                                               urlopen_mock):
         rs = mock.Mock()
         rs.read.return_value = self.file_content('mozball.owa')
+        rs.headers = {'Content-Type': 'application/x-web-app-manifest+json'}
         urlopen_mock.return_value = rs
         validator_mock.return_value = json.dumps(self.validation_ok())
         self.upload_file('mozball.owa')
@@ -1437,6 +1449,7 @@ class TestUploadDetail(BaseUploadTest):
         eq_(suite.attr('data-validateurl'),
             reverse('mkt.developers.standalone_upload_detail',
                     args=[upload.uuid]))
+        eq_(suite('#suite-results-tier-2').length, 1)
 
 
 def assert_json_error(request, field, msg):

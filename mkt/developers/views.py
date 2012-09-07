@@ -33,6 +33,7 @@ from amo.decorators import json_view, login_required, post_required, write
 from amo.helpers import absolutify, urlparams
 from amo.urlresolvers import reverse
 from amo.utils import escape_all
+from devhub.forms import VersionForm
 from devhub.models import AppLog
 from files.models import File, FileUpload
 from files.utils import parse_addon
@@ -46,14 +47,18 @@ from stats.models import Contribution
 from translations.models import delete_translation
 from users.models import UserProfile
 from users.views import _login
+from versions.models import Version
 
+from mkt.constants import APP_IMAGE_SIZES
 from mkt.developers.decorators import dev_required
 from mkt.developers.forms import (AppFormBasic, AppFormDetails, AppFormMedia,
                                   AppFormSupport, CategoryForm, CurrencyForm,
-                                  InappConfigForm, PaypalSetupForm,
-                                  PreviewFormSet, RegionForm, trap_duplicate)
+                                  ImageAssetFormSet, InappConfigForm,
+                                  PaypalSetupForm, PreviewFormSet, RegionForm,
+                                  trap_duplicate)
 from mkt.developers.utils import check_upload
 from mkt.inapp_pay.models import InappConfig
+from mkt.submit.forms import NewWebappForm
 from mkt.webapps.tasks import update_manifests, _update_manifest
 from mkt.webapps.models import Webapp
 
@@ -125,6 +130,7 @@ def edit(request, addon_id, addon, webapp=False):
        'addon': addon,
        'webapp': webapp,
        'valid_slug': addon.app_slug,
+       'image_sizes': APP_IMAGE_SIZES,
        'tags': addon.tags.not_blacklisted().values_list('tag_text', flat=True),
        'previews': addon.get_previews(),
        'device_type_form': DeviceTypeForm(request.POST or None, addon=addon),
@@ -185,13 +191,24 @@ def publicise(request, addon_id, addon):
 @dev_required(webapp=True)
 def status(request, addon_id, addon, webapp=False):
     form = forms.AppAppealForm(request.POST, product=addon)
+    upload_form = NewWebappForm(request.POST or None, is_packaged=True,
+                                addon=addon)
 
-    if request.method == 'POST' and form.is_valid():
-        form.save()
-        messages.success(request, _('App successfully resubmitted.'))
-        return redirect(addon.get_dev_url('versions'))
+    if request.method == 'POST':
+        if 'resubmit-app' in request.POST and form.is_valid():
+            form.save()
+            messages.success(request, _('App successfully resubmitted.'))
+            return redirect(addon.get_dev_url('versions'))
 
-    ctx = {'addon': addon, 'webapp': webapp, 'form': form}
+        elif 'upload-version' in request.POST and upload_form.is_valid():
+            ver = Version.from_upload(upload_form.cleaned_data['upload'],
+                                      addon, [amo.PLATFORM_ALL])
+            log.info('[Webapp:%s] New version created id=%s from upload: %s'
+                     % (addon, ver.pk, upload_form.cleaned_data['upload']))
+            return redirect(addon.get_dev_url('versions.edit', args=[ver.pk]))
+
+    ctx = {'addon': addon, 'webapp': webapp, 'form': form,
+           'upload_form': upload_form}
 
     if addon.status == amo.STATUS_REJECTED:
         try:
@@ -205,6 +222,20 @@ def status(request, addon_id, addon, webapp=False):
         ctx['rejection'] = entry and entry.activity_log
 
     return jingo.render(request, 'developers/apps/status.html', ctx)
+
+
+@dev_required
+def version_edit(request, addon_id, addon, version_id):
+    version = get_object_or_404(Version, pk=version_id, addon=addon)
+    form = VersionForm(request.POST or None, instance=version)
+
+    if request.method == 'POST' and form.is_valid():
+        form.save()
+        messages.success(request, _('Changes successfully saved.'))
+        return redirect(addon.get_dev_url('versions.edit', args=[version.pk]))
+
+    return jingo.render(request, 'developers/apps/version_edit.html', {
+        'addon': addon, 'version': version, 'form': form})
 
 
 @dev_required(owner_for_post=True, webapp=True)
@@ -931,7 +962,7 @@ def addons_section(request, addon_id, addon, section, editable=False,
     if section not in models:
         raise http.Http404()
 
-    tags = previews = restricted_tags = []
+    tags = image_assets = previews = restricted_tags = []
     cat_form = device_type_form = region_form = None
 
     if section == 'basic':
@@ -942,7 +973,10 @@ def addons_section(request, addon_id, addon, section, editable=False,
         device_type_form = DeviceTypeForm(request.POST or None, addon=addon)
 
     elif section == 'media':
-        previews = PreviewFormSet(request.POST or None, prefix='files',
+        image_assets = ImageAssetFormSet(
+            request.POST or None, prefix='images', app=addon)
+        previews = PreviewFormSet(
+            request.POST or None, prefix='files',
             queryset=addon.get_previews())
 
     elif section == 'details' and settings.REGION_STORES:
@@ -964,8 +998,10 @@ def addons_section(request, addon_id, addon, section, editable=False,
 
             form = models[section](request.POST, request.FILES,
                                    instance=addon, request=request)
-            if (form.is_valid() and (not previews or previews.is_valid())
-                and (not region_form or region_form.is_valid())):
+            if (form.is_valid()
+                and (not previews or previews.is_valid())
+                and (not region_form or region_form.is_valid())
+                and (not image_assets or image_assets.is_valid())):
 
                 if region_form:
                     region_form.save()
@@ -980,6 +1016,9 @@ def addons_section(request, addon_id, addon, section, editable=False,
                 if previews:
                     for preview in previews.forms:
                         preview.save(addon)
+
+                if image_assets:
+                    image_assets.save()
 
                 editable = False
                 if section == 'media':
@@ -1011,8 +1050,10 @@ def addons_section(request, addon_id, addon, section, editable=False,
             'editable': editable,
             'tags': tags,
             'restricted_tags': restricted_tags,
+            'image_sizes': APP_IMAGE_SIZES,
             'cat_form': cat_form,
             'preview_form': previews,
+            'image_asset_form': image_assets,
             'valid_slug': valid_slug,
             'device_type_form': device_type_form,
             'region_form': region_form}

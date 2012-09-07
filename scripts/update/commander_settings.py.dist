@@ -6,6 +6,8 @@ REMORA_DIR = "/data/addons-dev/src/addons-dev.allizom.org-remora"
 REMOTE_APP = "/data/www/addons-dev.allizom.org/zamboni"
 REMOTE_UPDATE_SCRIPT = "/data/bin/update-www.sh"
 
+DEPLOY_SCRIPT = "/data/addons-dev/deploy -n addons-dev.allizom.org"
+
 CELERY_SERVICE_PREFIX = "celeryd-dev"
 CELERY_SERVICE_MKT_PREFIX = "celeryd-marketplace-dev"
 
@@ -18,6 +20,16 @@ CELERY_HOSTGROUP = "addons-celery-dev"
 SSH_KEY = None
 
 # assumes mod_wsgi if False
-GUNICORN = False
+# Gunicorn default services that need to be restarted on deploy
+GUNICORN = [
+            'gunicorn-addons',
+            'gunicorn-addons-services',
+            'gunicorn-addons-update',
+            'gunicorn-marketplace',
+            'gunicorn-receiptcheck-marketplace',
+            'gunicorn-pfs',
+           ]
 
 CRON_NAME = "addons-dev"
+
+VIRTUAL_ENV = "/data/www/addons-dev.allizom.org/venv"

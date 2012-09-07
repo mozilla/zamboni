@@ -122,8 +122,7 @@ def package(request):
     if request.method == 'POST' and form.is_valid():
         addon = Addon.from_upload(
             form.cleaned_data['upload'],
-            [Platform.objects.get(id=amo.PLATFORM_ALL.id)])
-        addon.get_latest_file().update(is_packaged=True)
+            [Platform.objects.get(id=amo.PLATFORM_ALL.id)], is_packaged=True)
 
         if addon.has_icon_in_manifest():
             # Fetch the icon, do polling.
@@ -188,8 +187,18 @@ def details(request, addon_id, addon):
         form_icon.save(addon)
         for preview in form_previews.forms:
             preview.save(addon)
-        AppSubmissionChecklist.objects.get(addon=addon).update(details=True)
-        return redirect('submit.app.payments', addon.app_slug)
+
+        tasks.generate_image_assets.delay(addon)
+
+        checklist = AppSubmissionChecklist.objects.get(addon=addon)
+
+        if waffle.switch_is_active('disabled-payments'):
+            checklist.update(details=True, payments=True)
+            addon.mark_done()
+            return redirect('submit.app.done', addon.app_slug)
+        else:
+            checklist.update(details=True)
+            return redirect('submit.app.payments', addon.app_slug)
 
     ctx = {
         'step': 'details',

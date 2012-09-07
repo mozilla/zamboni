@@ -34,6 +34,7 @@ from applications.models import Application, AppVersion
 from compat.models import CompatReport
 from constants.applications import DEVICE_TYPES
 from devhub.models import ActivityLog, AddonLog, RssKey, SubmitStep
+from editors.models import EscalationQueue
 from files.models import File, Platform
 from files.tests.test_models import TestLanguagePack, UploadTest
 from market.models import AddonPaymentData, AddonPremium, Price
@@ -46,9 +47,10 @@ from mkt.webapps.models import Webapp
 
 
 class TestAddonManager(amo.tests.TestCase):
-    fixtures = ['addons/featured', 'addons/test_manager', 'base/collections',
-                'base/featured', 'bandwagon/featured_collections',
-                'base/addon_5299_gcal']
+    fixtures = ['base/apps', 'base/appversion', 'base/users',
+                'base/addon_3615', 'addons/featured', 'addons/test_manager',
+                'base/collections', 'base/featured',
+                'bandwagon/featured_collections', 'base/addon_5299_gcal']
 
     def setUp(self):
         set_user(None)
@@ -57,6 +59,9 @@ class TestAddonManager(amo.tests.TestCase):
         eq_(Addon.objects.featured(amo.FIREFOX).count(), 3)
 
     def test_listed(self):
+        # We need this for the fixtures, but it messes up the tests.
+        Addon.objects.get(pk=3615).update(disabled_by_user=True)
+        # No continue as normal.
         Addon.objects.filter(id=5299).update(disabled_by_user=True)
         q = Addon.objects.listed(amo.FIREFOX, amo.STATUS_PUBLIC)
         eq_(len(q.all()), 4)
@@ -207,8 +212,10 @@ class TestNewAddonVsWebapp(amo.tests.TestCase):
 
 class TestAddonModels(amo.tests.TestCase):
     fixtures = ['base/apps',
+                'base/appversion',
                 'base/collections',
                 'base/featured',
+                'base/platforms',
                 'base/users',
                 'base/addon_5299_gcal',
                 'base/addon_3615',
@@ -1305,7 +1312,8 @@ class TestAddonGetURLPath(amo.tests.TestCase):
 
 
 class TestAddonModelsFeatured(amo.tests.TestCase):
-    fixtures = ['addons/featured', 'bandwagon/featured_collections',
+    fixtures = ['base/apps', 'base/appversion', 'base/users',
+                'addons/featured', 'bandwagon/featured_collections',
                 'base/addon_3615', 'base/collections', 'base/featured']
 
     def setUp(self):
@@ -1469,7 +1477,11 @@ class TestAddonRecommendations(amo.tests.TestCase):
 
 
 class TestAddonDependencies(amo.tests.TestCase):
-    fixtures = ['base/addon_5299_gcal',
+    fixtures = ['base/apps',
+                'base/appversion',
+                'base/platforms',
+                'base/users',
+                'base/addon_5299_gcal',
                 'base/addon_3615',
                 'base/addon_3723_listed',
                 'base/addon_6704_grapple',
@@ -1505,7 +1517,11 @@ class TestListedAddonTwoVersions(amo.tests.TestCase):
 
 
 class TestFlushURLs(amo.tests.TestCase):
-    fixtures = ['base/addon_5579',
+    fixtures = ['base/apps',
+                'base/appversion',
+                'base/platforms',
+                'base/users',
+                'base/addon_5579',
                 'base/previews',
                 'base/addon_4664_twitterbar',
                 'addons/persona']
@@ -1973,11 +1989,11 @@ class TestAddonUpsell(amo.tests.TestCase):
         self.two = Addon.objects.create(type=amo.ADDON_EXTENSION,
                                         name='premium')
         self.upsell = AddonUpsell.objects.create(free=self.one,
-                                                 premium=self.two, text='yup')
+                                                 premium=self.two)
 
     def test_create_upsell(self):
+        eq_(self.one.upsell.free, self.one)
         eq_(self.one.upsell.premium, self.two)
-        eq_(self.one.upsell.text, 'yup')
         eq_(self.two.upsell, None)
 
 
@@ -2262,3 +2278,12 @@ class TestIncompatibleVersions(amo.tests.TestCase):
 
         version2.delete()
         eq_(IncompatibleVersions.objects.count(), 0)
+
+
+class TestQueue(amo.tests.TestCase):
+
+    def test_in_queue(self):
+        addon = Addon.objects.create(guid='f', type=amo.ADDON_EXTENSION)
+        assert not addon.in_escalation_queue()
+        EscalationQueue.objects.create(addon=addon)
+        assert addon.in_escalation_queue()

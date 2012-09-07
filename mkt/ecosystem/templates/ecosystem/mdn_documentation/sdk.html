@@ -2,12 +2,11 @@
 {% from "ecosystem/macros.html" import navigation with context %}
 
 {% block title %}
-  {{ _('Mozilla }} | {{ _('SDK') }} |
-  {{ title }} | {{ super() }}
+  {{ _('Mozilla') }} | {{ _('SDK') }} | {{ title }}
 {% endblock %}
 
 {% block content %}
-  {{ navigation('code_it') }}
+  {{ navigation('sdk') }}
 
   <div class="design-wrapper">
     <nav class="marketing-block no-pad design">
@@ -17,22 +16,12 @@
           <ol>
             <li>
               <a href="{{ url('ecosystem.documentation', page='devtools') }}">
-                {{ _('Firefox Dev Tools') }}
-              </a>
-            </li>
-            <li>
-              <a href="{{ url('ecosystem.documentation', page='tutorials') }}">
-                {{ _('Tutorials') }}
+                {{ _('Dev Tools') }}
               </a>
             </li>
             <li>
               <a href="{{ url('ecosystem.documentation', page='templates') }}">
-                {{ _('Templates') }}
-              </a>
-            </li>
-            <li>
-              <a href="{{ url('ecosystem.documentation', page='web_components') }}">
-                {{ _('Web Components') }}
+                {{ _('App Templates') }}
               </a>
             </li>
           </ol>

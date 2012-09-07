@@ -12,14 +12,16 @@ import waffle
 from addons.models import (Addon, AddonCategory, AddonDeviceType, AddonPremium,
                            BlacklistedSlug, Category, Preview)
 import amo
-from amo.tests import app_factory, TestCase, WebappTestCase
+from amo.tests import app_factory, ESTestCase, TestCase, WebappTestCase
 from constants.applications import DEVICE_TYPES
 from market.models import Price
 from files.models import File
 from users.models import UserProfile
 from versions.models import Version
+from mkt.zadmin.models import FeaturedApp, FeaturedAppRegion
 
 import mkt
+from mkt.reviewers.models import RereviewQueue
 from mkt.submit.tests.test_views import BaseWebAppTest
 from mkt.webapps.models import AddonExcludedRegion, Webapp
 
@@ -173,6 +175,11 @@ class TestWebapp(TestCase):
         get_manifest_json.return_value = {'icons': {}}
         eq_(webapp.has_icon_in_manifest(), True)
 
+    def test_no_version(self):
+        webapp = Webapp()
+        eq_(webapp.get_manifest_json(), None)
+        eq_(webapp.current_version, None)
+
     def test_has_price(self):
         webapp = Webapp(premium_type=amo.ADDON_PREMIUM)
         webapp._premium = mock.Mock()
@@ -254,15 +261,12 @@ class TestWebapp(TestCase):
     def test_package_helpers(self):
         app1 = app_factory()
         eq_(app1.is_packaged, False)
-        eq_(app1.has_packaged_files, False)
-        app2 = app_factory(file_kw=dict(is_packaged=True))
+        app2 = app_factory(is_packaged=True)
         eq_(app2.is_packaged, True)
-        eq_(app2.has_packaged_files, True)
 
     def test_package_no_version(self):
         webapp = Webapp.objects.create(manifest_url='http://foo.com')
         eq_(webapp.is_packaged, False)
-        eq_(webapp.has_packaged_files, False)
 
 
 class TestWebappVersion(amo.tests.TestCase):
@@ -324,6 +328,31 @@ class TestWebappManager(TestCase):
         # And user-disabled.
         w.update(disabled_by_user=True)
         self.listed_eq()
+
+
+class TestDisabledPayments(ESTestCase):
+
+    def setUp(self):
+        self.create_switch(name='disabled-payments')
+        wa = Webapp.objects.create(status=amo.STATUS_PUBLIC,
+                                   premium_type=amo.ADDON_PREMIUM,
+                                   disabled_by_user=False)
+        now = datetime.now()
+        fa = FeaturedApp.objects.create(app=wa,
+                                        start_date=now - timedelta(days=1),
+                                        end_date=now + timedelta(days=1))
+        FeaturedAppRegion.objects.create(featured_app=fa,
+                                         region=mkt.regions.WORLDWIDE.id)
+        self.refresh()
+
+    def test_disable_paid_featured_apps(self):
+        eq_(list(Webapp.featured(region=mkt.regions.WORLDWIDE)), [])
+
+    def test_disable_paid_popular_apps(self):
+        eq_(list(Webapp.popular(region=mkt.regions.WORLDWIDE)), [])
+
+    def test_disable_paid_latest_apps(self):
+        eq_(list(Webapp.latest(region=mkt.regions.WORLDWIDE)), [])
 
 
 class TestManifest(BaseWebAppTest):
@@ -566,6 +595,24 @@ class TestIsVisible(amo.tests.WebappTestCase):
             else:
                 eq_(self.app.is_visible(self.request), False)
 
+    def test_non_game_regular_user(self):
+        # Public apps not categorized as a game should be visible.
+        cat, created = Category.objects.get_or_create(slug='education',
+                                                      type=amo.ADDON_WEBAPP)
+        AddonCategory.objects.get_or_create(addon=self.app, category=cat)
+        self.app = self.get_app()
+        self.set_request(user=self.regular)
+
+        for region in mkt.regions.ALL_REGIONS:
+            self.set_request(region=region)
+            for status in self.statuses:
+                self.app.update(status=status)
+                if status == amo.STATUS_PUBLIC:
+                    # Region (Brazil or other) doesn't matter for non-games.
+                    eq_(self.app.is_visible(self.request), True)
+                else:
+                    eq_(self.app.is_visible(self.request), False)
+
     def test_unrated_game_regular_user(self):
         # Only public+unrated games should be visible.
         self.make_game(rated=False)
@@ -784,3 +831,11 @@ class TestContentRatingsIn(amo.tests.WebappTestCase):
             eq_(self.app.content_ratings_in(region=region, category='games'),
                 [])
             eq_(self.app.content_ratings_in(region=region, category=cat), [])
+
+
+class TestQueue(amo.tests.WebappTestCase):
+
+    def test_in_queue(self):
+        assert not self.app.in_rereview_queue()
+        RereviewQueue.objects.create(addon=self.app)
+        assert self.app.in_rereview_queue()

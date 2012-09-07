@@ -12,6 +12,15 @@ _src_dir = lambda *p: os.path.join(settings.SRC_DIR, *p)
 
 
 @task
+def create_virtualenv(ctx):
+    venv = settings.VIRTUAL_ENV
+    ctx.local("virtualenv --distribute --system-site-packages --never-download %s" % venv)
+    ctx.local("rm -f %s/lib64 && ln -s ./lib %s/lib64" % (venv, venv))
+    ctx.local("%s/bin/pip install -I --download-cache=/tmp/pip-cache -i https://mrepo.mozilla.org/pypi/simple/ -r %s/requirements/prod.txt" % (venv, settings.SRC_DIR))
+    ctx.local("virtualenv --relocatable %s" % venv)
+
+
+@task
 def update_locales(ctx):
     with ctx.lcd(_src_dir("locale")):
         ctx.local("svn revert -R .")
@@ -43,19 +52,10 @@ def update_code(ctx, ref='origin/master'):
         ctx.local("git fetch && git fetch -t")
         ctx.local("git checkout -f %s" % ref)
         ctx.local("git submodule sync")
-        # `submodule sync` doesn't do `--recursive` yet. (P.S. We `sync` twice
-        # to git around the git bug 'fatal: reference not in tree'.)
-        ctx.local("git submodule --quiet foreach 'git submodule --quiet sync "
-                  "&& git submodule --quiet sync "
-                  "&& git submodule update --init --recursive'")
-        ctx.local("git submodule update --init --recursive")  # at the top
-
-
-@task
-def update_remora(ctx):
-    with ctx.lcd(settings.REMORA_DIR):
-        ctx.local('svn revert -R .')
-        ctx.local('svn up')
+        ctx.local("git submodule update --init --recursive")
+        # Recursively run submodule sync and update to get all the right repo URLs.
+        ctx.local("git submodule foreach 'git submodule sync --quiet'")
+        ctx.local("git submodule foreach 'git submodule update --init --recursive'")
 
 
 @task
@@ -69,7 +69,7 @@ def update_info(ctx, ref='origin/master'):
 
 @task
 def checkin_changes(ctx):
-    ctx.local("/usr/bin/rsync -aq --exclude '.git*' --delete %s/ %s/" % (settings.SRC_DIR, settings.WWW_DIR))
+    ctx.local(settings.DEPLOY_SCRIPT)
 
 
 @task
@@ -89,12 +89,8 @@ def install_cron(ctx):
 def deploy_app(ctx):
     ctx.remote(settings.REMOTE_UPDATE_SCRIPT)
     if getattr(settings, 'GUNICORN', False):
-        ctx.remote("/sbin/service gunicorn-addons graceful")
-        ctx.remote("/sbin/service gunicorn-addons-services graceful")
-        ctx.remote("/sbin/service gunicorn-addons-update graceful")
-        ctx.remote("/sbin/service gunicorn-marketplace graceful")
-        ctx.remote("/sbin/service gunicorn-receiptcheck-marketplace graceful")
-        ctx.remote("/sbin/service gunicorn-pfs graceful")
+        for gservice in settings.GUNICORN:
+            ctx.remote("/sbin/service %s graceful" % gservice)
     else:
         ctx.remote("/bin/touch %s/wsgi/zamboni.wsgi" % settings.REMOTE_APP)
         ctx.remote("/bin/touch %s/wsgi/mkt.wsgi" % settings.REMOTE_APP)
@@ -105,10 +101,12 @@ def deploy_app(ctx):
 @hostgroups(settings.CELERY_HOSTGROUP, remote_kwargs={'ssh_key': settings.SSH_KEY})
 def update_celery(ctx):
     ctx.remote(settings.REMOTE_UPDATE_SCRIPT)
-    ctx.remote("/sbin/service %s restart" % settings.CELERY_SERVICE_PREFIX)
-    ctx.remote("/sbin/service %s-devhub restart" % settings.CELERY_SERVICE_PREFIX)
-    ctx.remote("/sbin/service %s-bulk restart" % settings.CELERY_SERVICE_PREFIX)
-    ctx.remote("/sbin/service %s restart" % settings.CELERY_SERVICE_MKT_PREFIX)
+    if getattr(settings, 'CELERY_SERVICE_PREFIX', False):
+        ctx.remote("/sbin/service %s restart" % settings.CELERY_SERVICE_PREFIX)
+        ctx.remote("/sbin/service %s-devhub restart" % settings.CELERY_SERVICE_PREFIX)
+        ctx.remote("/sbin/service %s-bulk restart" % settings.CELERY_SERVICE_PREFIX)
+    if getattr(settings, 'CELERY_SERVICE_MKT_PREFIX', False):
+        ctx.remote("/sbin/service %s restart" % settings.CELERY_SERVICE_MKT_PREFIX)
 
 
 @task

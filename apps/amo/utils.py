@@ -1,3 +1,4 @@
+import chardet
 import codecs
 import collections
 import contextlib
@@ -34,22 +35,23 @@ from django.utils import translation
 from django.utils.functional import Promise
 from django.utils.encoding import smart_str, smart_unicode
 
-from babel import Locale
 import bleach
-from cef import log_cef as _log_cef
-from easy_thumbnails import processors
 import elasticutils.contrib.django as elasticutils
 import html5lib
-from html5lib.serializer.htmlserializer import HTMLSerializer
-from jingo import env
 import jinja2
 import pyes.exceptions as pyes
 import pytz
+from babel import Locale
+from bleach.callbacks import nofollow
+from cef import log_cef as _log_cef
+from easy_thumbnails import processors
+from html5lib.serializer.htmlserializer import HTMLSerializer
+from jingo import env
 from PIL import Image, ImageFile, PngImagePlugin
 
 import amo.search
 from amo import ADDON_ICON_SIZES
-from amo.urlresolvers import get_outgoing_url, reverse
+from amo.urlresolvers import get_outgoing_url_for_bleach, reverse
 from translations.models import Translation
 from users.models import UserNotification
 from users.utils import UnsubscribeCode
@@ -478,8 +480,12 @@ class ImageCheck(object):
         try:
             self._img.seek(0)
             self.img = Image.open(self._img)
+            # PIL doesn't tell us what errors it will raise at this point,
+            # just "suitable ones", so let's catch them all.
+            self.img.verify()
             return True
-        except IOError:
+        except:
+            log.error('Error decoding image', exc_info=True)
             return False
 
     def is_animated(self, size=100000):
@@ -797,9 +803,10 @@ def no_translation():
 
 def escape_all(v):
     """Escape html in JSON value, including nested items."""
+    callbacks = [nofollow, get_outgoing_url_for_bleach]
     if isinstance(v, basestring):
         v = jinja2.escape(smart_unicode(v))
-        v = bleach.linkify(v, nofollow=True, filter_url=get_outgoing_url)
+        v = bleach.linkify(v, callbacks=callbacks)
         return v
     elif isinstance(v, list):
         for i, lv in enumerate(v):
@@ -872,6 +879,21 @@ def strip_bom(data):
             data = data[len(bom):]
             break
     return data
+
+
+def smart_decode(s):
+    """Guess the encoding of a string and decode it."""
+    if isinstance(s, unicode):
+        return s
+    enc_guess = chardet.detect(s)
+    try:
+        return s.decode(enc_guess['encoding'])
+    except UnicodeDecodeError, exc:
+        msg = 'Error decoding string (encoding: %r %.2f%% sure): %s: %s'
+        log.error(msg % (enc_guess['encoding'],
+                         enc_guess['confidence'] * 100.0,
+                         exc.__class__.__name__, exc))
+        return unicode(s, errors='replace')
 
 
 def attach_trans_dict(model, addons):

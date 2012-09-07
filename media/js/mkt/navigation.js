@@ -8,9 +8,20 @@ var nav = (function() {
     ];
 
     z.page.on('fragmentloaded', function(event, href, popped, state) {
+
+        // Truncate any closed navigational loops.
+        for (var i=0; i<stack.length; i++) {
+            if (stack[i].path === state.path) {
+                stack = stack.slice(i+1);
+                break;
+            }
+        }
+
+        // Are we home? clear any history.
         if (state.type == 'root') {
             stack = [state];
         } else {
+            // handle the back and forward buttons.
             if (popped && stack[0].path === state.path) {
                 stack.shift();
             } else {
@@ -46,8 +57,12 @@ var nav = (function() {
     }
 
     function back() {
-        stack.shift();
-        $(window).trigger('loadfragment', stack[0].path);
+        if (stack.length > 1) {
+            stack.shift();
+            $(window).trigger('loadfragment', stack[0].path);
+        } else {
+            console.log('attempted nav.back at root!');
+        }
     }
 
     $('#nav-back').on('click', _pd(back));

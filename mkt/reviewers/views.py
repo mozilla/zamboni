@@ -1,3 +1,4 @@
+import collections
 import datetime
 import json
 import sys
@@ -19,18 +20,19 @@ from addons.models import Version
 from amo import messages
 from amo.decorators import json_view, permission_required
 from amo.urlresolvers import reverse
-from amo.utils import escape_all
-from amo.utils import paginate
+from amo.utils import escape_all, JSONEncoder, smart_decode, paginate
 from editors.forms import MOTDForm
-from editors.models import EditorSubscription
+from editors.models import EditorSubscription, EscalationQueue
 from editors.views import reviewer_required
+from files.models import File
 from mkt.developers.models import ActivityLog
+from mkt.site.helpers import product_as_dict
 from mkt.webapps.models import Webapp
 from reviews.forms import ReviewFlagFormSet
 from reviews.models import Review, ReviewFlag
 from zadmin.models import get_config, set_config
 from . import forms
-from .models import AppCannedResponse, EscalationQueue, RereviewQueue
+from .models import AppCannedResponse, RereviewQueue
 
 
 QUEUE_PER_PAGE = 100
@@ -60,20 +62,31 @@ def queue_counts():
     excluded_ids = EscalationQueue.uncached.values_list('addon', flat=True)
 
     counts = {
-        'pending': Webapp.uncached.exclude(id__in=excluded_ids)
-                                  .filter(status=amo.WEBAPPS_UNREVIEWED_STATUS,
-                                          disabled_by_user=False)
-                                  .count(),
+        'pending': Webapp.uncached
+                         .exclude(id__in=excluded_ids)
+                         .filter(type=amo.ADDON_WEBAPP,
+                                 disabled_by_user=False,
+                                 status=amo.WEBAPPS_UNREVIEWED_STATUS)
+                         .count(),
         'rereview': RereviewQueue.uncached
                                  .exclude(addon__in=excluded_ids)
                                  .filter(addon__disabled_by_user=False)
                                  .count(),
+        # This will work as long as we disable files of existing unreviewed
+        # versions when a new version is uploaded.
+        'updates': File.uncached
+                       .exclude(version__addon__id__in=excluded_ids)
+                       .filter(version__addon__type=amo.ADDON_WEBAPP,
+                               version__addon__disabled_by_user=False,
+                               version__addon__is_packaged=True,
+                               status=amo.STATUS_PENDING)
+                       .count(),
         'escalated': EscalationQueue.uncached
                                     .filter(addon__disabled_by_user=False)
                                     .count(),
-        'moderated': Review.uncached.filter(reviewflag__isnull=False,
-                                            editorreview=True,
-                                            addon__type=amo.ADDON_WEBAPP)
+        'moderated': Review.uncached.filter(addon__type=amo.ADDON_WEBAPP,
+                                            reviewflag__isnull=False,
+                                            editorreview=True)
                                     .count(),
     }
     rv = {}
@@ -174,6 +187,13 @@ def _review(request, addon):
                                .transform(Version.transformer_activity)
                                .transform(Version.transformer))
 
+    product_attrs = {
+        'product': json.dumps(
+            product_as_dict(request, addon, False, 'developer'),
+            cls=JSONEncoder),
+        'manifestUrl': addon.manifest_url,
+    }
+
     pager = paginate(request, versions, 10)
 
     num_pages = pager.paginator.num_pages
@@ -186,7 +206,7 @@ def _review(request, addon):
                   status_types=amo.STATUS_CHOICES, show_diff=show_diff,
                   allow_unchecking_files=allow_unchecking_files,
                   actions=actions, actions_minimal=actions_minimal,
-                  tab=queue_type)
+                  tab=queue_type, product_attrs=product_attrs)
 
     return jingo.render(request, 'reviewers/review.html', ctx)
 
@@ -197,17 +217,15 @@ def app_review(request, addon):
     return _review(request, addon)
 
 
-def _queue(request, qs, tab, pager_processor=None):
-    per_page = request.GET.get('per_page', QUEUE_PER_PAGE)
-    pager = paginate(request, qs, per_page)
+QueuedApp = collections.namedtuple('QueuedApp', 'app created')
 
-    if pager_processor:
-        addons = pager_processor(pager)
-    else:
-        addons = pager.object_list
+
+def _queue(request, apps, tab, pager_processor=None):
+    per_page = request.GET.get('per_page', QUEUE_PER_PAGE)
+    pager = paginate(request, apps, per_page)
 
     return jingo.render(request, 'reviewers/queue.html', context(**{
-        'addons': addons,
+        'addons': pager.object_list,
         'pager': pager,
         'tab': tab,
     }))
@@ -216,30 +234,54 @@ def _queue(request, qs, tab, pager_processor=None):
 @permission_required('Apps', 'Review')
 def queue_apps(request):
     excluded_ids = EscalationQueue.uncached.values_list('addon', flat=True)
-    qs = (Webapp.uncached.filter(status=amo.WEBAPPS_UNREVIEWED_STATUS)
+    qs = (Webapp.uncached.filter(type=amo.ADDON_WEBAPP,
+                                 disabled_by_user=False,
+                                 status=amo.WEBAPPS_UNREVIEWED_STATUS)
                          .exclude(id__in=excluded_ids)
-                         .filter(disabled_by_user=False)
                          .order_by('created'))
-    return _queue(request, qs, 'pending')
+    apps = [QueuedApp(app, app.created) for app in qs]
+
+    return _queue(request, apps, 'pending')
 
 
 @permission_required('Apps', 'Review')
 def queue_rereview(request):
     excluded_ids = EscalationQueue.uncached.values_list('addon', flat=True)
     qs = (RereviewQueue.uncached
+                       .filter(addon__type=amo.ADDON_WEBAPP,
+                               addon__disabled_by_user=False)
                        .exclude(addon__in=excluded_ids)
-                       .filter(addon__disabled_by_user=False)
                        .order_by('created'))
-    return _queue(request, qs, 'rereview',
-                  lambda p: [r.addon for r in p.object_list])
+    apps = [QueuedApp(rq.addon, rq.created) for rq in qs]
+
+    return _queue(request, apps, 'rereview')
+
+
+@permission_required('Apps', 'Review')
+def queue_updates(request):
+    excluded_ids = EscalationQueue.uncached.values_list('addon', flat=True)
+    addon_ids = (File.objects.filter(status=amo.STATUS_PENDING,
+                                     version__addon__is_packaged=True,
+                                     version__addon__status=amo.STATUS_PUBLIC,
+                                     version__addon__type=amo.ADDON_WEBAPP,
+                                     version__addon__disabled_by_user=False)
+                             .values_list('version__addon_id', flat=True))
+    qs = (Webapp.uncached.exclude(id__in=excluded_ids)
+                         .filter(id__in=addon_ids))
+    apps = Webapp.version_and_file_transformer(qs)
+    apps = [QueuedApp(app, app.all_versions[0].all_files[0].created)
+            for app in qs]
+    apps = sorted(apps, key=lambda a: a.created)
+    return _queue(request, apps, 'updates')
 
 
 @permission_required('Apps', 'ReviewEscalated')
 def queue_escalated(request):
-    qs = (EscalationQueue.uncached.filter(addon__disabled_by_user=False)
+    qs = (EscalationQueue.uncached.filter(addon__type=amo.ADDON_WEBAPP,
+                                          addon__disabled_by_user=False)
                          .order_by('created'))
-    return _queue(request, qs, 'escalated',
-                  lambda p: [r.addon for r in p.object_list])
+    apps = [QueuedApp(eq.addon, eq.created) for eq in qs]
+    return _queue(request, apps, 'escalated')
 
 
 @permission_required('Apps', 'Review')
@@ -304,8 +346,8 @@ def motd(request):
     if acl.action_allowed(request, 'AppReviewerMOTD', 'Edit'):
         form = MOTDForm(request.POST or None, initial={'motd': motd})
     if form and request.method == 'POST' and form.is_valid():
-            set_config(u'mkt_reviewers_motd', form.cleaned_data['motd'])
-            return redirect(reverse('reviewers.apps.motd'))
+        set_config(u'mkt_reviewers_motd', form.cleaned_data['motd'])
+        return redirect(reverse('reviewers.apps.motd'))
     data = context(form=form)
     return jingo.render(request, 'reviewers/motd.html', data)
 
@@ -314,13 +356,13 @@ def motd(request):
 @addon_view
 @json_view
 def app_view_manifest(request, addon):
-    content, headers = '', {}
+    content, headers = u'', {}
     if addon.manifest_url:
         try:
             req = requests.get(addon.manifest_url, verify=False)
             content, headers = req.content, req.headers
         except Exception:
-            content = ''.join(traceback.format_exception(*sys.exc_info()))
+            content = u''.join(traceback.format_exception(*sys.exc_info()))
 
         try:
             # Reindent the JSON.
@@ -328,7 +370,7 @@ def app_view_manifest(request, addon):
         except:
             # If it's not valid JSON, just return the content as is.
             pass
-    return escape_all({'content': content, 'headers': headers})
+    return escape_all({'content': smart_decode(content), 'headers': headers})
 
 
 @permission_required('Apps', 'Review')

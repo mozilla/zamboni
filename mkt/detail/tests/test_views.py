@@ -95,6 +95,12 @@ class TestDetail(DetailBase):
         doc = self.get_pq()
         eq_(doc('.product.premium.button').length, 1)
 
+    def test_disabled_payments_notice(self):
+        self.create_switch('disabled-payments')
+        self.make_premium(self.app)
+        doc = self.get_pq()
+        eq_(doc('.no-payments.notification-box').length, 1)
+
     def dev_receipt_url(self):
         return urlparams(reverse('receipt.issue',
                                  args=[self.app.app_slug]), src='')
@@ -180,8 +186,7 @@ class TestDetail(DetailBase):
     def test_upsell(self):
         eq_(self.get_pq()('#upsell').length, 0)
         premie = amo.tests.app_factory(manifest_url='http://omg.org/yes')
-        AddonUpsell.objects.create(free=self.app, premium=premie,
-                                   text='XXX')
+        AddonUpsell.objects.create(free=self.app, premium=premie)
         upsell = self.get_pq()('#upsell')
         eq_(upsell.length, 1)
         eq_(upsell.find('.name').text(), unicode(premie.name))

@@ -15,9 +15,15 @@ def landing(request):
     return jingo.render(request, 'ecosystem/landing.html')
 
 
-def building(request):
+def developers(request):
     """Landing page for developers."""
-    return jingo.render(request, 'ecosystem/building.html')
+    return jingo.render(request, 'ecosystem/developers.html')
+
+
+def building_blocks(request):
+    """Landing page for developers."""
+    return jingo.render(request,
+        'ecosystem/mdn_documentation/building_blocks.html')
 
 
 def building_xtag(request, xtag=None):
@@ -26,12 +32,24 @@ def building_xtag(request, xtag=None):
     are not yet on MDN. Once they are officially on there, then we can pull
     everything directly from the database instead.
     """
+    titles = {
+        'list': 'Display List',
+        'alert': 'Alert Popup',
+        'toggle': 'Toggle Switch',
+        'tabbox': 'Tab box',
+        'picker': 'Date/Time Picker',
+        'slider': 'Slider',
+        'slidebox': 'Slidebox',
+        'dropdown': 'Dropdown',
+        'select_list': 'Select List',
+        'toast': 'Toast',
+    }
 
-    if not xtag:
+    if xtag not in titles:
         xtag = 'list'
 
     return jingo.render(request, 'ecosystem/design/xtag_%s.html' % xtag,
-                        {'title': xtag.replace('_', ' ').capitalize()})
+                        {'title': titles[xtag]})
 
 
 def partners(request):
@@ -61,18 +79,19 @@ def documentation(request, page=None):
     ctx = {
         'page': page,
         'title': data.title,
-        'content': data.content
+        'content': data.content,
     }
 
     page_name = 'index.html'
 
-    if page in ['design_guidelines', 'purpose_of_your_app',
-                'design_principles', 'navigation', 'resources', 'layout']:
+    if page in ['guidelines', 'purpose',
+                'principles', 'navigation', 'resources', 'layout',
+                'patterns', 'references']:
         page_name = 'design.html'
-    elif page in ['code_it']:
-        page_name = 'code_it.html'
-    elif page in ['publish_it']:
+    elif page in ['devtools', 'templates', 'web_components']:
+        page_name = 'sdk.html'
+    elif page in ['mkt_hosting', 'mkt_submission']:
         page_name = 'publish_it.html'
 
-    return jingo.render(request, 'ecosystem/mdn_documentation/%s' % page_name,
-                        ctx)
+    return jingo.render(request, 'ecosystem/mdn_documentation/%s' %
+                        page_name, ctx)

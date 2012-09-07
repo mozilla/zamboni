@@ -15,7 +15,7 @@
 {% block content %}
   <div id="landing-page">
     <h1>{{ _('Support') }}</h1>
-    <section class="primary half marketing-block">
+    <section class="primary half marketing-block support">
       <h2>{{ _('Frequently Asked Questions') }}</h2>
       <ul class="marketing-horz support-content">
         <li>
@@ -43,11 +43,13 @@
             {{ _('How do payments work?') }}
           </a>
         </li>
-        <li>
-          <a href="https://developer.mozilla.org/docs/Apps/Marketplace_Payments/Tax_FAQ">
-            {{ _('How do I manage the taxes of my sales?') }}
-          </a>
-        </li>
+        {% if not waffle.switch('disabled-payments') %}
+          <li>
+            <a href="https://developer.mozilla.org/docs/Apps/Marketplace_Payments/Tax_FAQ">
+              {{ _('How do I manage the taxes of my sales?') }}
+            </a>
+          </li>
+        {% endif %}
         <li>
           <a href="https://developer.mozilla.org/docs/Apps/FAQs/Known_issues">
             {{ _('Known issues') }}
@@ -55,13 +57,13 @@
         </li>
       </ul>
     </section>
-    <section class="secondary half marketing-block">
+    <section class="secondary half marketing-block support">
       <h2>{{ _('Do you still have questions?') }}</h2>
       <p>
         {% trans %}
-          While we are working on creating a set of channels to help you with your
-          issues you can visit StackOverflow to resolve all your questions related
-          to the development of Web Apps.
+          While we are working on creating a set of channels to help you with
+          your issues you can visit StackOverflow to resolve all your
+          questions related to the development of Web apps.
         {% endtrans %}
       </p>
 
@@ -70,6 +72,25 @@
         <img src="{{ media('img/ecosystem/stackoverflow_logo.jpg') }}"
              class="logo" alt="{{ _('Stack Overflow') }}">
       </a>
+
+      <p>
+        {% trans %}
+          If you want to engage with other developers, join our vibrant
+          communities in these mailing lists:
+        {% endtrans %}
+        <ul>
+          <li>
+            <a href="https://lists.mozilla.org/listinfo/webapps">
+              {{ _('Mozilla Web apps (English)') }}
+            </a>
+          </li>
+          <li>
+            <a href="https://lists.mozilla.org/listinfo/webapps-pt-br">
+              {{ _('Mozilla Web apps (Brazilian Portuguese)') }}
+            </a>
+          </li>
+        </ul>
+      </p>
     </section>
   </div>
 {% endblock %}

@@ -26,10 +26,11 @@ class TestLanding(amo.tests.TestCase):
 
 class TestDevHub(amo.tests.TestCase):
 
-    def test_building(self):
-        r = self.client.get(reverse('ecosystem.building'))
+    def test_building_blocks(self):
+        r = self.client.get(reverse('ecosystem.building_blocks'))
         eq_(r.status_code, 200)
-        self.assertTemplateUsed(r, 'ecosystem/building.html')
+        self.assertTemplateUsed(r,
+            'ecosystem/mdn_documentation/building_blocks.html')
 
     def test_partners(self):
         r = self.client.get(reverse('ecosystem.partners'))
@@ -63,7 +64,7 @@ class TestMdnDocumentation(amo.tests.TestCase):
 
     def test_mdn_content_design(self):
         r = self.client.get(reverse('ecosystem.documentation',
-                            args=['design_principles']))
+                            args=['principles']))
         eq_(r.status_code, 200)
         self.assertTemplateUsed(r, 'ecosystem/mdn_documentation/design.html')
 
