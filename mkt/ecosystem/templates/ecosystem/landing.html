@@ -1,98 +1,94 @@
-{% extends "ecosystem/base.html" %}
+{% extends 'developers/base_impala.html' %}
 
 {% block title %}{{ _('Developers') }} | {{ super() }}{% endblock %}
-
-{% block bodyclass %}home{% endblock %}
 
 {% block extrahead %}
   {{ css('mkt/ecosystem') }}
 {% endblock %}
 
+{% block site_header_title %}
+{% endblock %}
+
+{% block user_actions %}
+{% endblock %}
+
+{% block bodyclass %}landing developer-hub{% endblock %}
+
 {% block content %}
-  <div id="top-marketing">
-    <section class="primary full call-to-action">
-      <img id="rotator" class="placeholder img-rotator"
-        src="{{ MEDIA_URL }}img/ecosystem/hero.png"
-        alt="{{ _('Open Web Apps') }}">
-      <div>
-        <h1>{{ _('Developer Hub') }}</h1>
-        <p>
-          {%- trans %}
-            Develop HTML5 Web apps for an open marketplace.
-          {% endtrans -%}
-        </p>
+  <div id="landing-page">
+    <section class="half first">
+      <h1>{{ _('Developer Hub') }}</h1>
+      <p>
+        {%- trans %}
+          Develop HTML5 Web apps for an open marketplace.
+        {% endtrans -%}
+      </p>
+      <div class="button-wrapper">
         {%- if request.user.is_authenticated() %}
-          <a href="{{ url('submit.app') }}" class="button">
+          <a href="{{ url('submit.app') }}" class="button prominent">
         {% else %}
-          <a href="{{ get_login_link(url('submit.app')) }}" class="button browserid">
+          <a href="{{ get_login_link(url('submit.app')) }}"
+             class="button prominent browserid">
         {%- endif -%}
           {{ _('Submit an App') }}</a>
       </div>
+      <h2 class="business">
+        <a href="{{ url('ecosystem.partners') }}">
+          {{ _('Business Partners') }}
+        </a>
+      </h2>
+      <p>
+        {% trans %}
+          Great app experiences delivered across multiple platforms
+          and devices.
+        {% endtrans %}
+      </p>
     </section>
-  </div>
-
-  <div id="landing-page">
-    <section class="primary half marketing-block no-pad">
-      <ul class="marketing-horz">
-        <li class="splash">
-          <a href="{{ url('ecosystem.documentation',
-             page='html5') }}" class="link-panel">
-            <div>
-              <img class="placeholder"
-                src="{{ MEDIA_URL }}img/ecosystem/html_icon.png">
-              <h2>{{ _('Developers') }}</h2>
-              <p>
-                {% trans %}
-                  Build and distribute cross-platform apps powered by web
-                  standards.
-                {% endtrans %}
-              </p>
-            </div>
-          </a>
-        </li>
-      </ul>
-    </section>
-    <section class="half marketing-block no-pad">
-      <ul class="marketing-horz">
-        <li class="splash">
-          <a href="{{ url('ecosystem.partners') }}" class="link-panel">
-            <div>
-              <img class="placeholder"
-                src="{{ MEDIA_URL }}img/ecosystem/open_icon.png"
-                alt="{{ _('Partners') }}">
-              <h2>{{ _('Business Partners') }}</h2>
-              <p>
-                {% trans %}
-                  Great app experiences delivered across multiple platforms
-                  and devices.
-                {% endtrans %}
-              </p>
-            </div>
-          </a>
-        </li>
-      </ul>
-    </section>
-    <section class="single marketing-block no-pad">
-      <ul class="marketing-horz">
+    <section class="half sections">
+      <ul>
         <li>
-          <a href="{{ url('ecosystem.support') }}" class="link-panel">
-            <div>
-              <h2>{{ _('Support') }}</h2>
-              <p>
-                {% trans %}
-                  Frequently asked questions about Web apps and the Firefox
-                  Marketplace.
-                {% endtrans %}
-              </p>
-            </div>
+          <a href="{{ url('ecosystem.documentation', page='principles') }}">
+            {{ _('Design') }}
           </a>
+          <p>
+            {% trans %}
+              Learn basic tips on how to design your app.
+            {% endtrans %}
+          </p>
+        </li>
+        <li>
+          <a href="{{ url('ecosystem.documentation', page='devtools') }}">
+            {{ _('Code') }}
+          </a>
+          <p>
+            {% trans %}
+              Build and distribute cross-platform apps powered by Web
+              standards.
+            {% endtrans %}
+          </p>
+        </li>
+        <li>
+          <a href="{{ url('ecosystem.documentation', page='html5') }}">
+            {{ _('Publish') }}
+          </a>
+          <p>
+            {% trans %}
+              Find out where you can host and submit your app.
+            {% endtrans %}
+          </p>
+        </li>
+        <li class="last">
+          <a href="{{ url('ecosystem.support') }}">
+            {{ _('Support') }}
+          </a>
+          <p>
+            {% trans %}
+              Frequently asked questions about Web apps and the Firefox
+              Marketplace.
+            {% endtrans %}
+          </p>
         </li>
       </ul>
     </section>
   </div>
-{% endblock %}
-
-{% block sitefooter_append %}
-    <p>HTML5 Logo by <a href="http://www.w3.org/">
-      <abbr title="World Wide Web Consortium">W3C</abbr></a></p>
 {% endblock %}
