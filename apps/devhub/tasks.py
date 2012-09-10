@@ -1,6 +1,5 @@
 # -*- coding: utf-8 -*-
 import base64
-from datetime import date
 import json
 import logging
 import os
@@ -14,10 +13,8 @@ import uuid
 from django.conf import settings
 from django.core.files.storage import default_storage as storage
 from django.core.management import call_command
-from django.utils.http import urlencode
 
 from celeryutils import task
-from django_statsd.clients import statsd
 from tower import ugettext as _
 
 import amo
@@ -33,6 +30,7 @@ from files.models import FileUpload, File, FileValidation
 from PIL import Image
 
 
+metlog = settings.METLOG
 log = logging.getLogger('z.devhub.task')
 
 
@@ -150,12 +148,12 @@ def run_validator(file_path, for_appversions=None, test_all_tiers=False,
     else:
         temp = False
     try:
-        with statsd.timer('devhub.validator'):
+        with metlog.timer('devhub.validator'):
             return validate(path,
                             for_appversions=for_appversions,
                             format='json',
-                            # When False, this flag says to stop testing after one
-                            # tier fails.
+                            # When False, this flag says to stop
+                            # testing after one tier fails.
                             determined=test_all_tiers,
                             approved_applications=apps,
                             spidermonkey=settings.SPIDERMONKEY,
@@ -256,8 +254,10 @@ def get_preview_sizes(ids, **kw):
             try:
                 log.info('Getting size for preview: %s' % preview.pk)
                 sizes = {
-                    'thumbnail':  Image.open(storage.open(preview.thumbnail_path)).size,
-                    'image':  Image.open(storage.open(preview.image_path)).size,
+                    'thumbnail':  Image.open(storage.open(
+                                    preview.thumbnail_path)).size,
+                    'image':  Image.open(storage.open(
+                        preview.image_path)).size,
                 }
                 preview.update(sizes=sizes)
             except Exception, err:
@@ -297,7 +297,7 @@ def packager(data, feature_set, **kw):
             log.error(u'Packaging in progress: %s' % dest)
             return
 
-        with statsd.timer('devhub.packager'):
+        with metlog.timer('devhub.packager'):
             from packager.main import packager
             log.info('Starting packaging: %s' % dest)
             features = set([k for k, v in feature_set.items() if v])

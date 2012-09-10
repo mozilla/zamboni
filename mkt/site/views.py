@@ -9,8 +9,7 @@ from django.template import RequestContext
 from django.views.decorators.cache import cache_page
 from django.views.decorators.csrf import csrf_exempt
 
-from django_statsd.clients import statsd
-from django_statsd.views import record as django_statsd_record
+from django_metlog.views import record as django_metlog_record
 import jingo
 from jingo import render_to_string
 import jingo_minify
@@ -20,6 +19,8 @@ from amo.context_processors import get_collect_timings
 from amo.decorators import post_required, no_login_required
 from amo.helpers import media
 import api.views
+
+metlog = settings.METLOG
 
 
 def handler404(request):
@@ -93,7 +94,7 @@ def record(request):
     # The rate limiting is done up on the client, but if things go wrong
     # we can just turn the percentage down to zero.
     if get_collect_timings():
-        return django_statsd_record(request)
+        return django_metlog_record(request)
     return HttpResponseForbidden()
 
 
@@ -117,7 +118,7 @@ def mozmarket_js(request):
     return HttpResponse(js, content_type='text/javascript')
 
 
-@statsd.timer('mkt.mozmarket.minify')
+@metlog.timer('mkt.mozmarket.minify')
 def minify_js(js):
     if settings.UGLIFY_BIN:
         log.info('minifying JS with uglify')

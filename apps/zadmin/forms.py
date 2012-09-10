@@ -292,7 +292,11 @@ class GenerateErrorForm(happyforms.Form):
                 pass
             raise IOError('request data read error')
         elif error == 'metlog_statsd':
-            settings.METLOG.incr(name=LOGGER_NAME)
+            settings.METLOG.incr(name=LOGGER_NAME,
+                    fields={'z.admin': 'zadmin.generate-error',
+                        'z.admin-button': 'metlog_statsd'}
+                    )
         elif error == 'metlog_json':
             settings.METLOG.metlog(type="metlog_json",
-                    fields={'foo': 'bar', 'secret': 42})
+                    fields={'z.admin': 'zadmin.generate-error',
+                        'z.admin-button': 'metlog_json'})

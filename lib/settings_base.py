@@ -302,8 +302,8 @@ def JINJA_CONFIG():
 
 MIDDLEWARE_CLASSES = (
     # AMO URL middleware comes first so everyone else sees nice URLs.
-    'django_statsd.middleware.GraphiteRequestTimingMiddleware',
-    'django_statsd.middleware.GraphiteMiddleware',
+    'django_metlog.middleware.GraphiteRequestTimingMiddleware',
+    'django_metlog.middleware.GraphiteMiddleware',
     'amo.middleware.LocaleAndAppURLMiddleware',
     # Mobile detection should happen in Zeus.
     'mobility.middleware.DetectMobileMiddleware',
@@ -402,7 +402,7 @@ INSTALLED_APPS = (
 
     # Has to load after auth
     'django_browserid',
-    'django_statsd',
+    'django_metlog',
     'radagast',
 )
 
@@ -1387,9 +1387,6 @@ SEND_REAL_EMAIL = False
 STATSD_HOST = 'localhost'
 STATSD_PORT = 8125
 STATSD_PREFIX = 'amo'
-
-# The django statsd client to use, see django-statsd for more.
-STATSD_CLIENT = 'django_statsd.clients.normal'
 
 GRAPHITE_HOST = 'localhost'
 GRAPHITE_PORT = 2003

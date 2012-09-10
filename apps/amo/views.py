@@ -12,8 +12,7 @@ from django.views.decorators.http import require_POST
 import commonware.log
 import jingo
 import waffle
-from django_statsd.views import record as django_statsd_record
-from django_statsd.clients import statsd
+from django_metlog.views import record as django_metlog_record
 
 import amo
 import api
@@ -23,14 +22,16 @@ from amo.utils import log_cef
 from amo.context_processors import get_collect_timings
 from . import monitors
 
+metlog = settings.METLOG
 log = commonware.log.getLogger('z.amo')
 monitor_log = commonware.log.getLogger('z.monitor')
 jp_log = commonware.log.getLogger('z.jp.repack')
 
-flash_re = re.compile(r'^(Win|(PPC|Intel) Mac OS X|Linux.+i\d86)|SunOs', re.IGNORECASE)
-quicktime_re = re.compile(r'^(application/(sdp|x-(mpeg|rtsp|sdp))|audio/(3gpp(2)?|AMR|aiff|basic|mid(i)?|mp4|mpeg|vnd\.qcelp|wav|x-(aiff|m4(a|b|p)|midi|mpeg|wav))|image/(pict|png|tiff|x-(macpaint|pict|png|quicktime|sgi|targa|tiff))|video/(3gpp(2)?|flc|mp4|mpeg|quicktime|sd-video|x-mpeg))$')
-java_re = re.compile(r'^application/x-java-((applet|bean)(;jpi-version=1\.5|;version=(1\.(1(\.[1-3])?|(2|4)(\.[1-2])?|3(\.1)?|5)))?|vm)$')
-wmp_re = re.compile(r'^(application/(asx|x-(mplayer2|ms-wmp))|video/x-ms-(asf(-plugin)?|wm(p|v|x)?|wvx)|audio/x-ms-w(ax|ma))$')
+flash_re = re.compile(r'^(Win|(PPC|Intel) Mac OS X|Linux.+i\d86)|SunOs',
+        re.IGNORECASE)
+quicktime_re = re.compile(r'^(application/(sdp|x-(mpeg|rtsp|sdp))|audio/(3gpp(2)?|AMR|aiff|basic|mid(i)?|mp4|mpeg|vnd\.qcelp|wav|x-(aiff|m4(a|b|p)|midi|mpeg|wav))|image/(pict|png|tiff|x-(macpaint|pict|png|quicktime|sgi|targa|tiff))|video/(3gpp(2)?|flc|mp4|mpeg|quicktime|sd-video|x-mpeg))$')  # NOQA
+java_re = re.compile(r'^application/x-java-((applet|bean)(;jpi-version=1\.5|;version=(1\.(1(\.[1-3])?|(2|4)(\.[1-2])?|3(\.1)?|5)))?|vm)$')  # NOQA
+wmp_re = re.compile(r'^(application/(asx|x-(mplayer2|ms-wmp))|video/x-ms-(asf(-plugin)?|wm(p|v|x)?|wvx)|audio/x-ms-w(ax|ma))$')  # NOQA
 
 
 @never_cache
@@ -44,7 +45,7 @@ def monitor(request, format=None):
     checks = ['memcache', 'libraries', 'elastic', 'path', 'redis', 'signer']
 
     for check in checks:
-        with statsd.timer('monitor.%s' % check) as timer:
+        with metlog.timer('monitor.%s' % check) as timer:
             status, result = getattr(monitors, check)()
         status_summary[check] = status
         results['%s_results' % check] = result
@@ -155,7 +156,7 @@ def record(request):
     # The rate limiting is done up on the client, but if things go wrong
     # we can just turn the percentage down to zero.
     if get_collect_timings():
-        return django_statsd_record(request)
+        return django_metlog_record(request)
     return http.HttpResponseForbidden()
 
 

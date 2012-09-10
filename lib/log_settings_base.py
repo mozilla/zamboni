@@ -3,7 +3,7 @@ import logging.handlers
 
 from django.conf import settings
 
-from raven.handlers.logging import SentryHandler
+from .metlog_shim import MetlogTastypieHandler
 
 import commonware.log
 import dictconfig
@@ -59,7 +59,7 @@ handlers = {
     },
     'statsd': {
         'level': 'ERROR',
-        'class': 'django_statsd.loggers.errors.StatsdHandler',
+        'class': 'django_metlog.loggers.errors.StatsdHandler',
     },
     'errortype_syslog': {
         'class': 'lib.misc.admin_log.ErrorSyslogHandler',
@@ -114,7 +114,5 @@ def log_configure():
 
     dictconfig.dictConfig(cfg)
 
-    # logging.getLogger() accesses a singleton, this just binds
-    # in the SentryHandler to error level messages
     tastypie = logging.getLogger('django.request.tastypie')
-    tastypie.addHandler(SentryHandler())
+    tastypie.addHandler(MetlogTastypieHandler(settings.METLOG))

@@ -5,12 +5,12 @@ import tempfile
 
 from django.conf import settings
 
-from django_statsd.clients import statsd
 from tower import ugettext as _
 
 from .utils import check_output, subprocess, VideoBase
 
 
+metlog = settings.METLOG
 log = logging.getLogger('z.video')
 
 format_re = re.compile('TOTEM_INFO_VIDEO_CODEC=([\w]+)')
@@ -21,7 +21,7 @@ class Video(VideoBase):
     name = settings.TOTEM_BINARIES
 
     def _call_indexer(self):
-        with statsd.timer('video.totem.meta'):
+        with metlog.timer('video.totem.meta'):
             args = [self.name['indexer'],
                     self.filename]
             if not os.path.exists(self.filename):
@@ -38,7 +38,7 @@ class Video(VideoBase):
         return res
 
     def _call_thumbnailer(self, timepoint, destination, size):
-        with statsd.timer('video.totem.screenshot'):
+        with metlog.timer('video.totem.screenshot'):
             args = [self.name['thumbnailer'],
                     '-t', timepoint,  # Start at this point.
                     '-s', size,  # This can only be one of the sizes.

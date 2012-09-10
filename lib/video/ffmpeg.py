@@ -4,12 +4,12 @@ import tempfile
 
 from django.conf import settings
 
-from django_statsd.clients import statsd
 from tower import ugettext as _
 
 from .utils import check_output, subprocess, VideoBase
 
 
+metlog = settings.METLOG
 log = logging.getLogger('z.video')
 
 formats_re = [
@@ -25,7 +25,7 @@ class Video(VideoBase):
     name = settings.FFMPEG_BINARY
 
     def _call(self, note, catch_error, *args):
-        with statsd.timer('video.ffmpeg.%s' % note):
+        with metlog.timer('video.ffmpeg.%s' % note):
             args = [self.name,
                     '-y',  # Don't prompt for overwrite of file
                     '-i', self.filename] + list(args)

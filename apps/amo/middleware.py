@@ -20,11 +20,13 @@ import lxml.html
 import MySQLdb as mysql
 import tower
 import jingo
-from django_statsd.clients import statsd
 
 import amo
 from . import urlresolvers
 from .helpers import urlparams
+
+
+metlog = settings.METLOG
 
 
 class LocaleAndAppURLMiddleware(object):
@@ -180,7 +182,7 @@ class LazyPjaxMiddleware(object):
             response.status_code == 200 and
             'html' in response.get('content-type', '').lower()):
             # TODO(Kumar) cache this.
-            with statsd.timer('pjax.parse'):
+            with metlog.timer('pjax.parse'):
                 tree = lxml.html.document_fromstring(response.content)
                 # HTML is encoded as ascii with entity refs for non-ascii.
                 html = []

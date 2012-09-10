@@ -21,7 +21,6 @@ from django.utils.http import urlencode
 from appvalidator import validate_app, validate_packaged_app
 from celery_tasktree import task_with_callbacks
 from celeryutils import task
-from django_statsd.clients import statsd
 from PIL import Image
 from tower import ugettext as _
 
@@ -37,6 +36,7 @@ from mkt.constants import APP_IMAGE_SIZES
 from mkt.webapps.models import AddonExcludedRegion, ImageAsset, Webapp
 
 
+metlog = settings.METLOG
 log = logging.getLogger('z.mkt.developers.task')
 
 
@@ -82,19 +82,19 @@ def file_validator(file_id, **kw):
 def run_validator(file_path):
     """A pre-configured wrapper around the app validator."""
 
-    with statsd.timer('mkt.developers.validator'):
+    with metlog.timer('mkt.developers.validator'):
         is_packaged = zipfile.is_zipfile(file_path)
         if is_packaged:
             log.info(u'Running `validate_packaged_app` for path: %s'
                      % (file_path))
-            with statsd.timer('mkt.developers.validate_packaged_app'):
+            with metlog.timer('mkt.developers.validate_packaged_app'):
                 return validate_packaged_app(file_path,
                     market_urls=settings.VALIDATOR_IAF_URLS,
                     timeout=settings.VALIDATOR_TIMEOUT,
                     spidermonkey=settings.SPIDERMONKEY)
         else:
             log.info(u'Running `validate_app` for path: %s' % (file_path))
-            with statsd.timer('mkt.developers.validate_app'):
+            with metlog.timer('mkt.developers.validate_app'):
                 return validate_app(storage.open(file_path).read(),
                     market_urls=settings.VALIDATOR_IAF_URLS)
 

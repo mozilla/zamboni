@@ -1,8 +1,11 @@
 import logging
 from operator import itemgetter
 
+from django.conf import settings
+
 import elasticutils.contrib.django as elasticutils
-from django_statsd.clients import statsd
+
+metlog = settings.METLOG
 
 
 log = logging.getLogger('z.es')
@@ -194,13 +197,13 @@ class ES(object):
         qs = self._build_query()
         es = elasticutils.get_es()
         try:
-            with statsd.timer('search.es.timer') as timer:
+            with metlog.timer('search.es.timer') as timer:
                 hits = es.search(qs, self.index, self.type._meta.db_table)
         except Exception:
             log.error(qs)
             raise
-        statsd.timing('search.es.took', hits['took'])
-        log.debug('[%s] [%s] %s' % (hits['took'], timer.ms, qs))
+        metlog.timer_send('search.es.took', hits['took'])
+        log.debug('[%s] [%s] %s' % (hits['took'], timer.result, qs))
         return hits
 
     def __iter__(self):

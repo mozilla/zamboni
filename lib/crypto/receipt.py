@@ -2,13 +2,13 @@ import json
 import urllib2
 
 from django.conf import settings
-from django_statsd.clients import statsd
 
 import commonware.log
 
 import jwt
 
 
+metlog = settings.METLOG
 log = commonware.log.getLogger('z.services')
 
 
@@ -38,7 +38,7 @@ def sign(receipt):
     request = urllib2.Request(destination, data, headers)
 
     try:
-        with statsd.timer('services.sign'):
+        with metlog.timer('services.sign'):
             response = urllib2.urlopen(request, timeout=timeout)
     except urllib2.HTTPError, error:
         # Will occur when a 3xx or greater code is returned

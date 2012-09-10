@@ -1,5 +1,4 @@
 # -*- coding: utf-8 -*-
-from datetime import date
 from decimal import Decimal, InvalidOperation
 import urllib
 import urlparse
@@ -9,7 +8,6 @@ from django.conf import settings
 from django.utils.http import urlquote
 
 import commonware.log
-from django_statsd.clients import statsd
 from paypalx.getPermissionsAuthHeader import getAuthHeader as get_auth_header
 import requests
 
@@ -18,6 +16,9 @@ from amo.helpers import absolutify, urlparams
 from amo.urlresolvers import reverse
 from amo.utils import log_cef
 from tower import ugettext as _
+
+
+metlog = settings.METLOG
 
 
 class PaypalError(Exception):
@@ -189,7 +190,7 @@ def get_paykey(data):
         paypal_data['memo'] = data['memo']
 
     try:
-        with statsd.timer('paypal.paykey.retrieval'):
+        with metlog.timer('paypal.paykey.retrieval'):
             response = _call(settings.PAYPAL_PAY_URL + 'Pay', paypal_data,
                              ip=data['ip'])
     except (CurrencyError, PreApprovalError), e:
@@ -207,7 +208,7 @@ def get_paykey(data):
         paypal_data['currencyCode'] = 'USD'
         paypal_data.update(add_receivers(*receivers))
         # If this fails, we won't try again, just fail.
-        with statsd.timer('paypal.paykey.retrieval'):
+        with metlog.timer('paypal.paykey.retrieval'):
             response = _call(settings.PAYPAL_PAY_URL + 'Pay', paypal_data,
                              ip=data['ip'])
 
@@ -219,7 +220,7 @@ def check_purchase(paykey):
     When a purchase is complete checks paypal that the purchase has gone
     through.
     """
-    with statsd.timer('paypal.payment.details'):
+    with metlog.timer('paypal.payment.details'):
         try:
             response = _call(settings.PAYPAL_PAY_URL + 'PaymentDetails',
                              {'payKey': paykey})
@@ -241,7 +242,7 @@ def refund(paykey):
     """
     OK_STATUSES = ['REFUNDED', 'REFUNDED_PENDING',
                    'ALREADY_REVERSED_OR_REFUNDED']
-    with statsd.timer('paypal.payment.refund'):
+    with metlog.timer('paypal.payment.refund'):
         try:
             response = _call(settings.PAYPAL_PAY_URL + 'Refund',
                              {'payKey': paykey})
@@ -291,7 +292,7 @@ def get_personal_data(token):
     """
     def call(api, data):
         try:
-            with statsd.timer('paypal.get.personal'):
+            with metlog.timer('paypal.get.personal'):
                 r = _call(settings.PAYPAL_PERMISSIONS_URL + api, data,
                           token=token)
         except PaypalError, error:
@@ -343,7 +344,7 @@ def check_permission(token, permissions):
     paypal_log.debug('Checking refund permission for token: %s..'
                      % token[:10])
     try:
-        with statsd.timer('paypal.permissions.refund'):
+        with metlog.timer('paypal.permissions.refund'):
             r = _call(settings.PAYPAL_PERMISSIONS_URL + 'GetPermissions',
                       {'token': urlparse.parse_qs(token)['token']})
     except PaypalError, error:
@@ -371,7 +372,7 @@ def get_permission_url(addon, dest, scope):
 
     paypal_log.debug('Getting refund permission URL for addon: %s' % addon.pk)
 
-    with statsd.timer('paypal.permissions.url'):
+    with metlog.timer('paypal.permissions.url'):
         url = urlparams(addon.get_dev_url('acquire_refund_permission'),
                         dest=dest)
         try:
@@ -400,7 +401,7 @@ def get_permissions_token(request_token, verification_code):
     Send request for permissions token, after user has granted the
     requested permissions via the PayPal page we redirected them to.
     """
-    with statsd.timer('paypal.permissions.token'):
+    with metlog.timer('paypal.permissions.token'):
         r = _call(settings.PAYPAL_PERMISSIONS_URL + 'GetAccessToken',
                   {'token': request_token, 'verifier': verification_code})
     return urllib.urlencode({'token': r['token'], 'secret': r['tokenSecret']})
@@ -426,7 +427,7 @@ def get_preapproval_key(data):
             'paymentPeriod': 'DAILY',
         })
 
-    with statsd.timer('paypal.preapproval.token'):
+    with metlog.timer('paypal.preapproval.token'):
         response = _call(settings.PAYPAL_PAY_URL + 'Preapproval', paypal_data,
                          ip=data.get('ip'))
 

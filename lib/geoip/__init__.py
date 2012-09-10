@@ -1,9 +1,11 @@
 import json
 import logging
 import socket
-from statsd import statsd
 
 from mkt import regions
+from django.conf import settings
+
+metlog = settings.METLOG
 
 
 class GeoIP:
@@ -37,7 +39,7 @@ class GeoIP:
         gsocket = sock.socket(socket.AF_INET, socket.SOCK_STREAM)
         gsocket.settimeout(self.timeout)
         gsocket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-        with statsd.timer('z.geoip'):
+        with metlog.timer('z.geoip'):
             try:
                 gsocket.connect((self.host, self.port))
                 # Remember, we're using a timeout, so don't call makefile()!

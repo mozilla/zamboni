@@ -8,7 +8,6 @@ from django.core.cache import cache
 from django.views.decorators.csrf import csrf_exempt
 
 import commonware.log
-from django_statsd.clients import statsd
 import phpserialize as php
 import requests
 import waffle
@@ -20,6 +19,7 @@ from paypal import paypal_log_cef
 from stats.db import StatsDictField
 from stats.models import Contribution, ContributionError, SubscriptionEvent
 
+metlog = settings.METLOG
 paypal_log = commonware.log.getLogger('z.paypal')
 
 
@@ -164,7 +164,7 @@ def _paypal(request):
     # Check that the request is valid and coming from PayPal.
     # The order of the params has to match the original request.
     data = u'cmd=_notify-validate&' + raw
-    with statsd.timer('paypal.validate-ipn'):
+    with metlog.timer('paypal.validate-ipn'):
         paypal_response = requests.post(settings.PAYPAL_CGI_URL, data,
                                         verify=True,
                                         cert=settings.PAYPAL_CERT)

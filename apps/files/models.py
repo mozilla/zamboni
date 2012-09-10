@@ -20,7 +20,8 @@ from django.template.defaultfilters import slugify
 from django.utils.encoding import smart_str
 
 import commonware
-from django_statsd.clients import statsd
+
+
 from uuidfield.fields import UUIDField
 import waffle
 
@@ -35,6 +36,7 @@ import devhub.signals
 from files.utils import RDF, SafeUnzip
 from versions.compare import version_int as vint
 
+metlog = settings.METLOG
 log = commonware.log.getLogger('z.files')
 
 # Acceptable extensions.
@@ -402,7 +404,7 @@ class File(amo.models.OnChangeMixin, amo.models.ModelBase):
         end = time.time() - start
         log.info('Extracted localepicker file: %s in %.2fs' %
                  (self.pk, end))
-        statsd.timing('files.extract.localepicker', (end * 1000))
+        metlog.timer_send('files.extract.localepicker', (end * 1000))
         return res
 
     def watermark_install_rdf(self, user):
@@ -467,7 +469,7 @@ class File(amo.models.OnChangeMixin, amo.models.ModelBase):
                     os.utime(dest, None)
                     return dest
 
-            with statsd.timer('marketplace.watermark'):
+            with metlog.timer('marketplace.watermark'):
                 log.info('Starting watermarking of: %s for %s' %
                          (self.pk, user.pk))
                 data = self.watermark_install_rdf(user)

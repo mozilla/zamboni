@@ -12,6 +12,7 @@ from amo.utils import urlparams
 from amo.urlresolvers import reverse
 
 from addons.models import Addon, AddonCategory, Category
+from metlog.config import client_from_dict_config
 from users.models import UserProfile
 
 from mkt.webapps.models import Webapp
@@ -37,7 +38,10 @@ class TestGenerateError(amo.tests.TestCase):
 
     def setUp(self):
         self.client.login(username='admin@mozilla.com', password='password')
+        from lib.settings_base import METLOG_CONF
+        METLOG_CONF['sender']['class'] = 'metlog.senders.DebugCaptureSender'
         self.metlog = settings.METLOG
+        self.metlog = client_from_dict_config(METLOG_CONF, self.metlog)
         self.metlog.sender.msgs.clear()
 
     def test_metlog_statsd(self):
@@ -54,6 +58,8 @@ class TestGenerateError(amo.tests.TestCase):
         eq_(msg['type'], 'counter')
         eq_(msg['fields']['rate'], 1.0)
         eq_(msg['fields']['name'], 'z.zadmin')
+        eq_(msg['fields']['z.admin'], 'zadmin.generate-error')
+        eq_(msg['fields']['z.admin-button'], 'metlog_statsd')
 
     def test_metlog_json(self):
         self.url = reverse('zadmin.generate-error')
@@ -65,8 +71,8 @@ class TestGenerateError(amo.tests.TestCase):
 
         eq_(msg['type'], 'metlog_json')
         eq_(msg['logger'], 'zamboni')
-        eq_(msg['fields']['foo'], 'bar')
-        eq_(msg['fields']['secret'], 42)
+        eq_(msg['fields']['z.admin'], 'zadmin.generate-error')
+        eq_(msg['fields']['z.admin-button'], 'metlog_json')
 
 
 class TestFeaturedApps(amo.tests.TestCase):

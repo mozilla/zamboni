@@ -5,7 +5,6 @@ from urlparse import urlparse
 from django import http
 from django.conf import settings
 from django.core.exceptions import SuspiciousOperation
-from django.core.urlresolvers import NoReverseMatch
 from django.db import IntegrityError, transaction
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect
@@ -23,7 +22,6 @@ from django_browserid.auth import BrowserIDBackend
 from waffle.decorators import waffle_flag, waffle_switch
 
 import commonware.log
-from django_statsd.clients import statsd
 import jingo
 from radagast.wizard import Wizard
 from tower import ugettext as _, ugettext_lazy as _lazy
@@ -59,6 +57,7 @@ from . import forms
 from .utils import EmailResetCode, UnsubscribeCode, autocreate_username
 import tasks
 
+metlog = settings.METLOG
 log = commonware.log.getLogger('z.users')
 paypal_log = commonware.log.getLogger('z.paypal')
 
@@ -356,7 +355,7 @@ def browserid_login(request):
     if waffle.switch_is_active('browserid-login'):
         if request.user.is_authenticated():
             return http.HttpResponse(status=200)
-        with statsd.timer('auth.browserid.verify'):
+        with metlog.timer('auth.browserid.verify'):
             profile, msg = browserid_authenticate(
                 request,
                 assertion=request.POST['assertion'])
