@@ -16,8 +16,7 @@ from utils import log_configure
 import settings_local as settings
 setup_environ(settings)
 
-# This has to be imported after the settings so statsd knows where to log to.
-from statsd import statsd
+metlog = settings.METLOG
 
 # Go configure the log.
 log_configure()
@@ -371,7 +370,7 @@ def log_exception(data):
 def application(environ, start_response):
     status = '200 OK'
 
-    with statsd.timer('services.pfs'):
+    with metlog.timer('services.pfs'):
         data = dict(parse_qsl(environ['QUERY_STRING']))
         try:
             output = get_output(data)

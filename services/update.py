@@ -15,13 +15,13 @@ from django.utils.http import urlencode
 
 import settings_local as settings
 setup_environ(settings)
-# This has to be imported after the settings so statsd knows where to log to.
-from statsd import statsd
+
+metlog = settings.METLOG
 
 try:
     from compare import version_int
 except ImportError:
-    from apps.versions.compare import version_int
+    from apps.versions.compare import version_int  # NOQA
 
 from constants import applications, base
 from utils import (get_mirror, log_configure, APP_GUIDS, PLATFORMS,
@@ -354,7 +354,7 @@ def log_exception(data):
 
 def application(environ, start_response):
     status = '200 OK'
-    with statsd.timer('services.update'):
+    with metlog.timer('services.update'):
         data = dict(parse_qsl(environ['QUERY_STRING']))
         compat_mode = data.pop('compatMode', 'strict')
         try:
