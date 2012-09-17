@@ -19,9 +19,11 @@ from lib.crypto.receipt import sign
 from lib.cef_loggers import receipt_cef
 
 # This has to be imported after the settings (utils).
-import receipts  # used for patching in the tests
+import receipts  # NOQA  
+                 # used for patching in the tests
 from receipts import certs
-from statsd import statsd
+
+metlog = settings.METLOG
 
 
 class VerificationError(Exception):
@@ -190,7 +192,7 @@ def decode_receipt(receipt):
     Cracks the receipt using the private key. This will probably change
     to using the cert at some point, especially when we get the HSM.
     """
-    with statsd.timer('services.decode'):
+    with metlog.timer('services.decode'):
         if settings.SIGNING_SERVER_ACTIVE:
             verifier = certs.ReceiptVerifier()
             try:
@@ -214,7 +216,7 @@ id_re = re.compile('/verify/(?P<addon_id>\d+)$')
 
 def application(environ, start_response):
     status = '200 OK'
-    with statsd.timer('services.verify'):
+    with metlog.timer('services.verify'):
 
         data = environ['wsgi.input'].read()
         try:

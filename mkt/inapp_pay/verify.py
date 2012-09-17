@@ -8,13 +8,15 @@ from django import forms
 from django.conf import settings
 
 import jwt
-from statsd import statsd
 
 import amo
 from market.models import Price
 
 from .forms import PaymentForm, ContributionForm
 from .models import InappConfig
+
+
+metlog = settings.METLOG
 
 
 class InappPaymentError(Exception):
@@ -102,7 +104,7 @@ def verify_request(signed_request):
     app_req['_config'] = cfg
 
     try:
-        with statsd.timer('inapp_pay.verify'):
+        with metlog.timer('inapp_pay.verify'):
             jwt.decode(signed_request, cfg.get_private_key(), verify=True)
     except jwt.DecodeError, exc:
         _re_raise_as(RequestVerificationError,
