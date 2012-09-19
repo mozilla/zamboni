@@ -26,7 +26,9 @@ function gotVerifiedEmail(assertion, redirectTo, domContext) {
             data: {
                 'assertion': assertion
             },
-            success: browserIDRedirect(redirectTo),
+            success: function() {
+                window.location = redirectTo;
+                },
             error: function(jqXHR, textStatus, errorThrown) {
                 if (jqXHR.status == 400) {
                     displayErrBox(gettext('Admins and editors must ' +
@@ -48,6 +50,7 @@ function gotVerifiedEmail(assertion, redirectTo, domContext) {
         return null;
     };
 }
+
 function initBrowserID(win, ctx) {
     // Initialize BrowserID login.
     var toArg = win.location.href.split('?to=')[1],
@@ -62,26 +65,61 @@ function initBrowserID(win, ctx) {
         to = win.location.href;
     }
 
-    $(ctx || win).delegate('.browserid-login', 'click', function(e) {
-        var $el = $(this),
-            // If there's a data-event on the login button, fire that event
-            // instead of redirecting the browser.
-            event = $el.attr('data-event'),
-            redirectTo = event ? {'fire': event, 'on': $el} : to;
-
-        e.preventDefault();
-        $el.addClass('loading-submit');
-        $('.primary .notification-box', ctx).remove();
+    if (navigator.id) {
         navigator.id.watch({
             onlogin: function(assertion) {
-                gotVerifiedEmail(assertion, redirectTo);
+                // onlogin gets called frequently. Only take action if there's
+                // a target defined on the page.
+                if ($('.browserId-target').length) {
+                    var $el = $('.browserId-target'),
+                        event = $el.attr('data-event'),
+                        redirectTo = event ? {'fire': event, 'on': $el} : to;
+                    $el.removeClass('browserId-target');
+                    gotVerifiedEmail(assertion, redirectTo);
+                }
             },
             onlogout: function() {
                 // even if no action, this must be included.
             }
         });
-    });
+        $(ctx || win).delegate('.browserid-login', 'click', _pd(function(e) {
+            var $el = $(this),
+                // If there's a data-event on the login button, fire that event
+                // instead of redirecting the browser.
+                event = $el.attr('data-event'),
+                redirectTo = event ? {'fire': event, 'on': $el} : to;
+            $el.addClass('loading-submit browserId-target').attr('data-event', event);
+            $('.primary .notification-box', ctx).remove();
+            navigator.id.request();
+        }));
+
+        $(ctx || win).delegate('.logout', 'click', function(e) {
+            navigator.id.logout();
+        });
+        console.debug('browserid_support loaded...');
+        //activate browerid links.
+        $('.browserid-login').css('visibility', 'visible');
+        $('#browserid-login').css('visibility', 'visible');
+    }
+    else
+    {
+        console.error('bid not loaded');
+    }
+
 }
 
-$(document).ready(function () {initBrowserID(window);});
+function waitForBid(){
+    // BrowserID may not be completely loaded at pageReady, which can cause
+    // issues with users trying to log in.
+    if(navigator.id) {
+        if (window.bidtid) {
+            clearTimeout(window.bidtid);
+        }
+        initBrowserID(window);
+    } else {
+        console.debug('BID library not loaded. waiting...');
+        window.bidtid = setTimeout(waitForBid, 500);
+    }
+}
 
+$(document).ready(function () {waitForBid();});
