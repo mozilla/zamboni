@@ -759,6 +759,7 @@ class TestEditMedia(TestEdit):
         assert not result['icons']
 
     def test_preview_status_works(self):
+        self.webapp.previews.all().delete()
         self.setup_image_status()
         result = json.loads(self.client.get(self.url).content)
         assert result['previews']
@@ -866,14 +867,16 @@ class TestEditMedia(TestEdit):
     def test_edit_preview_video_add(self, resize_video):
         Switch.objects.create(name='video-upload', active=True)
         self.preview_video_add()
-        eq_(str(self.get_webapp().previews.all()[0].caption), 'hi')
+        index = self.get_webapp().previews.count() - 1
+        eq_(str(self.get_webapp().previews.all()[index].caption), 'hi')
 
     def test_edit_preview_video_add_switch_off(self):
         self.assertRaises(AssertionError, self.preview_video_add)
 
     def test_edit_preview_add(self):
         self.preview_add()
-        eq_(str(self.get_webapp().previews.all()[0].caption), 'hi')
+        index = self.get_webapp().previews.count() - 1
+        eq_(str(self.get_webapp().previews.all()[index].caption), 'hi')
 
     def imageasset_set(self, id=0):
         # Generate the proper form: a blank preview entry (that won't get
@@ -899,6 +902,8 @@ class TestEditMedia(TestEdit):
         eq_(assets_before + 2, ImageAsset.objects.count())
 
     def test_edit_preview_edit(self):
+        previews = self.get_webapp().previews
+        previous_count = previews.count()
         self.preview_add()
         preview = self.get_webapp().previews.all()[0]
         edited = {'caption': 'bye',
@@ -911,9 +916,8 @@ class TestEditMedia(TestEdit):
 
         self.client.post(self.edit_url, data_formset)
 
-        previews = self.get_webapp().previews
         eq_(str(previews.all()[0].caption), 'bye')
-        eq_(previews.count(), 1)
+        eq_(previews.count(), previous_count + 1)
 
     def test_edit_imageasset_edit(self):
         self.preview_add()
@@ -924,9 +928,10 @@ class TestEditMedia(TestEdit):
         eq_(assets_before, ImageAsset.objects.count())
 
     def test_edit_preview_reorder(self):
+        next_index = self.get_webapp().previews.count()
         self.preview_add(3)
 
-        previews = self.get_webapp().previews.all()
+        previews = self.get_webapp().previews.all()[next_index:]
 
         base = dict(upload_hash='xxx', file_upload=None)
 
@@ -947,14 +952,16 @@ class TestEditMedia(TestEdit):
         self.client.post(self.edit_url, data_formset)
 
         # They should come out "first", "second", "third".
-        eq_(self.get_webapp().previews.all()[0].caption, 'first')
-        eq_(self.get_webapp().previews.all()[1].caption, 'second')
-        eq_(self.get_webapp().previews.all()[2].caption, 'third')
+        previews = self.get_webapp().previews.all()[next_index:]
+        eq_(previews[0].caption, 'first')
+        eq_(previews[1].caption, 'second')
+        eq_(previews[2].caption, 'third')
 
     def test_edit_preview_delete(self):
+        before_test_count = self.get_webapp().previews.count()
         self.preview_add()
         self.preview_add()
-        orig_previews = self.get_webapp().previews.all()
+        orig_previews = self.get_webapp().previews.all()[before_test_count:]
 
         # Delete second preview. Keep the first.
         edited = {'DELETE': 'checked',
@@ -972,16 +979,19 @@ class TestEditMedia(TestEdit):
         self.assertNoFormErrors(r)
 
         # First one should still be there.
-        eq_(list(self.get_webapp().previews.all()), [orig_previews[0]])
+        eq_(list(self.get_webapp().previews.all()[before_test_count:]),
+            [orig_previews[0]])
 
     def test_edit_preview_add_another(self):
+        before = self.get_webapp().previews.count()
         self.preview_add()
         self.preview_add()
-        eq_(self.get_webapp().previews.count(), 2)
+        eq_(self.get_webapp().previews.count(), before + 2)
 
     def test_edit_preview_add_two(self):
+        before = self.get_webapp().previews.count()
         self.preview_add(2)
-        eq_(self.get_webapp().previews.count(), 2)
+        eq_(self.get_webapp().previews.count(), before + 2)
 
     def test_screenshot_required(self):
         r = self.client.post(self.edit_url, self.formset_media())
@@ -1614,12 +1624,12 @@ class TestPromoUpload(TestAdmin):
         self.client.post(self.edit_url, data)
 
     def test_add(self):
+        webapp = self.get_webapp()
+        previous_count = webapp.previews.count()
         self.post()
 
-        webapp = self.get_webapp()
-
-        eq_(webapp.previews.count(), 1)
-        eq_(list(webapp.get_previews()), [])
+        eq_(webapp.previews.count(), previous_count + 1)
+        eq_(len(webapp.get_previews()), previous_count)
 
         promo = webapp.get_promo()
         eq_(promo.caption, '__promo__')

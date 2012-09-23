@@ -588,6 +588,8 @@ class TestDetails(TestSubmit):
 
     def test_screenshot(self):
         self._step()
+        ad = Addon.objects.get(pk=self.webapp.pk)
+        previous_count = ad.previews.all().count()
         im_hash = self.upload_preview()
         data = self.get_dict()
         data.update(self.preview_formset({
@@ -597,7 +599,7 @@ class TestDetails(TestSubmit):
         rp = self.client.post(self.url, data)
         eq_(rp.status_code, 302)
         ad = Addon.objects.get(pk=self.webapp.pk)
-        eq_(ad.previews.all().count(), 1)
+        eq_(ad.previews.all().count(), previous_count + 1)
 
     def test_icon(self):
         self._step()
