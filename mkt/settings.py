@@ -361,10 +361,9 @@ MINIFY_MOZMARKET = True
 # This flag overrides the GeoIP server functions and will force the
 # return of the GEOIP_DEFAULT_VAL
 GEOIP_NOOP = 1
-GEOIP_HOST = 'localhost'
-GEOIP_PORT = '5309'
+import pdb; pdb.set_trace()
+GEOIP_PATH = os.path.join(MEDIA_ROOT, 'geoip')
 GEOIP_DEFAULT_VAL = 'us'
-GEOIP_DEFAULT_TIMEOUT = .2
 
 # A smaller range of languages for the Marketplace.
 AMO_LANGUAGES = ('en-US', 'es', 'pt-BR')

@@ -1,5 +1,3 @@
-import socket
-
 from django.conf import settings
 
 import mock
@@ -357,23 +355,6 @@ class TestRegionMiddleware(MiddlewareCase):
     @mock.patch.object(settings, 'GEOIP_DEFAULT_VAL', 'us')
     def test_geoip_missing_lang(self):
         """ Test for US region """
-        r = self.client.get('/', REMOTE_ADDR='mozilla.com')
-        eq_(r.cookies['region'].value, 'us')
-
-    @mock.patch.object(settings, 'GEOIP_DEFAULT_VAL', 'us')
-    @mock.patch('socket.socket')
-    def test_geoip_down(self, mock_socket):
-        """ Test that we fail gracefully if the GeoIP server is down. """
-        mock_socket.connect.side_effect = IOError
-        r = self.client.get('/', REMOTE_ADDR='mozilla.com')
-        eq_(r.cookies['region'].value, 'us')
-
-    @mock.patch.object(settings, 'GEOIP_DEFAULT_VAL', 'us')
-    @mock.patch('socket.socket')
-    def test_geoip_timeout(self, mock_socket):
-        """ Test that we fail gracefully if the GeoIP server times out. """
-        mock_socket.return_value.connect.return_value = True
-        mock_socket.return_value.send.side_effect = socket.timeout
         r = self.client.get('/', REMOTE_ADDR='mozilla.com')
         eq_(r.cookies['region'].value, 'us')
 

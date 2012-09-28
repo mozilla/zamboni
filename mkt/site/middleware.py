@@ -4,6 +4,7 @@ from django import http
 from django.conf import settings
 from django.http import SimpleCookie, HttpRequest
 from django.utils.cache import patch_vary_headers
+from django.contrib.gis.geoip import GeoIP
 
 import tower
 
@@ -12,7 +13,6 @@ from amo.urlresolvers import lang_from_accept_header, Prefixer
 from amo.utils import urlparams
 
 import mkt
-from lib.geoip import GeoIP
 
 
 def _set_cookie(self, key, value='', max_age=None, expires=None, path='/',
@@ -169,7 +169,7 @@ class RegionMiddleware(object):
     """Figure out the user's region and store it in a cookie."""
 
     def __init__(self):
-        self.geoip = GeoIP(settings)
+        self.geoip = GeoIP()
 
     def process_request(self, request):
         regions = mkt.regions.REGIONS_DICT
@@ -198,7 +198,17 @@ class RegionMiddleware(object):
             # valid region, try from the IP
             if (request.LANG.lower() not in
                 request.META.get('HTTP_ACCEPT_LANGUAGE', '').lower()):
-                ip_reg = self.geoip.lookup(request.META.get('REMOTE_ADDR'))
+                if not (getattr(settings, 'GEOIP_NOOP', True)):
+                    try:
+                        country = self.geoip.country(
+                                request.meta.get('HTTP_REMOTE_ADDR'))
+                        ip_reg = country['country_code'].lower()
+
+                    except Exception, e:
+                        #logger.error('Locator returned exception %s' % str(e))
+                        ip_reg = getattr(settings, 'GEOIP_DEFAULT_VAL', 'us')
+                else:
+                    ip_reg = getattr(settings, 'GEOIP_DEFAULT_VAL', 'us')
                 for name, region in choices:
                     if ip_reg == name:
                         reg = region.slug
