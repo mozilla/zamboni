@@ -14,6 +14,7 @@ from django.contrib.auth.tokens import default_token_generator
 from django.template import Context, loader
 from django.utils.datastructures import SortedDict
 from django.views.decorators.cache import never_cache
+from django.views.decorators.csrf import csrf_exempt
 from django.utils.decorators import method_decorator
 from django.utils.encoding import smart_str
 from django.utils.http import base36_to_int
@@ -26,7 +27,7 @@ from django_statsd.clients import statsd
 import jingo
 from radagast.wizard import Wizard
 from tower import ugettext as _, ugettext_lazy as _lazy
-from session_csrf import anonymous_csrf, anonymous_csrf_exempt, csrf_exempt
+from session_csrf import anonymous_csrf, anonymous_csrf_exempt
 from mobility.decorators import mobile_template
 import waffle
 

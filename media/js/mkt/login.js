@@ -30,3 +30,10 @@ $("#login form").submit(function(e) {
         action = $this.attr('action') + format("?to={0}", window.location.pathname);
     $this.attr('action', action);
 });
+// and the logout button to do call the right logout behavior
+$(".logout").bind('click', function(e) {
+    if (navigator.id) {
+        alert('logging out...');
+        navigator.id.logout();
+    }
+});

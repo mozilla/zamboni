@@ -1,4 +1,5 @@
 _.extend(z, (function() {
+    alert ('extending z');
     var loginUrl = $('body').data('login-url'),
         exports = {},
         $def,
@@ -7,10 +8,13 @@ _.extend(z, (function() {
     exports.login = function(go_to) {
         $def = $.Deferred();
         to = go_to;
+        alert('setting login...');
 
-        navigator.id.get(gotVerifiedEmail, {
-            privacyURL: 'https://marketplace.mozilla.org/en-US/privacy-policy',
-            tosURL: 'https://marketplace.mozilla.org/en-US/terms-of-use'
+        navigator.id.watch({
+            onlogin: gotVerifiedEmail,
+            onlogout: function() {alert('Logged out!')},
+//            privacyURL: 'https://marketplace.mozilla.org/en-US/privacy-policy',
+//            tosURL: 'https://marketplace.mozilla.org/en-US/terms-of-use'
         });
 
         return $def;
@@ -56,6 +60,7 @@ _.extend(z, (function() {
             window.location.reload();
         }
     }
+    alert('navigator.id',navigator.id);
 
     return exports;
 })());
