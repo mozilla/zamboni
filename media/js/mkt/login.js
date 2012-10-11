@@ -1,6 +1,8 @@
 $(window).bind('login', function() {
     $('#login').addClass('show');
 }).on('click', '.browserid', function(e) {
+    console.debug('login clicked');
+    navigator.id.request();
     e.preventDefault();
     var $this = $(this),
         href = $this.attr('href'),
@@ -32,8 +34,9 @@ $("#login form").submit(function(e) {
 });
 // and the logout button to do call the right logout behavior
 $(".logout").bind('click', function(e) {
+    console.debug("## logout click");
     if (navigator.id) {
-        alert('logging out...');
+        console.debug('logging out of nav.id');
         navigator.id.logout();
     }
 });
