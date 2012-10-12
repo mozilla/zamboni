@@ -8,9 +8,9 @@ _.extend(z, (function() {
         $def = $.Deferred();
         to = go_to;
 
-        navigator.id.get(gotVerifiedEmail, {
-            privacyURL: 'https://marketplace.mozilla.org/en-US/privacy-policy',
-            tosURL: 'https://marketplace.mozilla.org/en-US/terms-of-use'
+        navigator.id.watch({
+            onlogin: gotVerifiedEmail,
+            onlogout: function() {}
         });
 
         return $def;

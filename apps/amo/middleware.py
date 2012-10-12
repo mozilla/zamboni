@@ -7,19 +7,24 @@ import contextlib
 import urllib
 
 from django.conf import settings
+from django.contrib.auth import login
+from django.contrib.auth.models import AnonymousUser, User
 from django.contrib.sessions.middleware import SessionMiddleware
+from django.core.exceptions import ObjectDoesNotExist
 from django.core.urlresolvers import is_valid_path, resolve
 from django.http import (Http404, HttpResponseRedirect,
                          HttpResponsePermanentRedirect)
 from django.middleware import common
 from django.utils.cache import patch_vary_headers, patch_cache_control
 from django.utils.encoding import iri_to_uri, smart_str
+from django.utils.functional import SimpleLazyObject
 
 import commonware.log
 import lxml.html
 import MySQLdb as mysql
 import tower
 import jingo
+import django_browserid.auth as bid_auth
 from django_statsd.clients import statsd
 
 import amo
@@ -299,3 +304,56 @@ class NoAddonsMiddleware(ViewMiddleware):
         name = self.get_name(view_func)
         if name.startswith(settings.NO_ADDONS_MODULES):
             raise Http404
+
+class BIDAuthenticationMiddleware(object):
+    """
+    BrowserID/Persona aware authentication middleware.
+    """
+
+    def get_user(self, request, mockBid=None):
+        if not hasattr(request, '_cached_user'):
+            bid_user_id = request.session.get('_auth_user_id', None)
+            if bid_user_id is not None:
+                try:
+                    bid_user = User.objects.get(id=bid_user_id)
+                except ObjectDoesNotExist:
+                    bid_user = None
+                if bid_user is not None:
+                    request._cached_user = bid_user
+                    return bid_user
+            if mockBid is not None:
+                # Due to reference issues, it's not always possible to
+               # have Mock inject itself for these classes and functions,
+                # so I am forcing the monkeypatch here.
+                legacy_bid = bid_auth.BrowserIDBackend
+                legacy_ga = bid_auth.get_audience
+                bid_auth.BrowserIDBackend = mockBid.BrowserIDBackend
+                bid_auth.get_audience = mockBid.get_audience
+                if request.POST.get('assertion'):
+                    bid = bid_auth.BrowserIDBackend()
+                    try:
+                        bid_user = bid.authenticate(
+                                             request.POST.get('assertion', ''),
+                                             bid_auth.get_audience(request))
+                    except AttributeError:
+                        # .authenticate throws an AttributeError if the
+                        # assertion fails to validate. Since we are checking
+                        # if the bid_user is valid immediately after, it's
+                        # safe to ignore this exception.
+                        pass
+                    if bid_user:
+                        request._cached_user = bid_user
+                        bid_user.backend = bid.__class__
+                        login(request, bid_user)
+                        request.session.update({'_auth_user_id': bid_user.id})
+            if mockBid:
+                # Restore the monkeypatched calls or else further tests break.
+                bid_auth.BrowserIDBackend = legacy_bid
+                bid_auth.get_audience = legacy_ga
+        # Cleanup, no user set or found; set to "Anonymous"
+        if not hasattr(request, '_cached_user'):
+            request._cached_user = AnonymousUser()
+        return request._cached_user
+
+    def process_request(self, request):
+        request.user = SimpleLazyObject(lambda: self.get_user(request))

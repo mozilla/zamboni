@@ -5,7 +5,6 @@ from urlparse import urlparse
 from django import http
 from django.conf import settings
 from django.core.exceptions import SuspiciousOperation
-from django.core.urlresolvers import NoReverseMatch
 from django.db import IntegrityError, transaction
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect
@@ -15,6 +14,7 @@ from django.contrib.auth.tokens import default_token_generator
 from django.template import Context, loader
 from django.utils.datastructures import SortedDict
 from django.views.decorators.cache import never_cache
+from django.views.decorators.csrf import csrf_exempt
 from django.utils.decorators import method_decorator
 from django.utils.encoding import smart_str
 from django.utils.http import base36_to_int
@@ -307,6 +307,7 @@ def _clean_next_url(request):
     return request
 
 
+@anonymous_csrf_exempt
 def browserid_authenticate(request, assertion):
     """
     Verify a BrowserID login attempt. If the BrowserID assertion is
@@ -331,14 +332,13 @@ def browserid_authenticate(request, assertion):
               '<a href="https://developer.mozilla.org/en-US/apps">'
               'Learn more</a>')
         return (None, _m)
+    source = (amo.LOGIN_SOURCE_MMO_BROWSERID if settings.MARKETPLACE else
+              amo.LOGIN_SOURCE_AMO_BROWSERID)
     profile = UserProfile.objects.create(username=username, email=email,
-                                         source=amo.LOGIN_SOURCE_BROWSERID,
-                                         display_name=username)
+                                         source=source, display_name=username)
 
     profile.create_django_user()
     profile.user.backend = 'django_browserid.auth.BrowserIDBackend'
-    if settings.APP_PREVIEW:
-        profile.notes = '__market__'
     profile.user.save()
     profile.save()
     log_cef('New Account', 5, request, username=username,
@@ -347,11 +347,11 @@ def browserid_authenticate(request, assertion):
     return (profile, None)
 
 
-@anonymous_csrf_exempt
+#note: BID sends assertions via REST with no csrf.
+@csrf_exempt
 @post_required
 @no_login_required
 @transaction.commit_on_success
-#@ratelimit(block=True, rate=settings.LOGIN_RATELIMIT_ALL_USERS)
 def browserid_login(request):
     if waffle.switch_is_active('browserid-login'):
         if request.user.is_authenticated():
@@ -651,7 +651,7 @@ def register(request):
         elif mkt_user.exists():
             # Handle BrowserID
             if (mkt_user.count() == 1 and
-                mkt_user[0].source == amo.LOGIN_SOURCE_BROWSERID):
+                mkt_user[0].source in amo.LOGIN_SOURCE_BROWSERIDS):
                 messages.info(request, _('You already have an account.'))
                 form = None
             else:

@@ -336,6 +336,7 @@ MIDDLEWARE_CLASSES = (
     'amo.middleware.NoVarySessionMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'apps.amo.middleware.BIDAuthenticationMiddleware',
     'commonware.log.ThreadRequestMiddleware',
     'apps.search.middleware.ElasticsearchExceptionMiddleware',
     'session_csrf.CsrfMiddleware',
