@@ -261,7 +261,7 @@ class TestReviewLog(EditorTest):
         """Search by add-on name, with case."""
         self.make_approvals()
         addon = Addon.objects.all()[0]
-        r = self.client.get(self.url, dict(search=str(addon.name).title()))
+        r = self.client.get(self.url, dict(search=str(addon.name).swapcase()))
         eq_(r.status_code, 200)
         tr = pq(r.content)('#log-listing tr[data-addonid="%s"]' % addon.id)
         eq_(tr.length, 1)
