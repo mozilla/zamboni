@@ -14,6 +14,7 @@ from django.contrib.auth.tokens import default_token_generator
 from django.template import Context, loader
 from django.utils.datastructures import SortedDict
 from django.views.decorators.cache import never_cache
+from django.views.decorators.csrf import csrf_exempt
 from django.utils.decorators import method_decorator
 from django.utils.encoding import smart_str
 from django.utils.http import base36_to_int
@@ -306,6 +307,7 @@ def _clean_next_url(request):
     return request
 
 
+@anonymous_csrf_exempt
 def browserid_authenticate(request, assertion):
     """
     Verify a BrowserID login attempt. If the BrowserID assertion is
@@ -345,11 +347,11 @@ def browserid_authenticate(request, assertion):
     return (profile, None)
 
 
-@anonymous_csrf_exempt
+#note: BID sends assertions via REST with no csrf.
+@csrf_exempt
 @post_required
 @no_login_required
 @transaction.commit_on_success
-#@ratelimit(block=True, rate=settings.LOGIN_RATELIMIT_ALL_USERS)
 def browserid_login(request):
     if waffle.switch_is_active('browserid-login'):
         if request.user.is_authenticated():
