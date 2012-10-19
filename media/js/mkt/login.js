@@ -57,6 +57,7 @@ function finishLogin() {
     var to = z.getVars(window.location.search).to;
     $.Deferred().resolve();
     if (to && to[0] == '/') {
+        to=decodeURIComponent(to.replace(/\/*/, '/'));
         window.location = to;
     } else {
         window.location.reload();
