@@ -6,15 +6,28 @@
 </label>
 <div class="recaptcha-container">
   {% trans %}
+    <div class="recaptcha-toggable">
     <p>
       Please enter <strong>both words</strong> below,
       <strong>separated by a space</strong>.
     </p>
     <p>
       If this is hard to read, you can
-      <a href="#" id="recaptcha_different">try different words</a> or
-      <a href="#" id="recaptcha_audio">listen to something</a> instead.
+      <a href="#" class="recaptcha_different">try different words</a> or
+      <a href="#" id="recaptcha_audio_button">listen to something</a> instead.
     </p>
+    </div>
+    <div class="hidden recaptcha-toggable">
+    <p>
+      Please enter <strong>all the words you can hear</strong> below,
+      <strong>separated by a space</strong>.
+    </p>
+    <p>
+      If this is hard to understand, you can
+      <a href="#" class="recaptcha_different">try different words</a> or
+      <a href="#" id="recaptcha_image_button">go back to the image</a> instead.
+    </p>
+    </div>
   {% endtrans %}
   <div id="recaptcha_image"></div>
   <p>
