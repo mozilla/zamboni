@@ -196,7 +196,7 @@ def signer():
         return False, 'Error on cracking receipt (%s): %s' % (destination, err)
 
     # Check that the certs used to sign the receipts are not about to expire.
-    limit = now + (60 * 60 * 24)  # One day.
+    limit = now + 604800  # One week
     if cert['exp'] < limit:
         return False, 'Cert will expire soon (%s)' % destination
     return True, 'Signer working and up to date'
