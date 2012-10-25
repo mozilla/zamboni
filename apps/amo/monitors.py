@@ -187,12 +187,12 @@ def signer():
 
     try:
         result = receipt.sign(data)
-    except receipt.SigningError, err:
+    except receipt.SigningError as err:
         return False, 'Error on signing (%s): %s' % (destination, err)
 
     try:
         cert, rest = receipt.crack(result)
-    except Exception, err:
+    except Exception as err:
         return False, 'Error on cracking receipt (%s): %s' % (destination, err)
 
     # Check that the certs used to sign the receipts are not about to expire.
