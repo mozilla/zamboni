@@ -16,7 +16,7 @@ class TestMonitor(amo.tests.TestCase):
     def _make_receipt(self):
         now = time.time()
         return [
-            {'exp': now + (3600 * 240), 'iss': 'http://foo/cert.jwk'}, '']
+            {'exp': now + (3600 * 36), 'iss': 'http://foo/cert.jwk'}, '']
 
     @patch('amo.monitors.receipt')
     def test_sign_fails(self, receipt):
@@ -31,7 +31,7 @@ class TestMonitor(amo.tests.TestCase):
     @patch('amo.monitors.receipt')
     def test_expire(self, receipt):
         now = time.time()
-        receipt.crack.return_value = [{'exp': now + (3600 * 120)}, '']
+        receipt.crack.return_value = [{'exp': now + (3600 * 12)}, '']
         eq_(signer()[0], False)
 
     @patch('requests.get')
