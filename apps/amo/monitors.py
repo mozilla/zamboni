@@ -8,6 +8,7 @@ from PIL import Image
 from django.conf import settings
 
 import commonware.log
+import requests
 import elasticutils.contrib.django as elasticutils
 
 from amo.utils import memoize
@@ -199,4 +200,19 @@ def signer():
     limit = now + 604800  # One week
     if cert['exp'] < limit:
         return False, 'Cert will expire soon (%s)' % destination
+
+    cert_err_msg = 'Error on checking public cert (%s): %s'
+    location = cert['iss']
+    try:
+        resp = requests.get(location, verify=False, timeout=5, prefetch=True)
+    except Exception as err:
+        return False, cert_err_msg % (location, err)
+
+    if not resp.ok:
+        return False, cert_err_msg % (location, resp.reason)
+
+    cert_json = resp.json
+    if not cert_json or not 'jwk' in cert_json:
+        return False, cert_err_msg % (location, 'Not valid JSON/JWK')
+
     return True, 'Signer working and up to date'
