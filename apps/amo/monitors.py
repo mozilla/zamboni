@@ -8,8 +8,8 @@ from PIL import Image
 from django.conf import settings
 
 import commonware.log
-import requests
 import elasticutils.contrib.django as elasticutils
+import requests
 
 from amo.utils import memoize
 from applications.management.commands import dump_apps
