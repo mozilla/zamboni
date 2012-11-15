@@ -7,7 +7,8 @@ celery==2.5.1
 celery-tasktree==0.3.2
 Django==1.4.2
 django_appcache==1.3
-django-browserid==0.6
+# When available, use a version of django-browerid greater than 0.7.1
+-e git://github.com/mozilla/django-browserid.git@9124f5d8adb5a06a99de5b193988a0dad0e58dd9#egg=django-browserid
 django-cache-machine==0.6
 django-celery==2.2.4
 django-cronjobs==0.2.3

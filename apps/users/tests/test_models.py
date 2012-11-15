@@ -65,7 +65,7 @@ class TestUserProfile(amo.tests.TestCase):
 
     def test_welcome_name(self):
         u1 = UserProfile(username='sc')
-        u2 = UserProfile(username='sc', display_name="Sarah Connor")
+        u2 = UserProfile(username='sc', display_name='Sarah Connor')
         u3 = UserProfile()
         eq_(u1.welcome_name, 'sc')
         eq_(u2.welcome_name, 'Sarah Connor')
@@ -215,27 +215,40 @@ class TestUserProfile(amo.tests.TestCase):
     def test_is_app_developer(self):
         extension = Addon.objects.create(name='test', type=amo.ADDON_EXTENSION)
         AddonUser.objects.create(addon=extension, user_id=2519)
-        eq_(UserProfile.objects.get(id=2519).is_app_developer, False)
+        assert not UserProfile.objects.get(id=2519).is_app_developer
 
         app = Addon.objects.create(name='test', type=amo.ADDON_WEBAPP)
         AddonUser.objects.create(addon=app, user_id=2519)
-        eq_(UserProfile.objects.get(id=2519).is_app_developer, True)
+        assert UserProfile.objects.get(id=2519).is_app_developer
 
     def test_can_view_consumer_as_dev(self):
         extension = Addon.objects.create(name='test', type=amo.ADDON_EXTENSION)
         AddonUser.objects.create(addon=extension, user_id=2519)
-        eq_(UserProfile.objects.get(id=2519).can_view_consumer(), False)
+        assert not UserProfile.objects.get(id=2519).can_view_consumer()
 
         app = Addon.objects.create(name='test', type=amo.ADDON_WEBAPP)
         AddonUser.objects.create(addon=app, user_id=2519)
-        eq_(UserProfile.objects.get(id=2519).can_view_consumer(), True)
+        assert UserProfile.objects.get(id=2519).can_view_consumer()
 
     def test_can_view_consumer_as_whitelisted_fella(self):
         user = UserProfile.objects.get(id=2519)
+        assert not user.can_view_consumer()
         eq_(user.can_view_consumer(), False)
 
         AccessWhitelist.objects.create(email=user.email)
-        eq_(user.can_view_consumer(), True)
+        assert user.can_view_consumer()
+
+    def test_is_verified(self):
+        # Normal records are verified.
+        user = UserProfile.objects.get(id=2519)
+        assert user.is_verified(), 'Expected user to be verified'
+        # BROWSERID source records are examined, default to "verified"
+        user.source = amo.LOGIN_SOURCE_BROWSERID
+        assert user.is_verified(), 'Expected user to be verified'
+        # Unverified are somewhat special cased
+        user.set_verified(False)
+        assert not user.is_verified(), 'Expected user to not be verified'
+        eq_(user.flags & amo.USER_UNVERIFIED_EMAIL, amo.USER_UNVERIFIED_EMAIL)
 
 
 class TestPasswords(amo.tests.TestCase):
@@ -244,17 +257,17 @@ class TestPasswords(amo.tests.TestCase):
 
     def test_invalid_old_password(self):
         u = UserProfile(password=self.utf)
-        assert u.check_password(self.utf) is False
+        assert not u.check_password(self.utf)
 
     def test_invalid_new_password(self):
         u = UserProfile()
         u.set_password(self.utf)
-        assert u.check_password('wrong') is False
+        assert not u.check_password('wrong')
 
     def test_valid_old_password(self):
         hsh = hashlib.md5(encoding.smart_str(self.utf)).hexdigest()
         u = UserProfile(password=hsh)
-        assert u.check_password(self.utf) is True
+        assert u.check_password(self.utf)
         # Make sure we updated the old password.
         algo, salt, hsh = u.password.split('$')
         eq_(algo, 'sha512')
@@ -263,27 +276,27 @@ class TestPasswords(amo.tests.TestCase):
     def test_valid_new_password(self):
         u = UserProfile()
         u.set_password(self.utf)
-        assert u.check_password(self.utf) is True
+        assert u.check_password(self.utf)
 
     def test_persona_sha512_md5(self):
         md5 = hashlib.md5('password').hexdigest()
         hsh = hashlib.sha512(self.bytes_ + md5).hexdigest()
         u = UserProfile(password='sha512+MD5$%s$%s' %
                         (self.bytes_, hsh))
-        assert u.check_password('password') is True
+        assert u.check_password('password')
 
     def test_persona_sha512_base64(self):
         hsh = hashlib.sha512(self.bytes_ + 'password').hexdigest()
         u = UserProfile(password='sha512+base64$%s$%s' %
                         (encodestring(self.bytes_), hsh))
-        assert u.check_password('password') is True
+        assert u.check_password('password')
 
     def test_persona_sha512_md5_base64(self):
         md5 = hashlib.md5('password').hexdigest()
         hsh = hashlib.sha512(self.bytes_ + md5).hexdigest()
         u = UserProfile(password='sha512+MD5+base64$%s$%s' %
                         (encodestring(self.bytes_), hsh))
-        assert u.check_password('password') is True
+        assert u.check_password('password')
 
     def test_browserid_password(self):
         for source in amo.LOGIN_SOURCE_BROWSERIDS:
@@ -307,8 +320,8 @@ class TestBlacklistedUsername(amo.tests.TestCase):
     fixtures = ['users/test_backends']
 
     def test_blocked(self):
-        eq_(BlacklistedUsername.blocked('IE6Fan'), True)
-        eq_(BlacklistedUsername.blocked('testo'), False)
+        assert BlacklistedUsername.blocked('IE6Fan')
+        assert not BlacklistedUsername.blocked('testo')
 
 
 class TestBlacklistedEmailDomain(amo.tests.TestCase):

@@ -17,7 +17,7 @@ from django.utils.decorators import method_decorator
 from django.utils.encoding import smart_str
 from django.utils.http import base36_to_int
 
-from django_browserid.auth import BrowserIDBackend
+from django_browserid import verify
 from waffle.decorators import waffle_flag, waffle_switch
 
 import commonware.log
@@ -109,14 +109,14 @@ def confirm(request, user_id, token):
         return redirect('users.login')
 
     if user.confirmationcode != token:
-        log.info(u"Account confirmation failed for user (%s)", user)
+        log.info(u'Account confirmation failed for user (%s)', user)
         messages.error(request, _('Invalid confirmation code!'))
         return redirect('users.login')
 
     user.confirmationcode = ''
     user.save()
     messages.success(request, _('Successfully verified!'))
-    log.info(u"Account confirmed for user (%s)", user)
+    log.info(u'Account confirmed for user (%s)', user)
     return redirect('users.login')
 
 
@@ -129,7 +129,7 @@ def confirm_resend(request, user_id):
 
     # Potential for flood here if someone requests a confirmationcode and then
     # re-requests confirmations.  We may need to track requests in the future.
-    log.info(u"Account confirm re-requested for user (%s)", user)
+    log.info(u'Account confirm re-requested for user (%s)', user)
 
     user.email_confirmation_code()
 
@@ -167,7 +167,7 @@ def delete_photo(request):
     if request.method == 'POST':
         u.picture_type = ''
         u.save()
-        log.debug(u"User (%s) deleted photo" % u)
+        log.debug(u'User (%s) deleted photo' % u)
         tasks.delete_photo.delay(u.picture_path)
         messages.success(request, _('Photo Deleted'))
         return http.HttpResponseRedirect(reverse('users.edit') +
@@ -202,8 +202,8 @@ def edit(request):
                 l = {'user': amouser,
                      'mail1': original_email,
                      'mail2': amouser.email}
-                log.info(u"User (%(user)s) has requested email change from"
-                          "(%(mail1)s) to (%(mail2)s)" % l)
+                log.info(u'User (%(user)s) has requested email change from'
+                          ' (%(mail1)s) to (%(mail2)s)' % l)
                 messages.info(request, _('Email Confirmation Sent'),
                     _(u'An email has been sent to {0} to confirm your new '
                        'email address. For the change to take effect, you '
@@ -213,9 +213,9 @@ def edit(request):
 
                 domain = settings.DOMAIN
                 token, hash = EmailResetCode.create(amouser.id, amouser.email)
-                url = "%s%s" % (settings.SITE_URL,
-                                reverse('users.emailchange', args=[amouser.id,
-                                                                token, hash]))
+                url = settings.SITE_URL + \
+                     reverse('users.emailchange', args=[amouser.id,
+                                                        token, hash])
                 t = loader.get_template('users/email/emailchange.ltxt')
                 c = {'domain': domain, 'url': url}
                 send_mail(_('Please confirm your email address '
@@ -271,8 +271,8 @@ def emailchange(request, user_id, token, hash):
         # I'm calling this a warning because invalid hashes up to this point
         # could be any number of things, but this is a targeted attack from
         # one user account to another
-        log.warning((u"[Tampering] Valid email reset code for UID (%s) "
-                     "attempted to change email address for user (%s)")
+        log.warning((u'[Tampering] Valid email reset code for UID (%s) '
+                     'attempted to change email address for user (%s)')
                                                         % (_uid, user))
         return http.HttpResponse(status=400)
 
@@ -280,7 +280,7 @@ def emailchange(request, user_id, token, hash):
     user.save()
 
     l = {'user': user, 'newemail': newemail}
-    log.info(u"User (%(user)s) confirmed new email address (%(newemail)s)" % l)
+    log.info(u'User (%(user)s) confirmed new email address (%(newemail)s)' % l)
     messages.success(request, _('Your email address was changed successfully'),
             _(u'From now on, please use {0} to log in.').format(newemail))
 
@@ -299,11 +299,28 @@ def _clean_next_url(request):
 
     domain = gets.get('domain', None)
     if domain in settings.VALID_LOGIN_REDIRECTS.keys():
-        url = "%s%s" % (settings.VALID_LOGIN_REDIRECTS[domain], url)
+        url = settings.VALID_LOGIN_REDIRECTS[domain] + url
 
     gets['to'] = url
     request.GET = gets
     return request
+
+
+def check_user_verification(user, is_verified=False):
+    """ Check the user state vs. the verification """
+    if user is None:
+        # No user, so no conflict.
+        return True
+    if not user.is_verified() and is_verified:
+        # Yay! the user is now verified. Set the user's flag.
+        user.set_verified(True)
+        return True
+    if user.is_verified() and not is_verified:
+        # An attempt to log in to a verified address with an unverified
+        # assertion is a very bad thing. Don't let that happen.
+        return False
+    #User verification state matches is_verified flag.
+    return True
 
 
 def browserid_authenticate(request, assertion):
@@ -311,22 +328,35 @@ def browserid_authenticate(request, assertion):
     Verify a BrowserID login attempt. If the BrowserID assertion is
     good, but no account exists on AMO, create one.
 
-    Request is only needed for logging. :(
     """
-    backend = BrowserIDBackend()
-    result = backend.verify(assertion, settings.SITE_URL)
+    issuer = None
+    # If this call is for the b2g UA, then set the appropriate issuer
+    # for potentially unverified emails
+    if request.POST.get('mobile', 'false').lower() in ['true', '1']:
+        issuer = settings.get('BROWSERID_MOBILE_VERIFIER')
+    result = verify(assertion, settings.SITE_URL,
+                    extra_params={'issuer': issuer,
+                                  'allowUnverified': issuer is not None})
+    verified = True
     if not result:
-        return (None, "BrowserID authentication failure.")
-    email = result['email']
+        return (None, _('BrowserID authentication failure.'))
+    if 'unverified-email' in result:
+        email = result['unverified-email']
+        verified = False
+    else:
+        email = result['email']
     users = UserProfile.objects.filter(email=email)
     if len(users) == 1:
+        if not check_user_verification(users[0], verified):
+            _m = _('Please use the verified email for this account.')
+            return (None, _m)
         users[0].user.backend = 'django_browserid.auth.BrowserIDBackend'
         return (users[0], None)
     username = autocreate_username(email.partition('@')[0])
     if (settings.REGISTER_USER_LIMIT and
         UserProfile.objects.count() > settings.REGISTER_USER_LIMIT
         and not can_override_reg_limit(request)):
-        _m = ('Sorry, no more registrations are allowed. '
+        _m = _('Sorry, no more registrations are allowed. '
               '<a href="https://developer.mozilla.org/en-US/apps">'
               'Learn more</a>')
         return (None, _m)
@@ -334,9 +364,9 @@ def browserid_authenticate(request, assertion):
               amo.LOGIN_SOURCE_AMO_BROWSERID)
     profile = UserProfile.objects.create(username=username, email=email,
                                          source=source, display_name=username)
-
     profile.create_django_user()
     profile.user.backend = 'django_browserid.auth.BrowserIDBackend'
+    profile.set_verified(verified)
     profile.user.save()
     profile.save()
     log_cef('New Account', 5, request, username=username,
@@ -351,6 +381,7 @@ def browserid_authenticate(request, assertion):
 @transaction.commit_on_success
 #@ratelimit(block=True, rate=settings.LOGIN_RATELIMIT_ALL_USERS)
 def browserid_login(request):
+    msg = ''
     if waffle.switch_is_active('browserid-login'):
         if request.user.is_authenticated():
             return http.HttpResponse(status=200)
@@ -360,7 +391,7 @@ def browserid_login(request):
                 assertion=request.POST['assertion'])
         if profile is not None:
             if profile.needs_tougher_password:
-                return http.HttpResponse("", status=400)
+                return http.HttpResponse('', status=400)
             auth.login(request, profile.user)
             profile.log_login_attempt(True)
             return http.HttpResponse(status=200)
@@ -459,8 +490,8 @@ def _login(request, template=None, data=None, dont_redirect=False):
             msg1 = _(u'A link to activate your user account was sent by email '
                       'to your address {0}. You have to click it before you '
                       'can log in.').format(user.email)
-            url = "%s%s" % (settings.SITE_URL,
-                            reverse('users.confirm.resend', args=[user.id]))
+            url = settings.SITE_URL + \
+                  reverse('users.confirm.resend', args=[user.id])
             msg2 = _('If you did not receive the confirmation email, make '
                       'sure your email service did not mark it as "junk '
                       'mail" or "spam". If you need to, you can have us '
@@ -506,7 +537,7 @@ def logout(request):
     # Not using get_profile() becuase user could be anonymous
     user = request.user
     if not user.is_anonymous():
-        log.debug(u"User (%s) logged out" % user)
+        log.debug(u'User (%s) logged out' % user)
 
     auth.logout(request)
 
@@ -677,7 +708,7 @@ def register(request):
 def report_abuse(request, user_id):
     user = get_object_or_404(UserProfile, pk=user_id)
     form = AbuseForm(request.POST or None, request=request)
-    if request.method == "POST" and form.is_valid():
+    if request.method == 'POST' and form.is_valid():
         send_abuse_report(request, user, form.cleaned_data['text'])
         messages.success(request, _('User reported.'))
     else:

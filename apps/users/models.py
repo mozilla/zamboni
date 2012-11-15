@@ -133,6 +133,7 @@ class UserProfile(amo.models.OnChangeMixin, amo.models.ModelBase):
     source = models.PositiveIntegerField(default=amo.LOGIN_SOURCE_UNKNOWN,
                                          editable=False, db_index=True)
     user = models.ForeignKey(DjangoUser, null=True, editable=False, blank=True)
+    flags = models.PositiveIntegerField(default=0)
 
     class Meta:
         db_table = 'users'
@@ -220,6 +221,22 @@ class UserProfile(amo.models.OnChangeMixin, amo.models.ModelBase):
         return self.addonuser_set.filter(
             addon__type=amo.ADDON_PERSONA).exists()
 
+    # Do not cache this value, set_verified may change the value
+    # during processing.
+    def is_verified(self):
+        """Is the Browserid provided email associated verified? """
+        if (self.source in amo.LOGIN_SOURCE_BROWSERIDS):
+            return not self.flags & amo.USER_UNVERIFIED_EMAIL
+        return True
+
+    def set_verified(self, setting):
+        # Only set verified flag if source is from BrowserID
+        if self.source not in amo.LOGIN_SOURCE_BROWSERIDS:
+            return None
+        if not setting:
+            self.flags |= amo.USER_UNVERIFIED_EMAIL
+        self.save()
+
     @amo.cached_property
     def needs_tougher_password(user):
         if user.source in amo.LOGIN_SOURCE_BROWSERIDS:
@@ -252,14 +269,15 @@ class UserProfile(amo.models.OnChangeMixin, amo.models.ModelBase):
         return self._reviews_all.filter(reply_to=None)
 
     def anonymize(self):
-        log.info(u"User (%s: <%s>) is being anonymized." % (self, self.email))
+        log.info(u'User (%s: <%s>) is being anonymized.' % (self, self.email))
         self.email = None
-        self.password = "sha512$Anonymous$Password"
-        self.username = "Anonymous-%s" % self.id  # Can't be null
+        self.password = 'sha512$Anonymous$Password'
+        self.username = 'Anonymous-%s' % self.id  # Can't be null
         self.display_name = None
         self.homepage = ""
         self.deleted = True
         self.picture_type = ""
+        self.verified_email = None
         self.save()
 
     @transaction.commit_on_success
@@ -326,15 +344,15 @@ class UserProfile(amo.models.OnChangeMixin, amo.models.ModelBase):
 
     def email_confirmation_code(self):
         from amo.utils import send_mail
-        log.debug("Sending account confirmation code for user (%s)", self)
+        log.debug('Sending account confirmation code for user (%s)', self)
 
-        url = "%s%s" % (settings.SITE_URL,
+        url = '%s%s' % (settings.SITE_URL,
                         reverse('users.confirm',
                                 args=[self.id, self.confirmationcode]))
         domain = settings.DOMAIN
         t = loader.get_template('users/email/confirm.ltxt')
         c = {'domain': domain, 'url': url, }
-        send_mail(_("Please confirm your email address"),
+        send_mail(_('Please confirm your email address'),
                   t.render(Context(c)), None, [self.email],
                   use_blacklist=False, real_email=True)
 
@@ -344,11 +362,11 @@ class UserProfile(amo.models.OnChangeMixin, amo.models.ModelBase):
         self.last_login_attempt_ip = commonware.log.get_remote_addr()
 
         if successful:
-            log.debug(u"User (%s) logged in successfully" % self)
+            log.debug(u'User (%s) logged in successfully' % self)
             self.failed_login_attempts = 0
             self.last_login_ip = commonware.log.get_remote_addr()
         else:
-            log.debug(u"User (%s) failed to log in" % self)
+            log.debug(u'User (%s) failed to log in' % self)
             if self.failed_login_attempts < 16777216:
                 self.failed_login_attempts += 1
 

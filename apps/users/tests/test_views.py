@@ -34,6 +34,8 @@ from users.models import BlacklistedPassword, UserProfile, UserNotification
 import users.notifications as email
 from users.utils import EmailResetCode, UnsubscribeCode
 
+import mock
+import django_browserid
 
 def check_sidebar_links(self, expected):
     r = self.client.get(self.url)
@@ -378,6 +380,7 @@ class TestEditAdmin(UserViewBase):
 
 FakeResponse = collections.namedtuple("FakeResponse", "status_code content")
 
+
 class TestPasswordAdmin(UserViewBase):
     fixtures = ['base/users']
 
@@ -435,6 +438,10 @@ class TestEmailChange(UserViewBase):
         u = User.objects.get(id=self.user.id).get_profile()
         self.assertEqual(u.email, 'nobody@mozilla.org')
 
+def foo_sideeffect(*args):
+    from pprint import pprint;
+    print pprint(args);
+    return {u'status': u'failure', u'reason': u'no certificates provided'}
 
 class TestLogin(UserViewBase):
     fixtures = ['users/test_backends', 'base/addon_3615']
@@ -443,6 +450,7 @@ class TestLogin(UserViewBase):
         super(TestLogin, self).setUp()
         self.url = reverse('users.login')
         self.data = {'username': 'jbalogh@mozilla.com', 'password': 'foo'}
+        django_browserid.base._verify_http_request = mock.Mock(side_effect=foo_sideeffect)
 
     def test_client_login(self):
         """
@@ -517,8 +525,10 @@ class TestLogin(UserViewBase):
         res = self.client.post(url, data=self.data)
         eq_(res.status_code, 302)
 
-    @patch.object(waffle, 'switch_is_active', lambda x: True)
+
+    @patch.object(waffle, 'switch_is_active', lambda x: fuu(x))
     def test_login_paypal(self):
+        import pdb; pdb.set_trace()
         addon = Addon.objects.all()[0]
         price = Price.objects.create(price='0.99')
         AddonPremium.objects.create(addon=addon, price=price)
@@ -592,8 +602,8 @@ class TestLogin(UserViewBase):
         self.client.post(self.url, data={'username': self.data['username']})
         eq_(user.get().failed_login_attempts, 4)
 
-    @patch.object(waffle, 'switch_is_active', lambda x: True)
     @patch('requests.post')
+    @patch.object(waffle, 'switch_is_active', lambda x: fuu(x))
     def test_browserid_login_success(self, http_request):
         """
         A success response from BrowserID results in successful login.
@@ -602,23 +612,48 @@ class TestLogin(UserViewBase):
         http_request.return_value = FakeResponse(200, json.dumps(
                 {'status': 'okay',
                  'email': 'jbalogh@mozilla.com'}))
-        res = self.client.post(url, data=dict(assertion='fake-assertion',
-                                              audience='fakeamo.org'))
+        res = self.client.post(url, data={'assertion': 'fake-assertion',
+                                          'audience': 'fakeamo.org'})
         eq_(res.status_code, 200)
 
         # If they're already logged in we return fast.
         eq_(self.client.post(url).status_code, 200)
 
-    @patch.object(waffle, 'switch_is_active', lambda x: True)
+    @patch('requests.post')
+    @patch.object(waffle, 'switch_is_active', lambda x: fuu(x))
+    def test_browserid_unverified_login_success(self, http_request):
+        """
+        A success response from BrowserID results in successful login.
+        """
+        url = reverse('users.browserid_login')
+        http_request.return_value = FakeResponse(200, json.dumps(
+                {'status': 'okay',
+                 'unverified-email': 'jbalogh@mozilla.com'}))
+        res = self.client.post(url, data={'assertion': 'fake-assertion',
+                                          'audience': 'fakeamo.org'})
+        # preverified addresses should not be able to log in unverified.
+        eq_(res.status_code, 401)
+
+        # try again with a completely unverified address
+        http_request.return_value = FakeResponse(200, json.dumps(
+                {'status': 'okay',
+                 'unverified-email': 'unverified@example.org'}))
+        res = self.client.post(url, data={'assertion': 'fake-assertion',
+                                          'audience': 'fakeamo.org'})
+        eq_(res.status_code, 200)
+        # If they're already logged in we return fast.
+        eq_(self.client.post(url).status_code, 200)
+
     @patch('users.models.UserProfile.log_login_attempt')
     @patch('requests.post')
+    @patch.object(waffle, 'switch_is_active', lambda x: fuu(x))
     def test_browserid_login_logged(self, http_request, log_login_attempt):
         url = reverse('users.browserid_login')
         http_request.return_value = FakeResponse(200, json.dumps(
                 {'status': 'okay',
                  'email': 'jbalogh@mozilla.com'}))
-        self.client.post(url, data=dict(assertion='fake-assertion',
-                                        audience='fakeamo.org'))
+        self.client.post(url, data={'assertion': 'fake-assertion',
+                                    'audience': 'fakeamo.org'})
         log_login_attempt.assert_called_once_with(True)
 
     def _make_admin_user(self, email):
@@ -636,10 +671,10 @@ class TestLogin(UserViewBase):
                                                  json.dumps({'status': 'okay',
                                                              'email': email}))
         return self.client.post(reverse('users.browserid_login'),
-                                data=dict(assertion='fake-assertion',
-                                          audience='fakeamo.org'))
+                                data={'assertion': 'fake-assertion',
+                                      'audience': 'fakeamo.org'})
 
-    @patch.object(waffle, 'switch_is_active', lambda x: True)
+    @patch.object(waffle, 'switch_is_active', lambda x: fuu(x))
     @patch('requests.post')
     def test_browserid_restricted_login(self, http_request):
         """
@@ -652,7 +687,7 @@ class TestLogin(UserViewBase):
         res = self._browserid_login(email, http_request)
         eq_(res.status_code, 400)
 
-    @patch.object(waffle, 'switch_is_active', lambda x: True)
+    @patch.object(waffle, 'switch_is_active', lambda x: fuu(x))
     @patch('requests.post')
     def test_browserid_no_account(self, http_request):
         """
@@ -667,7 +702,7 @@ class TestLogin(UserViewBase):
         eq_(profiles[0].username, 'newuser')
         eq_(profiles[0].display_name, 'newuser')
 
-    @patch.object(waffle, 'switch_is_active', lambda x: True)
+    @patch.object(waffle, 'switch_is_active', lambda x: fuu(x))
     @patch('requests.post')
     def test_browserid_no_mark_as_market(self, http_request):
         email = 'newuser@example.com'
@@ -675,22 +710,21 @@ class TestLogin(UserViewBase):
         profile = UserProfile.objects.get(email=email)
         assert not profile.notes
 
+    @patch.object(waffle, 'switch_is_active', lambda x: fuu(x))
     @patch.object(settings, 'REGISTER_USER_LIMIT', 1)
-    @patch.object(waffle, 'switch_is_active', lambda x: True)
     @patch('requests.post')
     def test_browserid_register_limit(self, http_request):
         """
         Account creation via BrowserID respects
         settings.REGISTER_USER_LIMIT.
         """
-
         http_request.return_value = FakeResponse(200, json.dumps(
                 {'status': 'okay',
                  'email': 'extrauser@example.com'}))
         old_profile_count = UserProfile.objects.count()
         res = self.client.post(reverse('users.browserid_login'),
-                               data=dict(assertion='fake-assertion',
-                                         audience='fakeamo.org'))
+                data={'assertion': 'fake-assertion',
+                      'audience': 'fakeamo.org'})
         eq_(res.status_code, 401)
         _m = ('Sorry, no more registrations are allowed. '
               '<a href="https://developer.mozilla.org/en-US/apps">'
@@ -700,9 +734,9 @@ class TestLogin(UserViewBase):
         profile_count = UserProfile.objects.count()
         eq_(profile_count, old_profile_count)
 
+    @patch.object(waffle, 'switch_is_active', lambda x: fuu(x))
     @patch.object(settings, 'REGISTER_USER_LIMIT', 1)
     @patch.object(settings, 'REGISTER_OVERRIDE_TOKEN', 'mozilla')
-    @patch.object(waffle, 'switch_is_active', lambda x: True)
     @patch('requests.post')
     def test_override_browserid_register_limit(self, http_request):
         email = 'override-user@example.com'
@@ -711,16 +745,16 @@ class TestLogin(UserViewBase):
                                                              'email': email}))
         self.client.cookies['reg_override_token'] = 'mozilla'
         res = self.client.post(reverse('users.browserid_login'),
-                               data=dict(assertion='fake-assertion',
-                                         audience='fakeamo.org'))
+                data={'assertion': 'fake-assertion',
+                      'audience': 'fakeamo.org'})
         eq_(res.status_code, 200)
         profiles = UserProfile.objects.filter(email=email)
         eq_(len(profiles), 1)
         eq_(profiles[0].username, 'override-user')
 
+    @patch.object(waffle, 'switch_is_active', lambda x: fuu(x))
     @patch.object(settings, 'REGISTER_USER_LIMIT', 1)
     @patch.object(settings, 'REGISTER_OVERRIDE_TOKEN', 'mozilla')
-    @patch.object(waffle, 'switch_is_active', lambda x: True)
     @patch('requests.post')
     def test_override_browserid_register_wrong_token(self, http_request):
         email = 'override-user@example.com'
@@ -729,8 +763,8 @@ class TestLogin(UserViewBase):
                                                              'email': email}))
         self.client.cookies['reg_override_token'] = 'netscape'
         res = self.client.post(reverse('users.browserid_login'),
-                               data=dict(assertion='fake-assertion',
-                                         audience='fakeamo.org'))
+                data={'assertion': 'fake-assertion',
+                      'audience': 'fakeamo.org'})
         eq_(res.status_code, 401)
 
     @patch.object(settings, 'REGISTER_OVERRIDE_TOKEN', 'letmein')
@@ -739,7 +773,7 @@ class TestLogin(UserViewBase):
         eq_(res.status_code, 200)
         eq_(self.client.cookies['reg_override_token'].value, 'letmein')
 
-    @patch.object(waffle, 'switch_is_active', lambda x: True)
+    @patch.object(waffle, 'switch_is_active', lambda x: fuu(x))
     @patch('requests.post')
     def test_browserid_login_failure(self, http_request):
         """
@@ -748,8 +782,8 @@ class TestLogin(UserViewBase):
         http_request.return_value = FakeResponse(200, json.dumps(
                 {'status': 'busted'}))
         res = self.client.post(reverse('users.browserid_login'),
-                               data=dict(assertion='fake-assertion',
-                                         audience='fakeamo.org'))
+                data={'assertion': 'fake-assertion',
+                      'audience': 'fakeamo.org'})
         eq_(res.status_code, 401)
         assert 'BrowserID authentication failure' in res.content
 
@@ -784,15 +818,15 @@ class TestLogin(UserViewBase):
         self.client.get(self.url)
         assert login.called
 
-    @patch.object(waffle, 'switch_is_active', lambda x: True)
+    @patch.object(waffle, 'switch_is_active', lambda x: fuu(x))
     @patch('requests.post')
     def test_browserid_duplicate_username(self, post):
         email = 'jbalogh@example.com'  # existing
         post.return_value = FakeResponse(200, json.dumps({'status': 'okay',
                                                           'email': email}))
         res = self.client.post(reverse('users.browserid_login'),
-                               data=dict(assertion='fake-assertion',
-                                         audience='fakeamo.org'))
+                data={'assertion': 'fake-assertion',
+                      'audience': 'fakeamo.org'})
         eq_(res.status_code, 200)
         profiles = UserProfile.objects.filter(email=email)
         eq_(profiles[0].username, 'jbalogh2')
@@ -800,7 +834,7 @@ class TestLogin(UserViewBase):
         # Note: lower level unit tests for this functionality are in
         # TestAutoCreateUsername()
 
-    @patch.object(waffle, 'switch_is_active', lambda x: True)
+    @patch.object(waffle, 'switch_is_active', lambda x: fuu(x))
     @patch('requests.post')
     def create_profile(self, http_request):
         email = 'override-user@example.com'
@@ -809,8 +843,8 @@ class TestLogin(UserViewBase):
                                                              'email': email}))
         self.client.cookies['reg_override_token'] = 'mozilla'
         self.client.post(reverse('users.browserid_login'),
-                         data=dict(assertion='fake-assertion',
-                                   audience='fakeamo.org'))
+                data={'assertion': 'fake-assertion',
+                      'audience': 'fakeamo.org'})
         return UserProfile.objects.get(email=email)
 
     def test_amo_source(self):
@@ -1305,3 +1339,11 @@ class TestReportAbuse(amo.tests.TestCase):
 
         r = self.client.get(self.full_page)
         eq_(pq(r.content)('.notification-box h2').length, 1)
+
+
+def fuu(arg):
+    import traceback
+    import pdb
+    traceback.format_tb()
+    pdb.set_trace()
+    return True;

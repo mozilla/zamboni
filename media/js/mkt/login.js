@@ -2,7 +2,9 @@ $(window).bind('login', function() {
     $('#login').addClass('show');
 }).on('click', '.browserid', function(e) {
     $(this).addClass('loading-submit');
-    navigator.id.request({termsOfService: '/tos.html',
+    navigator.id.request({issuer: $('body').data('unverified-issuer'),
+                          allowUnverified: true,
+                          termsOfService: '/tos.html',
                           privacyPolicy: '/privacy.html'});
     e.preventDefault();
 
@@ -26,7 +28,8 @@ function gotVerifiedEmail(assertion) {
         $.ajax({
             url: $('body').data('login-url'),
             type: 'POST',
-            data: {'assertion': assertion},
+            data: {'assertion': assertion,
+                   'mobile': z.capabilities.mobile},
             success: finishLogin,
             error: function(jqXHR, textStatus, error) {
                 // ask for additional credential info.

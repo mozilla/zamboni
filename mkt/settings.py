@@ -387,5 +387,8 @@ HIDDEN_LANGUAGES = (
     'cy', 'sr', 'sr-Latn', 'tr',
 )
 
+# The issuer for Unverified Persona Email addresses
+UNVERIFIED_ISSUER = 'fxos.login.persona.org'
+
 # Update this each time there's a major update.
 DEV_AGREEMENT_LAST_UPDATED = datetime.date(2012, 2, 23)

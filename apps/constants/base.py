@@ -477,3 +477,8 @@ LOGIN_SOURCE_AMO_BROWSERID = 3
 # These are logins that use BrowserID.
 LOGIN_SOURCE_BROWSERIDS = [LOGIN_SOURCE_BROWSERID, LOGIN_SOURCE_AMO_BROWSERID,
                            LOGIN_SOURCE_MMO_BROWSERID]
+
+## User flags define unindexed, masked meta information about the user.
+# Email address provided by Persona has not been fully validated.
+#  (see bug 794634#c9 for details.)
+USER_UNVERIFIED_EMAIL = 0x01
