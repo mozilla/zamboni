@@ -28,6 +28,10 @@ class BrowseBase(amo.tests.ESTestCase):
         self.webapp.save()
         self.refresh()
 
+        self.category_featured = []
+        self.home_mobile_featured = []
+        self.home_desktop_featured = []
+
     def get_pks(self, key, url, data=None):
         r = self.client.get(url, data or {})
         eq_(r.status_code, 200)
@@ -40,30 +44,58 @@ class BrowseBase(amo.tests.ESTestCase):
                                          region=mkt.regions.US.id)
         return f
 
-    def setup_featured(self, num=3):
+    def _create_featured_app(self, category=None, mobile=False, desktop=False):
+        assert not (mobile and desktop)
+        # Home featured.
+        app = amo.tests.app_factory()
+        self.make_featured(app=app, category=category)
+
+        # Make this app compatible on only desktop.
+        if desktop:
+            app.addondevicetype_set.create(device_type=amo.DEVICE_DESKTOP.id)
+        if mobile:
+            app.addondevicetype_set.create(device_type=amo.DEVICE_MOBILE.id)
+        return app
+
+    def setup_featured(self, nb_category=3, nb_home_desktop=1,
+                       nb_home_mobile=0):
+        """Create some featured apps for the current category, and some others
+        for the homepage.
+
+        You can specify the number of featured applications you want to
+        provide, using the parameters.
+
+        :param nb_category:
+            Number of featured apps to generate for the current category.
+
+        :param nb_home_desktop:
+            Number of featured apps to generate for the homepage, that are only
+            desktop-enabled.
+
+        :param nb_home_mobile:
+            Number of featured apps to generate for the homepage, that are
+            only mobile-enabled.
+
+        Stores the generated featured apps in: self.category_featured,
+        self.home_mobile_featured and self.home_desktop_featured.
+        """
+
         self.skip_if_disabled(settings.REGION_STORES)
 
-        # Category featured.
-        a = amo.tests.app_factory()
-        self.make_featured(app=a, category=self.cat)
+        self.category_featured = []
+        self.home_mobile_featured = []
+        self.home_desktop_featured = []
 
-        b = amo.tests.app_factory()
-        self.make_featured(app=b, category=self.cat)
+        for _ in range(nb_category):
+            self.category_featured.append(self._create_featured_app(self.cat))
 
-        # Home featured.
-        c = amo.tests.app_factory()
-        self.make_featured(app=c, category=None)
-        # Make this app compatible on only desktop.
-        c.addondevicetype_set.create(device_type=amo.DEVICE_DESKTOP.id)
+        for _ in range(nb_home_desktop):
+            self.home_desktop_featured.append(
+                    self._create_featured_app(desktop=True))
 
-        if num == 4:
-            d = amo.tests.app_factory()
-            self.make_featured(app=d, category=None)
-            # Make this app compatible on only mobile.
-            d.addondevicetype_set.create(device_type=amo.DEVICE_MOBILE.id)
-            return a, b, c, d
-        else:
-            return a, b, c
+        for _ in range(nb_home_mobile):
+            self.home_mobile_featured.append(
+                    self._create_featured_app(mobile=True))
 
     def setup_popular(self):
         # When run individually these tests always pass fine.
@@ -95,18 +127,20 @@ class BrowseBase(amo.tests.ESTestCase):
 
     def _test_featured(self):
         """This is common to / and /apps/, so let's be DRY."""
-        a, b, c = self.setup_featured()
+        self.setup_featured()
+        home_featured = self.home_desktop_featured[0]
         # Check that the Home featured app is shown only in US region.
         for region in mkt.regions.REGIONS_DICT:
             eq_(self.get_pks('featured', self.url, {'region': region}),
-                [c.id] if region == 'us' else [])
+                [home_featured.id] if region == 'us' else [])
 
     def _test_featured_region_exclusions(self):
-        a, b, c = self.setup_featured()
-        AER.objects.create(addon=c, region=mkt.regions.BR.id)
+        self.setup_featured()
+        home_featured = self.home_desktop_featured[0]
+        AER.objects.create(addon=home_featured, region=mkt.regions.BR.id)
 
         # Feature this app in all regions.
-        f = c.featuredapp_set.all()[0]
+        f = home_featured.featuredapp_set.all()[0]
 
         for region_id in mkt.regions.REGIONS_CHOICES_ID_DICT:
             # `setup_featured` already added this to the US region.
@@ -117,7 +151,7 @@ class BrowseBase(amo.tests.ESTestCase):
 
         for region in mkt.regions.REGIONS_DICT:
             eq_(self.get_pks('featured', self.url, {'region': region}),
-                [] if region == 'br' else [c.id])
+                [] if region == 'br' else [home_featured.id])
 
     def _test_popular_pks(self, url, pks):
         r = self.client.get(self.url)
@@ -173,12 +207,13 @@ class TestIndexLanding(BrowseBase):
         self._test_featured_region_exclusions()
 
     def test_featured_src(self):
-        _, _, featured = self.setup_featured()
+        self.setup_featured()
+        featured = self.home_desktop_featured[0]
 
         r = self.client.get(self.url)
         doc = pq(r.content)
 
-        eq_(doc('.featured .mkt-tile').attr('href'),
+        eq_(doc('#featured .mkt-tile').attr('href'),
             featured.get_detail_url() + '?src=mkt-browse-featured')
         eq_(doc('.listing .mkt-tile').attr('href'),
             self.webapp.get_detail_url() + '?src=mkt-browse')
@@ -285,30 +320,31 @@ class TestCategoryLanding(BrowseBase):
         eq_(pq(r.content)('.no-results').length, 1)
 
     def test_featured(self):
-        # TODO(dspasovski): Fix this.
-        a, b, c = self.setup_featured()
+        self.setup_featured()
+        featured = self.category_featured
 
         # Check that these apps are featured for this category -
         # and only in US region.
         for region in mkt.regions.REGIONS_DICT:
             eq_(self.get_pks('featured', self.url, {'region': region}),
-                [a.id, b.id] if region == 'us' else [])
+                [a.id for a in featured] if region == 'us' else [], region)
 
         # Check that these apps are not featured for another category.
         new_cat_url = reverse('browse.apps', args=[self.get_new_cat().slug])
         eq_(self.get_pks('featured', new_cat_url), [])
 
     def test_featured_src(self):
-        a, b, _ = self.setup_featured()
+        self.setup_featured()
+        featured = self.category_featured
 
         r = self.client.get(self.url)
         doc = pq(r.content)
 
-        featured_tiles = doc('.featured .mkt-tile')
-        eq_(featured_tiles.eq(0).attr('href'),
-            a.get_detail_url() + '?src=mkt-category-featured')
-        eq_(featured_tiles.eq(1).attr('href'),
-            b.get_detail_url() + '?src=mkt-category-featured')
+        featured_tiles = doc('#featured .mkt-tile')
+
+        for tile, listing in zip(featured_tiles, featured):
+            eq_(tile.attr('href'),
+                listing.get_detail_url() + '?src=mkt-category-featured')
 
         eq_(doc('.listing .mkt-tile').attr('href'),
             self.webapp.get_detail_url() + '?src=mkt-category')
@@ -363,12 +399,13 @@ class TestCategorySearch(BrowseBase):
                             {'sort': 'downloads'})
         eq_(r.status_code, 404)
 
-    def test_non_indexed_cat(self):
+    def test_non_indexed(self):
+        raise SkipTest
         new_cat = Category.objects.create(name='Slap Tickling', slug='booping',
                                           type=amo.ADDON_WEBAPP)
+
         r = self.client.get(reverse('browse.apps', args=[new_cat.slug]),
                             {'sort': 'downloads'})
-
         # If the category has no indexed apps, we redirect to main search page.
         self.assertRedirects(r, reverse('search.search'))
 
