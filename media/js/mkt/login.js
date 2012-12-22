@@ -16,28 +16,20 @@ define('login', ['notification'], function(notification) {
             }
         });
         e.preventDefault();
-
     });
-    // Hijack the login form to send us to the right place
+    // Hijack the login form to send us to the right place.
     $('#login form').submit(function(e) {
         e.stopPropagation();
-        var $this = $(this),
-            action = $this.attr('action') + format('?to={0}', window.location.pathname);
-        $this.attr('action', action);
+        var $this = $(this);
+        $this.attr('action', format('{0}?to={1}', [$this.attr('action'), window.location.pathname]));
     });
-    (function() {
-        function logout() {
-            $(".logout").bind('click', function(e) {
-                // NOTE: Real logout operations happen on the action of the Logout
-                // link/button. This just tells Persona to clean up it's data.
-                if (navigator.id) {
-                    navigator.id.logout();
-                }
-            });
+    z.body.on('click', '.logout', function() {
+        // NOTE: Real logout operations happen on the action of the Logout
+        // link/button. This just tells Persona to clean up its data.
+        if (navigator.id) {
+            navigator.id.logout();
         }
-        $(logout);
-        z.page.on('fragmentloaded', logout);
-    })();
+    });
     function gotVerifiedEmail(assertion) {
         if (assertion) {
             $.ajax({
@@ -85,43 +77,25 @@ define('login', ['notification'], function(notification) {
     }
 
     function init_persona() {
-        // Persona may not be completely initialized at page ready.
-        // This can cause the .watch function to not be set.
-        // If the attribute isn't present, indicate to the user that things aren't
-        // quite ready.
-        if (navigator.id) {
-            if ($('body').data('pers-timeout')) {
-                clearInterval($('body').data('pers-timeout'));
+        $('.browserid').css('cursor', 'pointer');
+        var user = z.body.data('user');
+        var email = user ? user.email : '';
+        console.log('detected user', email);
+        navigator.id.watch({
+            loggedInUser: email,
+            onlogin: function(assert) {
+                gotVerifiedEmail(assert);
+            },
+            onlogout: function() {
             }
-            if ($('body').data('pers-handle')) {
-                /// there is another handler already installed.
-                return;
-            } else {
-                // call DIBS on persona event handling
-                $('body').data('pers-handle', true);
-            }
-            $('.browserid').css('cursor', 'pointer');
-            var email = '';
-            if ($('body').data('user')) {
-                email = $('body').data('user').email;
-            }
-            console.log('detected user ' + email);
-            navigator.id.watch({
-                loggedInUser: email,
-                onlogin: function(assert) {
-                    gotVerifiedEmail(assert);
-                },
-                onlogout: function() {
-                }
-            })
-        } else {
-            $('.browserid').css('cursor', 'wait');
-            if (!$('body').data('pers-timeout')) {
-                $('body').data('pers-timeout', setInterval(init_persona, 500));
-            }
-        }
+        });
     }
 
-    $(document).ready(init_persona);
+    // Load `include.js` from persona.org, and drop login hotness like it's hot.
+    var s = document.createElement('script');
+    s.src = z.body.data('persona-url');
+    document.body.appendChild(s);
+    s.onload = init_persona;
+    $('.browserid').css('cursor', 'wait');
 
 });
