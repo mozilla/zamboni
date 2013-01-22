@@ -1,0 +1,8 @@
+Thank you for purchasing {{ app_name }} from the Firefox Marketplace on {{ date }}.
+
+{% if support_url %}
+For support please visit: {{ support_url }}
+{% endif %}
+
+For support or refunds visit: {{ receipt_url }}
+Transaction id: {{ transaction_id }}
