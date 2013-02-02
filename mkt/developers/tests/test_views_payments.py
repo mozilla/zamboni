@@ -26,12 +26,12 @@ def setup_payment_account(app, user):
         product_uri='/path/to/%s/' % app.pk, payment_account=payment, set_price=1)
 
 
-
 class InappTest(amo.tests.TestCase):
 
     def setUp(self):
         self.create_switch('in-app-payments')
         self.app = Addon.objects.get(pk=337141)
+        self.app.update(premium_type=amo.ADDON_FREE_INAPP)
         self.user = UserProfile.objects.get(pk=31337)
         self.other = UserProfile.objects.get(pk=999)
         self.login(self.user)
@@ -88,6 +88,14 @@ class TestInappConfig(InappTest):
         # Developer can read, but not reset.
         eq_(self.client.get(self.url).status_code, 200)
         eq_(self.client.post(self.url).status_code, 403)
+
+    def test_not_inapp(self, solitude):
+        self.app.update(premium_type=amo.ADDON_PREMIUM)
+        eq_(self.client.get(self.url).status_code, 302)
+
+    def test_no_account(self, solitude):
+        self.app.app_payment_account.delete()
+        eq_(self.client.get(self.url).status_code, 302)
 
 
 @mock.patch('mkt.developers.views_payments.client')
