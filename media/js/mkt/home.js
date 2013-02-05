@@ -1,5 +1,5 @@
-(function() {
-    var els = $('.grid .mkt-tile');
+define('home', ['z'], function(z) {
+    'use strict';
 
     function fillBg(els) {
         _.each(els, function(el) {
@@ -23,12 +23,18 @@
         });
     }
 
-    fillBg(els);
+    function init() {
+        var els = $('.grid .mkt-tile');
 
-    z.page.on('fragmentloaded', function() {
-        var els = document.querySelectorAll('.grid .mkt-tile');
-        if (els.length) {
-            fillBg(els);
-        }
-    });
-})();
+        fillBg(els);
+
+        z.page.on('fragmentloaded', function() {
+            var els = document.querySelectorAll('.grid .mkt-tile');
+            if (els.length) {
+                fillBg(els);
+            }
+        });
+    }
+
+    return {init: init};
+});

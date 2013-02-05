@@ -1,31 +1,41 @@
-// is the captured node exempt from fragment loading?
-function fragmentFilter(el) {
-    var href = el.getAttribute('href') || el.getAttribute('action'),
-        $el = $(el);
-    return !href || href.substr(0,4) == 'http' ||
-            href.substr(0,7) === 'mailto:' ||
-            href.substr(0,11) === 'javascript:' ||
-            href.substr(0,1) === '#' ||
-            href.indexOf('/developers/') !== -1 ||
-            href.indexOf('/ecosystem/') !== -1 ||
-            href.indexOf('/statistics/') !== -1 ||
-            href.indexOf('?modified=') !== -1 ||
-            el.getAttribute('target') === '_blank' ||
-            el.getAttribute('rel') === 'external' ||
-            $el.hasClass('post') || $el.hasClass('sync');
-}
+define('fragments', ['capabilities', 'z'], function(capabilities, z) {
+    'use strict';
 
-(function(container, nodeFilter) {
-    var threshold = 250,
-        timeout = false,
-        fragmentCache = {},
-        cacheHash = '',
-        reloadOnNext = false;
+    // is the captured node exempt from fragment loading?
+    function fragmentFilter(el) {
+        var href = el.getAttribute('href') || el.getAttribute('action'),
+            $el = $(el);
+        return !href || href.substr(0,4) == 'http' ||
+                href.substr(0,7) === 'mailto:' ||
+                href.substr(0,11) === 'javascript:' ||
+                href.substr(0,1) === '#' ||
+                href.indexOf('/developers/') !== -1 ||
+                href.indexOf('/ecosystem/') !== -1 ||
+                href.indexOf('/statistics/') !== -1 ||
+                href.indexOf('?modified=') !== -1 ||
+                el.getAttribute('target') === '_blank' ||
+                el.getAttribute('rel') === 'external' ||
+                $el.hasClass('post') || $el.hasClass('sync');
+    }
 
-    if (z.capabilities.replaceState) {
-        var $loading = $('<div>', {'class': 'loading-fragment overlay',
+    function initFragments(container, fragmentFilter) {
+        if (!capabilities.replaceState) {
+            console.warn('fragments not enabled!!');
+            $(function() {
+                container.trigger('fragmentloaded');
+            });
+            return;
+        }
+
+        var loadTimer,
+            threshold = 250,
+            timeout = false,
+            fragmentCache = {},
+            cacheHash = '',
+            reloadOnNext = false,
+            $loading = $('<div>', {'class': 'loading-fragment overlay',
                                    'html': '<em></em>'})
-                        .prependTo($('body'));
+                        .prependTo(z.body);
 
         // Hijack <form> submission
         z.body.on('submit', 'form', function(e) {
@@ -127,7 +137,7 @@ function fragmentFilter(el) {
             if (reloadOnNext) return;
             var href = this.getAttribute('href');
             if (e.metaKey || e.ctrlKey || e.button !== 0) return;
-            if (nodeFilter(this)) {
+            if (fragmentFilter(this)) {
                 return;
             }
             e.preventDefault();
@@ -176,9 +186,10 @@ function fragmentFilter(el) {
                     handleOffline();
                     return;
                 }
-                $(window).trigger('notify', {
+                z.win.trigger('notify', {
                     title: gettext('Error'),
-                    msg: gettext('There was an error loading the requested page.')});
+                    msg: gettext('There was an error loading the requested page.')
+                });
             }).always(endLoading);
         }
 
@@ -320,9 +331,7 @@ function fragmentFilter(el) {
                 delete fragmentCache[path];
             }
             navigate({path: path});
-        });
-
-        $(window).on('updatecache', function() {
+        }).on('updatecache', function() {
             console.log('event');
             updateCache();
         });
@@ -349,10 +358,11 @@ function fragmentFilter(el) {
             container.trigger('fragmentloaded', [path, false, state]);
         });
         console.log("fragments enabled");
-    } else {
-        console.warn("fragments not enabled!!");
-        $(function() {
-            container.trigger('fragmentloaded');
-        });
     }
-})(z.page, fragmentFilter);
+
+    function init() {
+        initFragments(z.page, fragmentFilter);
+    }
+
+    return {init: init};
+});

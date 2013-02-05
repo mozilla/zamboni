@@ -191,13 +191,16 @@ JS = {
         'js/amo2009/addons.js',
         'js/mkt/tracking.js',
         'js/devreg/init.js',  # This one excludes buttons initialization, etc.
+        'js/mkt/z.js',
+        'js/mkt/prefetch.js',
         'js/mkt/capabilities.js',
         'js/lib/format.js',
         'js/lib/jquery.cookie.js',
         'js/zamboni/storage.js',
         'js/zamboni/tabs.js',
-        'js/common/keys.js',
+        'js/mkt/keys.js',
         'js/impala/serializers.js',
+        'js/lib/csrf.js',
         'js/mkt/utils.js',
         'js/mkt/login.js',
         'js/mkt/notification.js',
@@ -228,7 +231,7 @@ JS = {
         'js/impala/login.js',
 
         # Fix-up outgoing links.
-        'js/zamboni/outgoing_links.js',
+        'js/mkt/outgoing_links.js',
 
         # Stick.
         'js/lib/stick.js',
@@ -274,10 +277,10 @@ JS = {
         'js/mkt/utils.js',
         'js/lib/csrf.js',
         'js/zamboni/browser.js',
-        'js/mkt/init.js',
+        'js/mkt/z.js',
         'js/lib/truncate.js',
         'js/zamboni/truncation.js',
-        'js/common/keys.js',
+        'js/mkt/keys.js',
         'js/mkt/capabilities.js',
         'js/mkt/banners.js',
         'js/impala/serializers.js',
@@ -337,6 +340,7 @@ JS = {
         'js/mkt/apps.js',
         'js/mkt/payments.js',
         'js/mkt/install.js',
+        'js/mkt/payments.js',
         'js/mkt/buttons.js',
         'js/mkt/reviewers.js',
         'js/devreg/reviewers_init.js',
@@ -372,7 +376,6 @@ JS = {
         'js/mkt/login.js',
     ),
     'mkt/lookup': (
-        'js/common/keys.js',
         'js/impala/ajaxcache.js',
         'js/impala/suggestions.js',
         'js/mkt/lookup-tool.js',

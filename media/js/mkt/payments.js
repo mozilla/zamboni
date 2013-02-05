@@ -64,7 +64,7 @@ define('payments', ['capabilities', 'notification'], function(caps, notification
         request.onerror = function() {
             if (this.error.name !== 'cancelled') {
                 console.log('navigator.mozPay error:', this.error.name);
-                notification({
+                notification.notification({
                     classes: 'error',
                     message: gettext('Payment failed. Try again later.'),
                     timeout: 5000
