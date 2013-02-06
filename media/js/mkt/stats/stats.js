@@ -1,11 +1,12 @@
-(function() {
+// Do this last - initialize the Marketplace Statistics!
 
-    $(function() {
-        "use strict";
+define('stats', ['capabilities', 'z'], function(capabilities, z) {
+    'use strict';
 
+    function init() {
         // Modify the URL when the page state changes, if the browser supports pushState.
-        if (z.capabilities.replaceState) {
-            $(window).bind('changeview', function(e, view) {
+        if (capabilities.replaceState) {
+            z.win.bind('changeview', function(e, view) {
                 var queryParams = {},
                     range = view.range;
                 if (range) {
@@ -39,7 +40,7 @@
         })();
 
         // Restore any session view information from sessionStorage.
-        if (z.capabilities.localStorage && sessionStorage.getItem('stats_view')) {
+        if (capabilities.localStorage && sessionStorage.getItem('stats_view')) {
             var ssView = JSON.parse(sessionStorage.getItem('stats_view'));
             initView.range = ssView.range || initView.range;
             initView.group = ssView.group || initView.group;
@@ -53,9 +54,9 @@
 
         // Update sessionStorage with our current view state.
         (function() {
-            if (!z.capabilities.localStorage) return;
+            if (!capabilities.localStorage) return;
             var ssView = _.clone(initView);
-            $(window).bind('changeview', function(e, newView) {
+            z.win.bind('changeview', function(e, newView) {
                 _.extend(ssView, newView);
                 sessionStorage.setItem('stats_view', JSON.stringify({
                     'range': ssView.range,
@@ -68,7 +69,7 @@
         (function() {
             var view = {},
                 baseURL = $('.primary').attr('data-base_url');
-            $(window).bind('changeview', function(e, newView) {
+            z.win.bind('changeview', function(e, newView) {
                 _.extend(view, newView);
                 var metric = view.metric,
                     range = normalizeRange(view.range),
@@ -83,14 +84,17 @@
 
         // set up stats exception modal.
         var $exceptionModal = $('#exception-note').modal('', { width: 250 });
-        $(window).bind('explain-exception', function() {
+        z.win.bind('explain-exception', function() {
             $exceptionModal.render();
         });
 
         $('.csv-table').csvTable();
 
         // Trigger the initial data load.
-        $(window).trigger('changeview', initView);
+        z.win.trigger('changeview', initView);
     });
 
+    return {init: init};
 })();
+
+require('stats').init();

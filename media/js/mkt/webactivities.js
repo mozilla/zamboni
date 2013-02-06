@@ -1,6 +1,6 @@
-define('webactivities', [], function() {
+define('webactivities', ['capabilities', 'z'], function(capabilities, z) {
     function init() {
-        if (!z.capabilities.webactivities) {
+        if (!capabilities.webactivities) {
             return;
         }
 

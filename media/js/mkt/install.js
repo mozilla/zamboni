@@ -1,8 +1,7 @@
 // Hey there! I know how to install apps. Buttons are dumb now.
 
-define('install', ['capabilities', 'payments'], function(caps, payments) {
-    z.page.on('click', '.product.launch', launchHandler);
-    z.page.on('click', '.button.product:not(.launch):not(.incompatible)', installHandler);
+define('install', ['apps', 'capabilities', 'payments'], function(apps, caps, payments) {
+    'use strict';
 
     function launchHandler(e) {
         e.preventDefault();
@@ -12,6 +11,7 @@ define('install', ['capabilities', 'payments'], function(caps, payments) {
     }
 
     function installHandler(e) {
+        console.log('fart');
         e.preventDefault();
         e.stopPropagation();
         var product = $(this).closest('[data-product]').data('product');
@@ -21,7 +21,7 @@ define('install', ['capabilities', 'payments'], function(caps, payments) {
     function startInstall(product) {
         if (z.anonymous && (!z.allowAnonInstalls || product.price)) {
             localStorage.setItem('toInstall', product.manifest_url);
-            $(window).trigger('login', true);
+            z.win.trigger('login', true);
             return;
         }
         // Show "Install" button if I'm installing from the Reviewer Tools,
@@ -37,7 +37,7 @@ define('install', ['capabilities', 'payments'], function(caps, payments) {
     }
 
     function purchase(product) {
-        $(window).trigger('app_purchase_start', product);
+        z.win.trigger('app_purchase_start', product);
         $.when(payments.purchase(product))
          .done(purchaseSuccess)
          .fail(purchaseError);
@@ -45,14 +45,14 @@ define('install', ['capabilities', 'payments'], function(caps, payments) {
 
     function purchaseSuccess(product, receipt) {
         // Firefox doesn't successfully fetch the manifest unless I do this.
-        $(window).trigger('app_purchase_success', [product]);
+        z.win.trigger('app_purchase_success', [product]);
         setTimeout(function() {
             install(product);
         }, 0);
     }
 
     function purchaseError(product, msg) {
-        $(window).trigger('app_purchase_error', [product, msg]);
+        z.win.trigger('app_purchase_error', [product, msg]);
     }
 
     function install(product, receipt) {
@@ -65,7 +65,7 @@ define('install', ['capabilities', 'payments'], function(caps, payments) {
             post_data.chromeless = 1;
         }
 
-        $(window).trigger('app_install_start', product);
+        z.win.trigger('app_install_start', product);
         $.post(product.recordUrl, post_data).success(function(response) {
             if (response.error) {
                 $('#pay-error').show().find('div').text(response.error);
@@ -85,22 +85,28 @@ define('install', ['capabilities', 'payments'], function(caps, payments) {
     }
 
     function installSuccess(installer, product) {
-        $(window).trigger('app_install_success', [installer, product, true]);
+        z.win.trigger('app_install_success', [installer, product, true]);
     }
 
     function installError(installer, product, msg) {
-        $(window).trigger('app_install_error', [installer, product, msg]);
+        z.win.trigger('app_install_error', [installer, product, msg]);
     }
 
-    $(function() {
-        if (localStorage.getItem('toInstall')) {
-            var lsVal = localStorage.getItem('toInstall');
-            localStorage.removeItem('toInstall');
-            var product = $(format('.product[data-manifest_url="{0}"]',
-                                   lsVal)).data('product');
-            if (product) {
-                startInstall(product);
+    function init() {
+        z.page.on('click', '.product.launch', launchHandler);
+        z.page.on('click', '.button.product:not(.launch):not(.incompatible)', installHandler);
+        $(function() {
+            if (localStorage.getItem('toInstall')) {
+                var lsVal = localStorage.getItem('toInstall');
+                localStorage.removeItem('toInstall');
+                var product = $(format('.product[data-manifest_url="{0}"]',
+                                       lsVal)).data('product');
+                if (product) {
+                    startInstall(product);
+                }
             }
-        }
-    });
+        });
+    }
+
+    return {init: init};
 });

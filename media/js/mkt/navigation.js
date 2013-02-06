@@ -1,10 +1,13 @@
-var nav = (function() {
+define('navigation', ['z'], function(z) {
+    'use strict';
+
     var stack = [
         {
             path: '/',
             type: 'root'
         }
     ];
+
     var param_whitelist = ['q', 'sort', 'cat'];
 
     function extract_nav_url(url) {
@@ -42,70 +45,12 @@ var nav = (function() {
         ).join('&');
     }
 
-    z.page.on('fragmentloaded', function(event, href, popped, state) {
-
-        if (!state) return;
-
-        // Clean the path's parameters.
-        // /foo/bar?foo=bar&q=blah -> /foo/bar?q=blah
-        state.path = extract_nav_url(state.path);
-
-        // Truncate any closed navigational loops.
-        for (var i=0; i<stack.length; i++) {
-            if (stack[i].path === state.path) {
-                stack = stack.slice(i+1);
-                break;
-            }
-        }
-
-        // Are we home? clear any history.
-        if (state.type == 'root') {
-            stack = [state];
-
-            // Also clear any search queries living in the search box.
-            // Bug 790009
-            $('#search-q').val('');
-        } else {
-            // handle the back and forward buttons.
-            if (popped && stack[0].path === state.path) {
-                stack.shift();
-            } else {
-                stack.unshift(state);
-            }
-
-            // Does the page have a parent? If so, handle the parent logic.
-            if (z.context.parent) {
-                var parent = _.indexOf(_.pluck(stack, 'path'), z.context.parent);
-
-                if (parent > 1) {
-                    // The parent is in the stack and it's not immediately
-                    // behind the current page in the stack.
-                    stack.splice(1, parent - 1);
-                    console.log('Closing navigation loop to parent (1 to ' + (parent - 1) + ')');
-                } else if (parent == -1) {
-                    // The parent isn't in the stack. Splice it in just below
-                    // where the value we just pushed in is.
-                    stack.splice(1, 0, {path: z.context.parent});
-                    console.log('Injecting parent into nav stack at 1');
-                }
-                console.log('New stack size: ' + stack.length);
-            }
-        }
-
-        setClass();
-        setTitle();
-        setCSRF();
-        setType();
-    });
-
-    var $body = $('body');
-
     var oldClass = '';
     function setClass() {
         // We so classy.
         var page = $('#page');
         var newClass = page.data('context').bodyclass;
-        $body.removeClass(oldClass).addClass(newClass);
+        z.body.removeClass(oldClass).addClass(newClass);
         oldClass = newClass;
     }
 
@@ -113,7 +58,7 @@ var nav = (function() {
         // We so type-y.
         var page = $('#page');
         var type = page.data('context').type;
-        $body.attr('data-page-type', type || 'leaf');
+        z.body.attr('data-page-type', type || 'leaf');
     }
 
     function setTitle() {
@@ -135,13 +80,71 @@ var nav = (function() {
         // Something something back joke.
         if (stack.length > 1) {
             stack.shift();
-            $(window).trigger('loadfragment', stack[0].path);
+            z.win.trigger('loadfragment', stack[0].path);
         } else {
             console.log('attempted nav.back at root!');
         }
     }
 
-    $('#nav-back').on('click', _pd(back));
+    function init() {
+        $('.nav-back').on('click', _pd(back));
+
+        z.page.on('fragmentloaded', function(event, href, popped, state) {
+            if (!state) return;
+
+            // Clean the path's parameters.
+            // /foo/bar?foo=bar&q=blah -> /foo/bar?q=blah
+            state.path = extract_nav_url(state.path);
+
+            // Truncate any closed navigational loops.
+            for (var i=0; i<stack.length; i++) {
+                if (stack[i].path === state.path) {
+                    stack = stack.slice(i+1);
+                    break;
+                }
+            }
+
+            // Are we home? clear any history.
+            if (state.type == 'root') {
+                stack = [state];
+
+                // Also clear any search queries living in the search box.
+                // Bug 790009
+                $('#search-q').val('');
+            } else {
+                // handle the back and forward buttons.
+                if (popped && stack[0].path === state.path) {
+                    stack.shift();
+                } else {
+                    stack.unshift(state);
+                }
+
+                // Does the page have a parent? If so, handle the parent logic.
+                if (z.context.parent) {
+                    var parent = _.indexOf(_.pluck(stack, 'path'), z.context.parent);
+
+                    if (parent > 1) {
+                        // The parent is in the stack and it's not immediately
+                        // behind the current page in the stack.
+                        stack.splice(1, parent - 1);
+                        console.log('Closing navigation loop to parent (1 to ' + (parent - 1) + ')');
+                    } else if (parent == -1) {
+                        // The parent isn't in the stack. Splice it in just below
+                        // where the value we just pushed in is.
+                        stack.splice(1, 0, {path: z.context.parent});
+                        console.log('Injecting parent into nav stack at 1');
+                    }
+                    console.log('New stack size: ' + stack.length);
+                }
+            }
+
+            setClass();
+            setTitle();
+            setCSRF();
+            setType();
+        });
+
+    }
 
     return {
         stack: function() {
@@ -150,7 +153,7 @@ var nav = (function() {
         back: back,
         oldClass: function() {
             return oldClass;
-        }
+        },
+        init: init
     };
-
-})();
+});
