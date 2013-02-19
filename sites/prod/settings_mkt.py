@@ -5,7 +5,15 @@ from settings_base import *
 from .. import splitstrip
 import private_mkt
 
-ALLOWED_HOSTS = ['marketplace.firefox.com']
+DOMAIN = 'marketplace.firefox.com'
+
+ALLOWED_HOSTS = [
+    'marketplace.mozilla.org',
+    'marketplace-static.addons.mozilla.net',
+    'telefonica.marketplace.mozilla.org',
+    'marketplace.cdn.mozilla.net',
+    DOMAIN
+]
 
 SERVER_EMAIL = 'zmarketplaceprod@addons.mozilla.org'
 SECRET_KEY = private_mkt.SECRET_KEY

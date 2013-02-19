@@ -6,7 +6,12 @@ from settings_base import *
 
 import private_mkt
 
-ALLOWED_HOSTS = ['marketplace.allizom.org']
+DOMAIN = 'marketplace.allizom.org'
+
+ALLOWED_HOSTS = [
+    'marketplace-cdn.allizom.org',
+    DOMAINS
+]
 
 SERVER_EMAIL = 'zmarketplacestage@addons.mozilla.org'
 
