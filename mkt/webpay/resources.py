@@ -19,6 +19,7 @@ class PriceResource(MarketplaceResource):
         allowed_methods = ['get']
         resource_name = 'prices'
         fields = ['name']
+        cors = True
 
     def dehydrate_prices(self, bundle):
         return bundle.obj.prices(provider=bundle.request.GET
