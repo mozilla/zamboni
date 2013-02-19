@@ -1,6 +1,7 @@
 import json
 
 from django.core.exceptions import ObjectDoesNotExist
+from django.http import HttpResponse
 
 from tastypie import http
 from tastypie.bundle import Bundle
@@ -90,3 +91,10 @@ class MarketplaceResource(ModelResource):
                   request.META['REQUEST_METHOD'], request.path, name))
         return (super(MarketplaceResource, self)
                 .dispatch(request_type, request, **kwargs))
+
+    def create_response(self, *args, **kw):
+        res = super(MarketplaceResource, self).create_response(*args, **kw)
+        if getattr(self._meta, 'cors', False):
+            res['Access-Control-Allow-Origin'] = '*'
+            res['Access-Control-Allow-Methods'] = 'GET'
+        return res

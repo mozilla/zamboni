@@ -59,6 +59,11 @@ class TestPrices(BaseOAuth):
         data = json.loads(res.content)
         self.assertSetEqual(self.get_currencies(data), ['USD'])
 
+    def test_has_cors(self):
+        res = self.client.get(self.get_url)
+        eq_(res['Access-Control-Allow-Origin'], '*')
+        eq_(res['Access-Control-Allow-Methods'], 'GET')
+
 
 @patch.object(settings, 'SITE_URL', 'http://api/')
 class TestNotification(BaseOAuth):
