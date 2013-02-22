@@ -1216,6 +1216,19 @@ button:active,
     right: 0;
 }
 
+#screenshots {
+    border-bottom: 2px solid #dcedfd;
+    padding: 14px 40px;
+    position: relative;
+}
+
+#screenshots .carousel {
+    border: 0;
+    overflow: visible;
+    padding: 0;
+    position: static;
+}
+
 .carousel {
     position: relative;
     padding: 14px 40px;
