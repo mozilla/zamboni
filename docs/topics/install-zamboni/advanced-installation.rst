@@ -119,6 +119,7 @@ First, we need to install node, npm and LESS::
     npm install less
 
 If you type ``lessc``, it should say "lessc: no input files."
+If you type ``lessc --version``, it should report version 1.3 or later.
 
 Next, add this to your settings_local.py::
 
