@@ -262,7 +262,7 @@ def APPCACHE_MEDIA_TO_CACHE():
 
 def APPCACHE_MEDIA_DEBUG():
     for f in list(asset_bundles.CSS['mkt/offline']):
-        if f.endswith('.less'):
+        if f.endswith(('.less', '.styl')):
             yield f + '.css'
         else:
             yield f
@@ -328,3 +328,7 @@ APP_PURCHASE_AUD = 'marketplace-dev.allizom.org'
 # It must match that of the pay server that processes nav.mozPay().
 # On B2G this must match a provider in the whitelist.
 APP_PURCHASE_TYP = 'mozilla/payments/pay/v1'
+
+# This points to the binary for our CSS compiler:
+# http://learnboost.github.com/stylus/
+STYLUS_BIN = 'stylus'
