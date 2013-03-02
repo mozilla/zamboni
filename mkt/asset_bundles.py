@@ -85,58 +85,15 @@ CSS = {
         'css/mkt/splash.styl',
     ),
     'mkt/consumer': (
-        'css/mkt/reset.styl',
-        'css/mkt/typography.styl',
-        'css/mkt/site.styl',
-        'css/mkt/banners.styl',
-        'css/mkt/forms.styl',
-        'css/mkt/header.styl',
-        'css/mkt/buttons.styl',
-        'css/mkt/tile.styl',
-        'css/mkt/notification.styl',
-        'css/mkt/detail.styl',
-        'css/mkt/ratings.styl',
-        'css/mkt/abuse.styl',
-        'css/mkt/categories.styl',
-        'css/mkt/menu.styl',
-        'css/mkt/infobox.styl',
-        'css/mkt/promo-grid.styl',
-        'css/mkt/overlay.styl',
-        'css/mkt/search.styl',
-        'css/mkt/paginator.styl',
-        'css/mkt/suggestions.styl',
-        'css/mkt/account.styl',
-        'css/mkt/login.styl',
-        'css/mkt/purchase.styl',
-        'css/mkt/lightbox.styl',
-        'css/mkt/filters.styl',
+        'css/mkt/consumer.styl',
     ),
     'mkt/offline': (
-        'css/mkt/reset.styl',
-        'css/mkt/site.styl',
-        'css/mkt/header.styl',
-        'css/mkt/buttons.styl',
         'css/mkt/offline.styl',
     ),
-}
-
-# Bundle extensions (e.g., desktop).
-CSS.update({
-    'mkt/consumer-desktop': CSS['mkt/consumer'] + (
-        # TODO: Split components into individual, appropriate stylesheets.
-        'css/mkt/desktop.styl',
-        'css/mkt/desktop-tile.styl',
-        'css/mkt/desktop-header.styl',
-        'css/mkt/desktop-account-links.styl',
-        'css/mkt/desktop-filters.styl',
-        'css/mkt/desktop-forms.styl',
-        'css/mkt/desktop-account.styl',
-        'css/mkt/desktop-listing.styl',
-        'css/mkt/desktop-details.styl',
-        'css/mkt/desktop-ratings.styl',
+    'mkt/consumer-desktop': (
+        'css/mkt/consumer-desktop.styl',
     ),
-})
-
+}
 
 JS = {
     'mkt/devreg': (
