@@ -2,84 +2,10 @@
 
 CSS = {
     'mkt/devreg': (
-        # Contains reset, clearfix, etc.
-        'css/devreg/base.css',
-
-        # Base styles (body, breadcrumbs, islands, columns).
-        'css/devreg/base.less',
-        'css/devreg/breadcrumbs.less',
-
-        # Typographical styles (font treatments, headings).
-        'css/devreg/typography.less',
-
-        # Header (aux-nav, masthead, site-nav).
-        'css/devreg/desktop-account-links.less',
-        'css/devreg/header.less',
-
-        # Item rows (used on Dashboard).
-        'css/devreg/listing.less',
-        'css/devreg/legacy-paginator.less',
-
-        # Buttons (used for paginator, "Edit" buttons, Refunds page).
-        'css/devreg/buttons.less',
-
-        # Popups, Modals, Tooltips.
-        'css/devreg/overlay.less',
-        'css/devreg/popups.less',
-        'css/devreg/device.less',
-        'css/devreg/tooltips.less',
-
-        # L10n menu ("Localize for ...").
-        'css/devreg/l10n.less',
-
-        # Forms (used for tables on "Manage ..." pages).
-        'css/devreg/forms.less',
-
-        # Tables.
-        'css/devreg/data-grid.less',
-
-        # Landing page
-        'css/devreg/landing.less',
-
-        # "Manage ..." pages.
-        'css/devreg/manage.less',
-        'css/devreg/prose.less',
-        'css/devreg/authors.less',
-        'css/devreg/in-app-config.less',
-        'css/devreg/payments.less',
-        'css/devreg/refunds.less',
-        'css/devreg/transactions.less',
-        'css/devreg/status.less',
-
-        # Image Uploads (used for "Edit Listing" Images and Submission).
-        'css/devreg/media.less',
-        'css/devreg/invisible-upload.less',
-
-        # Submission.
-        'css/devreg/submit-progress.less',
-        'css/devreg/submit-terms.less',
-        'css/devreg/submit-manifest.less',
-        'css/devreg/submit-details.less',
-        'css/devreg/validation.less',
-        'css/devreg/submit.less',
-        'css/devreg/tabs.less',
-
-        # Developer Log In / Registration.
-        'css/devreg/login.less',
-
-        # Footer.
-        'css/devreg/footer.less',
+        'css/devreg/devreg.styl',
     ),
     'mkt/reviewers': (
-        'css/zamboni/editors.css',
-        'css/devreg/consumer-buttons.less',
-        'css/devreg/ratings.less',
-        'css/devreg/data-grid.less',
-        'css/devreg/reviewers.less',
-        'css/devreg/themes_review.less',
-        'css/devreg/legacy-paginator.less',
-        'css/devreg/files.less',
-        'css/devreg/menupicker.less',
+        'css/devreg/reviewers.styl',
     ),
     'mkt/splash': (
         'css/mkt/splash.styl',
@@ -92,6 +18,21 @@ CSS = {
     ),
     'mkt/consumer-desktop': (
         'css/mkt/consumer-desktop.styl',
+    ),
+    'mkt/ecosystem': (
+        'css/devreg/ecosystem.styl',
+    ),
+    'mkt/in-app-payments': (
+        'css/devreg/in-app-payments.styl',
+    ),
+    'mkt/stats': (
+        'css/devreg/stats.styl',
+    ),
+    'mkt/lookup': (
+        'css/devreg/lookup.styl',
+    ),
+    'mkt/themes': (
+        'css/devreg/themes.styl',
     ),
 }
 
