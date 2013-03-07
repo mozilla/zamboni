@@ -328,6 +328,10 @@ textarea {
             }
         }
     }
+    .noncc.disabled {
+        opacity: .25;
+        pointer-events: none;
+    }
     .footer-submit {
         /* The bottom area of the form with the submit button. */
         border-top: 1px dotted #C9DDF2;
@@ -399,3 +403,11 @@ button.loading-submit:after {
     width: 16px;
 }
 
+.url-prefix {
+    color: #999;
+    display: inline-block;
+    font: 11px monospace;
+    margin-bottom: 10px;
+    position: relative;
+    top: 1px;
+}

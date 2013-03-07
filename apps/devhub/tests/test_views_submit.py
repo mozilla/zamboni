@@ -40,7 +40,7 @@ class TestSubmitPersona(amo.tests.TestCase):
         License.objects.create(id=amo.LICENSE_CC_BY.id)
 
     def get_dict(self, **kw):
-        data = dict(name='new name', category=self.cat.id,
+        data = dict(name='new name', slug='new-name', category=self.cat.id,
                     accentcolor='#003366', textcolor='#C0FFEE',
                     summary='new summary',
                     tags='tag1, tag2, tag3',
@@ -168,6 +168,8 @@ class TestSubmitPersona(amo.tests.TestCase):
         data.update(footer_hash=json.loads(r_ajax.content)['upload_hash'])
 
         r = self.client.post(self.url, data)
+        if r.context and 'form' in r.context:
+            eq_(r.context.get('form').errors, {})
         addon = Addon.objects.order_by('-id')[0]
         persona = addon.persona
 
