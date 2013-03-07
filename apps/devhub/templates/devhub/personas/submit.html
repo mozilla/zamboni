@@ -31,6 +31,13 @@
         <legend>{{ _('Theme Details') }}</legend>
         <ul>
           {{ pretty_field(form.name, label=_('Give your Theme a name.'), validate=True) }}
+          <li class="row">
+            {% set before_slug = ('<span class="url-prefix">%s/addon/</span>' % settings.SITE_URL)|safe %}
+            {{ pretty_field(form.slug, label=_('Supply a pretty URL for your detail page.'), tag=None, before=before_slug, validate=True) }}
+            <span class="note">
+              {{ _('Please use only letters, numbers, and dashes in your URL.') }}
+            </span>
+          </li>
           {{ pretty_field(form.category, label=_('Select the category that best describes your Theme.'),
                           class='row radios addon-cats', validate=True) }}
           <li class="row">
@@ -83,11 +90,11 @@
               </label>
             </li>
           </ul>
-          <h3 class="noncom">{{ _('Can others make commercial use of your Theme?') }}</h3>
-          <ul class="noncom radios">
+          <h3 class="noncc">{{ _('Can others make commercial use of your Theme?') }}</h3>
+          <ul class="noncc radios">
             <li>
               <label>
-                <input type="radio" name="cc-noncom" value="0">
+                <input type="radio" name="cc-noncc" value="0">
                 {{ _('Yes') }}
                 {{ tip(None, _('The licensor permits others to copy, distribute, '
                                'display, and perform the work, including for '
@@ -96,7 +103,7 @@
             </li>
             <li>
               <label>
-                <input type="radio" name="cc-noncom" value="1">
+                <input type="radio" name="cc-noncc" value="1">
                 {{ _('No') }}
                 {{ tip(None, _('The licensor permits others to copy, distribute, '
                                'display, and perform the work for non-commercial '
@@ -104,8 +111,8 @@
               </label>
             </li>
           </ul>
-          <h3 class="noncom">{{ _('Can others create derivative works from your Theme?') }}</h3>
-          <ul class="noncom radios">
+          <h3 class="noncc">{{ _('Can others create derivative works from your Theme?') }}</h3>
+          <ul class="noncc radios">
             <li>
               <label>
                 <input type="radio" name="cc-noderiv" value="0">
