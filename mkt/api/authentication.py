@@ -12,6 +12,7 @@ from tastypie.authorization import Authorization
 
 from access import acl
 from access.middleware import ACLMiddleware
+from users.views import browserid_login
 from mkt.api.models import Access
 
 log = commonware.log.getLogger('z.api')
@@ -199,3 +200,22 @@ def get_oauth_consumer_key_from_header(auth_header_value):
             raise OAuthError('Unable to parse OAuth parameters from '
                     'Authorization header.')
     return key
+
+
+@csrf_exempt
+@json_view
+def persona_login(request):
+    r = browserid_login(request)
+    r['Access-Control-Allow-Origin'] = '*'
+    r['Access-Control-Allow-Methods'] = 'POST, GET'
+    if r.status_code == 200:
+        email = request.user.email
+        r.content = json.dumps({
+                'error': None,
+                'settings': {
+                    'display_name': email.split('@')[0],
+                    'email': email,
+                    'region': 'usa',
+                    }
+                })
+    return r

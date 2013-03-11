@@ -13,3 +13,6 @@
 [submodule "vendor"]
 	path = vendor
 	url = git://github.com/mozilla/zamboni-lib.git
+[submodule "media/fireplace"]
+	path = media/fireplace
+	url = git://github.com/washort/fireplace.git

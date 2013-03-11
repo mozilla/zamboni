@@ -402,3 +402,4 @@ class RatingResource(MarketplaceResource):
             data['user'] = {'can_rate': not addon.has_author(request.user),
                             'has_rated': existing_review}
         return data
+

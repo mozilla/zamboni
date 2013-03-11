@@ -1,9 +1,11 @@
 from django.conf import settings
 from django.conf.urls import include, patterns, url
 from django.contrib import admin
+from django.http import Http404
 from django.shortcuts import redirect
 from django.views.decorators.cache import cache_page
 from django.views.i18n import javascript_catalog
+from django.views import static
 
 import amo
 from apps.users.views import logout
@@ -24,6 +26,20 @@ admin.autodiscover()
 handler403 = 'mkt.site.views.handler403'
 handler404 = 'mkt.site.views.handler404'
 handler500 = 'mkt.site.views.handler500'
+
+
+def damper(request, path):
+    r = None
+    if path:
+        try:
+            r = static.serve(request, path,
+                             document_root=settings.FIREPLACE_ROOT)
+        except Http404:
+            pass
+    if r is None:
+        return static.serve(request, "index.html",
+                            document_root=settings.FIREPLACE_ROOT)
+    return r
 
 
 urlpatterns = patterns('',
@@ -138,6 +154,8 @@ urlpatterns = patterns('',
 
     # Services.
     ('', include('apps.amo.urls')),
+
+    url(r'^fireplace/(?P<path>.*)$', damper, name='fireplace.damper')
 )
 
 if settings.TEMPLATE_DEBUG:
