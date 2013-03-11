@@ -204,6 +204,7 @@ OAUTH_CALLBACK_VIEW = 'api.views.request_token_ready'
 # Absolute path to the directory that holds media.
 # Example: "/home/media/media.lawrence.com/"
 MEDIA_ROOT = path('media')
+FIREPLACE_ROOT = path('media/fireplace/hearth')
 
 # URL that handles the media served from MEDIA_ROOT. Make sure to use a
 # trailing slash if there is a path component (optional in other cases).
