@@ -21,7 +21,7 @@ from mkt.developers.decorators import dev_required
 from mkt.developers.forms import AppFormMedia, CategoryForm, PreviewFormSet
 from mkt.submit.forms import AppDetailsBasicForm
 from mkt.submit.models import AppSubmissionChecklist
-from mkt.webapps.models import AddonExcludedRegion
+from mkt.webapps.models import AddonExcludedRegion, AppFeatures
 
 from . import forms
 from .decorators import read_dev_agreement_required, submit_step
@@ -83,8 +83,9 @@ def terms(request):
 @transaction.commit_on_success
 def manifest(request):
     form = forms.NewWebappForm(request.POST or None)
+    features = forms.AppFeaturesForm(request.POST or None)
+    if request.method == 'POST' and form.is_valid() and features.is_valid():
 
-    if request.method == 'POST' and form.is_valid():
         addon = Addon.from_upload(
             form.cleaned_data['upload'],
             [Platform.objects.get(id=amo.PLATFORM_ALL.id)],
@@ -112,10 +113,15 @@ def manifest(request):
         AppSubmissionChecklist.objects.create(addon=addon, terms=True,
                                               manifest=True)
 
+        # Create feature profile
+        AppFeatures.objects.create(version=addon.latest_version,
+                                   **features.cleaned_data)
+
         return redirect('submit.app.details', addon.app_slug)
 
     return jingo.render(request, 'submit/manifest.html', {
         'step': 'manifest',
+        'features': features,
         'form': form,
         'DEVICE_LOOKUP': DEVICE_LOOKUP
     })

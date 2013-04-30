@@ -1057,7 +1057,8 @@ app_feature_attrs = dict([
     ],
 
     # Dynamic database fields based on mkt.constants.features.
-    **dict(('has_%s' % f[0].lower(), models.BooleanField(default=False))
+    **dict(('has_%s' % f[0].lower(), models.BooleanField(default=False,
+                                                         help_text=f[1]))
            for f in APP_FEATURES)
 )
 
