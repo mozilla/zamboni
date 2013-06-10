@@ -619,7 +619,7 @@ def addons_section(request, addon_id, addon, section, editable=False,
         if request.method == 'POST':
 
             if waffle.switch_is_active('buchets') and appfeatures:
-                appfeatures_form = AppFeaturesForm(request.POST or None,
+                appfeatures_form = AppFeaturesForm(request.POST,
                                                    instance=appfeatures)
 
             if (section == 'admin' and
