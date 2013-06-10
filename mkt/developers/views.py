@@ -130,7 +130,7 @@ def edit(request, addon_id, addon, webapp=False):
     }
     if waffle.switch_is_active('buchets') and addon.current_version:
         data['appfeatures'] = [unicode(feature) for feature
-                                    in addon.current_version.features.to_list()]
+                               in addon.current_version.features.to_list()]
     if acl.action_allowed(request, 'Apps', 'Configure'):
         data['admin_settings_form'] = forms.AdminSettingsForm(instance=addon)
     return jingo.render(request, 'developers/apps/edit.html', data)
