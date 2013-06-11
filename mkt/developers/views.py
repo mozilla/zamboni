@@ -129,7 +129,8 @@ def edit(request, addon_id, addon, webapp=False):
         'previews': addon.get_previews(),
     }
     if waffle.switch_is_active('buchets') and addon.current_version:
-        data['appfeatures'] = addon.current_version.features.to_list()
+        data['appfeatures'] = [unicode(feature) for feature
+                               in addon.current_version.features.to_list()]
     if acl.action_allowed(request, 'Apps', 'Configure'):
         data['admin_settings_form'] = forms.AdminSettingsForm(instance=addon)
     return jingo.render(request, 'developers/apps/edit.html', data)
@@ -618,7 +619,7 @@ def addons_section(request, addon_id, addon, section, editable=False,
         if request.method == 'POST':
 
             if waffle.switch_is_active('buchets') and appfeatures:
-                appfeatures_form = AppFeaturesForm(request.POST or None,
+                appfeatures_form = AppFeaturesForm(request.POST,
                                                    instance=appfeatures)
 
             if (section == 'admin' and
