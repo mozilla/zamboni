@@ -125,7 +125,7 @@ def _themes_queue(request, flagged=False, rereview=False):
         'actions': get_actions_json(),
         'formset': formset,
         'flagged': flagged,
-        'queue_counts': queue_counts(),
+        'queue_counts': queue_counts(request),
         'reject_reasons': rvw.THEME_REJECT_REASONS.items(),
         'rereview': rereview,
         'reviewable': True,
@@ -401,7 +401,7 @@ def deleted_themes(request):
     return jingo.render(request, 'reviewers/themes/deleted.html', {
         'form': form,
         'pager': paginate(request, deleted.order_by('-modified'), 30),
-        'queue_counts': queue_counts(),
+        'queue_counts': queue_counts(request),
         'tab': 'themes'
     })
 
