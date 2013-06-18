@@ -13,9 +13,8 @@ define('forms', [], function() {
     }
     z.doc.on('change keyup paste', 'input, select, textarea', function(e) {
         checkValid(e.target.form);
-    }).on('fragmentloaded', function() {
-        $('form').each(function() {
-            checkValid(this);
-        });
+    });
+    $('form').each(function() {
+        checkValid(this);
     });
 });
