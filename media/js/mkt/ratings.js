@@ -4,21 +4,19 @@
     var reviewTemplate = getTemplate($('#review-template'));
     var alwaysUseCharCounter = true;
 
-    z.page.on('fragmentloaded', function() {
-        // Hijack <select> with stars.
-        $('select[name="rating"]').ratingwidget();
+    // Hijack <select> with stars.
+    $('select[name="rating"]').ratingwidget();
 
-        // Remove character counter on review field on mobile for now
-        // (770661).
-        if (alwaysUseCharCounter || !z.capabilities.mobile) {
-            initCharCount();
-        }
+    // Remove character counter on review field on mobile for now
+    // (770661).
+    if (alwaysUseCharCounter || !z.capabilities.mobile) {
+        initCharCount();
+    }
 
-        // Show add review modal on app/app_slug/reviews/add for desktop.
-        if ($('.reviews.add-review').length) {
-            addOrEditYourReview($('#add-first-review'));
-        }
-    });
+    // Show add review modal on app/app_slug/reviews/add for desktop.
+    if ($('.reviews.add-review').length) {
+        addOrEditYourReview($('#add-first-review'));
+    }
 
     // Returns the review body text or '' if the supplied element is not found.
     function getBody($body) {

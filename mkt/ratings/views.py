@@ -15,7 +15,6 @@ from addons.models import Addon
 from amo.decorators import (json_view, login_required, post_required,
                             restricted_content)
 from lib.metrics import record_action
-from mkt.fragments.decorators import bust_fragments_on_post
 
 from reviews.models import Review, ReviewFlag
 from reviews.views import get_flags
@@ -82,7 +81,6 @@ def edit(request, addon, review_id):
     return http.HttpResponse()
 
 
-@bust_fragments_on_post('/app/{app_slug}')
 @addon_view
 @login_required
 @restricted_content
