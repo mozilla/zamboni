@@ -12,7 +12,7 @@ from editors.models import RereviewQueue
 from files.models import FileUpload
 from users.models import UserProfile
 
-from mkt.constants.features import APP_FEATURES
+from mkt.constants.features import APP_FEATURES_CHOICES
 from mkt.site.fixtures import fixture
 from mkt.submit import forms
 from mkt.webapps.models import AppFeatures, Webapp
@@ -187,12 +187,12 @@ class TestAppFeaturesForm(amo.tests.TestCase):
 
     def test_required_api_fields(self):
         fields = [f.help_text for f in self.form.required_api_fields()]
-        eq_(fields, sorted(f[1] for f in APP_FEATURES))
+        eq_(fields, sorted(f[1] for f in APP_FEATURES_CHOICES))
 
     def test_required_api_fields_nonascii(self):
         forms.AppFeaturesForm.base_fields['has_apps'].help_text = _(u'H\xe9llo')
         fields = [f.help_text for f in self.form.required_api_fields()]
-        eq_(fields, sorted(f[1] for f in APP_FEATURES))
+        eq_(fields, sorted(f[1] for f in APP_FEATURES_CHOICES))
 
     def test_changes_mark_for_rereview(self):
         self.features.update(has_sms=True)
