@@ -77,7 +77,7 @@ def app_to_dict(app, region=None, profile=None):
 
     data = {
         'app_type': app.app_type,
-        'categories': list(app.categories.values_list('pk', flat=True)),
+        'categories': list(app.categories.values_list('slug', flat=True)),
         'content_ratings': dict([(cr.get_body().name, {
             'name': cr.get_rating().name,
             'description': unicode(cr.get_rating().description),
