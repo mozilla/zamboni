@@ -9,7 +9,8 @@ from nose.tools import eq_, ok_
 import amo
 import amo.tests
 
-from addons.models import AddonDeviceType, AddonUser, Preview
+from addons.models import (AddonCategory, AddonDeviceType, AddonUser, Category,
+                           Preview)
 from market.models import AddonPurchase, PriceCurrency
 from mkt.constants import APP_FEATURES, regions
 from mkt.site.fixtures import fixture
@@ -101,6 +102,14 @@ class TestAppToDict(amo.tests.TestCase):
         res = app_to_dict(self.app)
         self.assertSetEqual(res['current_version']['required_features'],
                             [f.lower() for f in APP_FEATURES])
+
+    def test_categories(self):
+        cat1 = Category.objects.create(type=amo.ADDON_WEBAPP, slug='cat1')
+        cat2 = Category.objects.create(type=amo.ADDON_WEBAPP, slug='cat2')
+        AddonCategory.objects.create(addon=self.app, category=cat1)
+        AddonCategory.objects.create(addon=self.app, category=cat2)
+        res = app_to_dict(self.app)
+        self.assertSetEqual(res['categories'], ['cat1', 'cat2'])
 
 
 @override_settings(PURCHASE_ENABLED_REGIONS=[regions.US.id, regions.PL.id])
