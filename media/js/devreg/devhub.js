@@ -143,10 +143,15 @@ $(document).ready(function() {
                                             'text': gettext('See full validation report')}));
             }
 
+            // Uncheck all existing features checkboxes since it's a new upload.
+            // We have to avoid has_qhd since it's not dependent on the feature 
+            // profile returned by the validator.
+            $webapp_features.find('input:checked').prop('checked:not(#id_has_qhd)', false).trigger('change');
+
             if (r && r.validation &&
                 r.validation.feature_profile &&
                 r.validation.feature_profile.length) {
-                // Update the checkboxes with information from the valdator's idea
+                // Update the checkboxes with information from the validator's idea
                 // of the feature profile for the app.
                 r.validation.feature_profile.forEach(function(feature) {
                     $('#id_has_' + feature.toLowerCase()).prop('checked', true).trigger('change');
