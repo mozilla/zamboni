@@ -137,6 +137,12 @@ def publish_submit(request):
            {'page': 'publish_submit', 'category': 'publish'})
 
 
+def publish_payments(request):
+    """Publish - Marketplace payments status."""
+    return jingo.render(request, 'ecosystem/publish_payments.html',
+           {'page': 'publish_payments', 'category': 'publish'})
+
+
 def publish_packaged(request):
     """Publish - Packaged apps page."""
     html_sample = u'''
