@@ -21,7 +21,6 @@ To get started, you'll need:
  * Python 2.6 (greater than 2.6.1)
  * MySQL
  * libxml2 (for building lxml, used in tests)
- * LESS CSS (for compiling AMO css styles)
 
 :ref:`OS X <osx-packages>` and :ref:`Ubuntu <ubuntu-packages>` instructions
 follow.
@@ -64,19 +63,6 @@ MySQL
 
 You'll probably need to :ref:`configure MySQL after install <configure-mysql>`
 (especially on Mac OS X) according to advanced installation.
-
-LESS CSS
-~~~~~~~~
-
-The AMO server calls the ``lessc`` command to compile css files.
-Therefore `LESS`_ is required for running the server.
-To install it, run::
-
-    sudo npm install -g less
-
-or download `LESS`_ and make it available to your system path.
-
-.. _LESS: http://lesscss.org
 
 
 Use the Source
