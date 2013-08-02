@@ -18,7 +18,6 @@ from slumber import exceptions
 
 import amo
 from abuse.models import AbuseReport
-from addons.cron import reindex_addons
 from addons.models import Addon, AddonUser
 from amo.tests import addon_factory, app_factory, ESTestCase, TestCase
 from amo.urlresolvers import reverse
@@ -514,14 +513,9 @@ class TestTransactionRefund(TestCase):
         eq_(res.status_code, 403)
 
 
-class TestAppSearch(ESTestCase, SearchTestMixin):
+class TestAppSearch(TestCase, SearchTestMixin):
     fixtures = fixture('user_support_staff', 'user_999', 'webapp_337141',
                        'user_operator')
-
-    @classmethod
-    def setUpClass(cls):
-        super(TestAppSearch, cls).setUpClass()
-        reindex_addons()
 
     def setUp(self):
         super(TestAppSearch, self).setUp()
@@ -539,7 +533,6 @@ class TestAppSearch(ESTestCase, SearchTestMixin):
     def test_by_name_part(self):
         self.app.name = 'This is Steamcube'
         self.app.save()
-        self.refresh('webapp')
         data = self.search(q='steamcube')
         self.verify_result(data)
 
@@ -551,15 +544,7 @@ class TestAppSearch(ESTestCase, SearchTestMixin):
     def test_multiword(self):
         self.app.name = 'Firefox Marketplace'
         self.app.save()
-        self.refresh('webapp')
         data = self.search(q='Firefox Marketplace')
-        self.verify_result(data)
-
-    def test_by_stem_name(self):
-        self.app.name = 'Instigation'
-        self.app.save()
-        self.refresh('webapp')
-        data = self.search(q='instigate')
         self.verify_result(data)
 
     def test_by_guid(self):
@@ -569,6 +554,12 @@ class TestAppSearch(ESTestCase, SearchTestMixin):
 
     def test_by_id(self):
         data = self.search(q=self.app.pk)
+        self.verify_result(data)
+
+    def test_finds_deleted(self):
+        self.create_switch('soft_delete')
+        self.app.delete()
+        data = self.search(q=self.app.guid)
         self.verify_result(data)
 
     def test_operator(self):
@@ -683,6 +674,12 @@ class TestAppSummary(AppSummaryTest):
         assert self.client.login(username='operator@mozilla.com',
                                  password='password')
         res = self.client.get(self.url)
+        eq_(res.status_code, 200)
+
+    def test_finds_deleted(self):
+        self.create_switch('soft_delete')
+        self.app.delete()
+        res = self.summary()
         eq_(res.status_code, 200)
 
 

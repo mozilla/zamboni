@@ -18,7 +18,6 @@ import amo
 from addons.models import Addon
 from amo.decorators import (json_view, login_required, permission_required,
                             post_required)
-from amo.search import TempS as S
 from amo.urlresolvers import reverse
 from amo.utils import paginate
 from apps.access import acl
@@ -33,7 +32,7 @@ from mkt.lookup.forms import TransactionRefundForm, TransactionSearchForm
 from mkt.lookup.tasks import (email_buyer_refund_approved,
                               email_buyer_refund_pending)
 from mkt.site import messages
-from mkt.webapps.models import Installed, WebappIndexer
+from mkt.webapps.models import Installed
 from stats.models import Contribution, DownloadCount
 from users.models import UserProfile
 
@@ -206,7 +205,7 @@ def transaction_refund(request, tx_uuid):
 @login_required
 @permission_required('AppLookup', 'View')
 def app_summary(request, addon_id):
-    app = get_object_or_404(Addon, pk=addon_id)
+    app = get_object_or_404(Addon.with_deleted, pk=addon_id)
     authors = (app.authors.filter(addonuser__role__in=(amo.AUTHOR_ROLE_DEV,
                                                        amo.AUTHOR_ROLE_OWNER))
                           .order_by('display_name'))
@@ -322,35 +321,34 @@ def transaction_search(request):
 @permission_required('AppLookup', 'View')
 @json_view
 def app_search(request):
-    results = []
     q = request.GET.get('q', u'').lower().strip()
     addon_type = int(request.GET.get('type', amo.ADDON_WEBAPP))
-    fields = ('name', 'app_slug')
-    non_es_fields = ['id', 'name__localized_string'] + list(fields)
+    fields = ('id', 'name__localized_string', 'app_slug')
+    results = []
+    query = Q()
+
+    # Include ID and GUID as part of the OR search.
     if q.isnumeric():
-        qs = (Addon.objects.filter(type=addon_type, pk=q)
-                           .values(*non_es_fields))
-    else:
-        # Try to load by GUID:
-        qs = (Addon.objects.filter(type=addon_type, guid=q)
-                           .values(*non_es_fields))
-        if not qs.count():
-            if addon_type == amo.ADDON_WEBAPP:
-                qs = S(WebappIndexer)
-            else:
-                qs = S(Addon)
-            qs = (qs.query(must=True, type=addon_type)
-                    .query(should=True, **_expand_query(q, fields))
-                    .values_dict(*fields)[:20])
+        query |= Q(id__exact=q)
+    if ' ' not in q:
+        # GUID lookups can't be multiword.
+        query |= Q(guid__exact=q)
+
+    # We AND terms so the user can fine tune their query.
+    term_query = Q()
+    for term in q.split(' '):
+        term_query &= (Q(app_slug__icontains=term) |
+                       Q(name__localized_string__icontains=term))
+    query |= term_query
+
+    qs = (Addon.with_deleted.filter(type=addon_type)
+                            .filter(query).values(*fields))
+
     for app in qs:
         app['url'] = reverse('lookup.app_summary', args=[app['id']])
-        # ES returns a list of localized names but database queries do not.
-        if type(app['name']) != list:
-            app['name'] = [app['name__localized_string']]
-        for name in app['name']:
-            dd = app.copy()
-            dd['name'] = name
-            results.append(dd)
+        app['name'] = app.pop('name__localized_string')
+        results.append(app)
+
     return {'results': results}
 
 
