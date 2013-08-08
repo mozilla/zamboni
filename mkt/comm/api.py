@@ -22,7 +22,7 @@ from comm.tasks import consume_email, mark_thread_read
 from comm.utils import filter_notes_by_read_status, ThreadObjectPermission
 from mkt.api.authentication import (RestOAuthAuthentication,
                                     RestSharedSecretAuthentication)
-from mkt.api.base import CORSViewSet
+from mkt.api.base import CORSMixin
 from mkt.webpay.forms import PrepareForm
 from rest_framework.response import Response
 
@@ -185,7 +185,7 @@ class CommViewSet(CORSViewSet):
 
 
 class ThreadViewSet(ListModelMixin, RetrieveModelMixin, DestroyModelMixin,
-                    CreateModelMixin, CommViewSet):
+                    CreateModelMixin, CORSMixin, CommViewSet):
     model = CommunicationThread
     serializer_class = ThreadSerializer
     authentication_classes = (RestOAuthAuthentication,
@@ -228,7 +228,7 @@ class ThreadViewSet(ListModelMixin, RetrieveModelMixin, DestroyModelMixin,
 
 
 class NoteViewSet(ListModelMixin, CreateModelMixin, RetrieveModelMixin,
-                  DestroyModelMixin, CommViewSet):
+                  DestroyModelMixin, CORSMixin, CommViewSet):
     model = CommunicationNote
     serializer_class = NoteSerializer
     authentication_classes = (RestOAuthAuthentication,
