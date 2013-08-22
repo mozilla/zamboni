@@ -18,6 +18,9 @@
           rel="search" type="application/opensearchdescription+xml"
           href="{{ url('amo.opensearch') }}" />
 
+    {% block tabzilla_css %}
+      <link href="//mozorg.cdn.mozilla.net/media/css/tabzilla-min.css" rel="stylesheet">
+    {% endblock %}
     {% block site_css %}
       {{ css('zamboni/impala') }}
       <!--[if lt IE 9]>
@@ -58,7 +61,7 @@
       {% block site_header %}
         {# Well that's an awful tiny mozilla header #}
         <div id="global-header-tab">
-          <a href="http://mozilla.org/"><img src="{{ media('img/zamboni/mozilla-tab.png') }}"></a>
+          <a href="//www.mozilla.org/" id="tabzilla">Mozilla</a>
         </div>
         <div class="amo-header">
           <nav id="aux-nav" role="navigation" class="menu-nav c">
@@ -92,8 +95,8 @@
           </div>
           <div id="masthead">
             {% block site_header_title %}
-            {% include "impala/header_title.html" %}
-            {{ site_nav() }}
+              {% include "impala/header_title.html" %}
+              {{ site_nav() }}
             {% endblock %}
           </div>
           {% if ADMIN_MESSAGE or settings.READ_ONLY %}
@@ -227,6 +230,9 @@
       {{ js('impala') }}
       <script async defer src="{{ static(url('addons.buttons.js')) }}"></script>
       <script async defer src="{{ settings.PAYPAL_JS_URL }}"></script>
+    {% endblock %}
+    {% block tabzilla_js %}
+      <script src="//mozorg.cdn.mozilla.net/{{ LANG }}/tabzilla/tabzilla.js"></script>
     {% endblock %}
     {% block js %}{% endblock %}
     {% block js_extras %}{% endblock %}
