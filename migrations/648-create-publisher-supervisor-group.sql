@@ -1,0 +1,1 @@
+INSERT INTO groups (name, rules, created, modified, notes) VALUES ('Marketplace Publisher Supervisors', 'Apps:PublisherSupervisor', NOW(), NOW(), 'Publisher Supervisors are able to log in to the Marketplace Publishing tool, view collections, and modify the contents of collections.');

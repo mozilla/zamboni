@@ -33,6 +33,9 @@ class TestCollectionViewSetMixin(object):
     def make_publisher(self):
         self.grant_permission(self.profile, 'Apps:Publisher')
 
+    def make_supervisor(self):
+        self.grant_permission(self.profile, 'Apps:PublisherSupervisor')
+
     def create(self, client):
         res = client.post(self.list_url, json.dumps(self.collection_data))
         data = json.loads(res.content)
@@ -140,8 +143,12 @@ class TestCollectionViewSet(TestCollectionViewSetMixin, RestOAuth):
     def test_listing_no_perms(self):
         self.listing(self.client)
 
-    def test_listing_has_perms(self):
+    def test_listing_publisher(self):
         self.make_publisher()
+        self.listing(self.client)
+
+    def test_listing_supervisor(self):
+        self.make_supervisor()
         self.listing(self.client)
 
     def test_listing_no_filtering(self):
@@ -299,8 +306,12 @@ class TestCollectionViewSet(TestCollectionViewSetMixin, RestOAuth):
     def test_detail_no_perms(self):
         self.detail(self.client)
 
-    def test_detail_has_perms(self):
+    def test_detail_publisher(self):
         self.make_publisher()
+        self.detail(self.client)
+
+    def test_detail_supervisor(self):
+        self.make_supervisor()
         self.detail(self.client)
 
     def test_create_anon(self):
@@ -311,7 +322,7 @@ class TestCollectionViewSet(TestCollectionViewSetMixin, RestOAuth):
         res, data = self.create(self.client)
         eq_(res.status_code, 403)
 
-    def test_create_has_perms(self):
+    def test_create_publisher(self):
         self.make_publisher()
         res, data = self.create(self.client)
         eq_(res.status_code, 201)
@@ -336,18 +347,23 @@ class TestCollectionViewSet(TestCollectionViewSetMixin, RestOAuth):
         eq_(data['description'], data['description'])
         eq_(new_collection.description, data['description']['en-US'])
 
+    def test_create_supervisor(self):
+        self.make_supervisor()
+        res, data = self.create(self.client)
+        eq_(res.status_code, 403)
+
     def test_create_no_colors(self):
         self.collection_data['background_color'] = ''
         self.collection_data['text_color'] = ''
-        self.test_create_has_perms()
+        self.test_create_publisher()
 
-    def test_create_has_perms_no_type(self):
+    def test_create_publisher_no_type(self):
         self.make_publisher()
         self.collection_data.pop('collection_type')
         res, data = self.create(self.client)
         eq_(res.status_code, 400)
 
-    def test_create_has_perms_no_slug(self):
+    def test_create_publisher_no_slug(self):
         self.make_publisher()
         self.collection_data.pop('slug')
         res, data = self.create(self.client)
@@ -371,7 +387,7 @@ class TestCollectionViewSet(TestCollectionViewSetMixin, RestOAuth):
         res, data = self.create(self.client)
         eq_(res.status_code, 403)
 
-    def test_duplicate_has_perms(self):
+    def test_duplicate_publisher(self):
         self.make_publisher()
         original = self.collection
 
@@ -463,10 +479,15 @@ class TestCollectionViewSet(TestCollectionViewSetMixin, RestOAuth):
         eq_(res.status_code, 403)
         eq_(PermissionDenied.default_detail, data['detail'])
 
-    def test_add_app_has_perms(self):
-        self.make_publisher()
+    def test_add_app_publisher(self, perm_method=None):
+        if not perm_method:
+            perm_method = self.make_publisher
+        perm_method()
         res, data = self.add_app(self.client)
         eq_(res.status_code, 200)
+
+    def test_add_app_supervisor(self):
+        self.test_add_app_publisher(perm_method=self.make_supervisor)
 
     def test_add_app_nonexistent(self):
         self.make_publisher()
@@ -507,12 +528,17 @@ class TestCollectionViewSet(TestCollectionViewSetMixin, RestOAuth):
         eq_(res.status_code, 403)
         eq_(PermissionDenied.default_detail, data['detail'])
 
-    def test_remove_app_has_perms(self):
-        self.make_publisher()
+    def test_remove_app_publisher(self, perm_method=None):
+        if not perm_method:
+            perm_method = self.make_publisher
+        perm_method()
         self.add_app(self.client)
         res, data = self.remove_app(self.client)
         eq_(res.status_code, 200)
         eq_(len(data['apps']), 0)
+
+    def test_remove_app_supervisor(self):
+        self.test_remove_app_publisher(perm_method=self.make_supervisor)
 
     def test_remove_app_nonexistent(self):
         self.make_publisher()
@@ -581,7 +607,7 @@ class TestCollectionViewSet(TestCollectionViewSetMixin, RestOAuth):
             collection_in_fr = Collection.objects.get(pk=self.collection.pk)
             eq_(getattr(collection_in_fr, key), updates[key]['fr'])
 
-    def test_edit_collection_has_perms(self):
+    def test_edit_collection_publisher(self):
         self.make_publisher()
         cat = Category.objects.create(type=amo.ADDON_WEBAPP, name='Grumpy',
                                       slug='grumpy-cat')
@@ -617,6 +643,12 @@ class TestCollectionViewSet(TestCollectionViewSetMixin, RestOAuth):
 
         eq_(data['category'], cat.pk)
         eq_(collection.category, cat)
+
+    def test_edit_collection_supervisor(self):
+        self.make_supervisor()
+        res, data = self.edit_collection(self.client)
+        eq_(res.status_code, 403)
+        eq_(PermissionDenied.default_detail, data['detail'])
 
     def test_edit_collection_invalid_carrier(self):
         self.make_publisher()
@@ -695,8 +727,10 @@ class TestCollectionViewSet(TestCollectionViewSetMixin, RestOAuth):
         eq_(res.status_code, 403)
         eq_(PermissionDenied.default_detail, data['detail'])
 
-    def test_reorder_has_perms(self):
-        self.make_publisher()
+    def test_reorder_publisher(self, perm_method=None):
+        if not perm_method:
+            perm_method = self.make_publisher
+        perm_method()
         self.add_all_apps()
         new_order = self.random_app_order()
         res, data = self.reorder(self.client, order=new_order)
@@ -704,6 +738,9 @@ class TestCollectionViewSet(TestCollectionViewSetMixin, RestOAuth):
         for order, app in enumerate(data['apps']):
             app_pk = new_order[order]
             eq_(Webapp.objects.get(pk=app_pk).app_slug, app['slug'])
+
+    def test_reorder_supervisor(self):
+        self.test_reorder_publisher(perm_method=self.make_supervisor)
 
     def test_reorder_missing_apps(self):
         self.make_publisher()
@@ -732,11 +769,17 @@ class TestCollectionViewSet(TestCollectionViewSetMixin, RestOAuth):
         eq_(res.status_code, 403)
         eq_(PermissionDenied.default_detail, data['detail'])
 
-    def test_delete_has_perms(self):
+    def test_delete_publisher(self):
         self.make_publisher()
         res, data = self.delete(self.client)
         eq_(res.status_code, 204)
         ok_(not data)
+
+    def test_delete_supervisor(self):
+        self.make_supervisor()
+        res, data = self.delete(self.client)
+        eq_(res.status_code, 403)
+        eq_(PermissionDenied.default_detail, data['detail'])
 
     def test_delete_nonexistent(self):
         self.make_publisher()
