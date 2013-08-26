@@ -21,7 +21,8 @@ from mkt.api.base import CORSMixin, SlugOrIdMixin
 from mkt.collections.serializers import CollectionImageSerializer
 from mkt.webapps.models import Webapp
 
-from .authorization import PublisherAuthorization
+from .authorization import (PublisherAuthorization,
+                            PublisherSupervisorAuthorization)
 from .filters import CollectionFilterSetWithFallback
 from .models import Collection
 from .serializers import CollectionMembershipField, CollectionSerializer
@@ -56,7 +57,7 @@ class CollectionViewSet(CORSMixin, SlugOrIdMixin, viewsets.ModelViewSet):
         serializer = self.get_serializer(instance=collection)
         return Response(serializer.data, status=status)
 
-    @action()
+    @action(permission_classes=[PublisherSupervisorAuthorization])
     def duplicate(self, request, pk=None):
         """
         Duplicate the specified collection, copying over all fields and apps.
@@ -89,7 +90,7 @@ class CollectionViewSet(CORSMixin, SlugOrIdMixin, viewsets.ModelViewSet):
         return self.return_updated(status.HTTP_201_CREATED,
                                    collection=self.object)
 
-    @action()
+    @action(permission_classes=[PublisherSupervisorAuthorization])
     def add_app(self, request, pk=None):
         """
         Add an app to the specified collection.
@@ -107,7 +108,7 @@ class CollectionViewSet(CORSMixin, SlugOrIdMixin, viewsets.ModelViewSet):
             raise exceptions.ParseError(detail=self.exceptions['already_in'])
         return self.return_updated(status.HTTP_200_OK)
 
-    @action()
+    @action(permission_classes=[PublisherSupervisorAuthorization])
     def remove_app(self, request, pk=None):
         """
         Remove an app from the specified collection.
@@ -124,7 +125,7 @@ class CollectionViewSet(CORSMixin, SlugOrIdMixin, viewsets.ModelViewSet):
             return Response(status=status.HTTP_205_RESET_CONTENT)
         return self.return_updated(status.HTTP_200_OK)
 
-    @action()
+    @action(permission_classes=[PublisherSupervisorAuthorization])
     def reorder(self, request, pk=None):
         """
         Reorder the specified collection.

@@ -41,6 +41,7 @@ Create
     Create a collection.
 
     .. note:: Authentication and the 'Apps:Publisher' permission are required.
+    .. note:: Authentication and the `Apps:Publisher` permission are required.
 
     **Request**:
 
@@ -95,7 +96,7 @@ Update
 
     Update a collection.
 
-    .. note:: Authentication and the 'Apps:Publisher' permission are required.
+    .. note:: Authentication and the `Apps:Publisher` permission are required.
 
     **Request**:
 
@@ -134,7 +135,7 @@ Duplicate
     Duplicate a collection, creating and returning a new one with the same
     properties and the same apps.
 
-    .. note:: Authentication is required.
+    .. note:: Authentication and the `Apps:Publisher` permission are required.
 
     **Request**:
 
@@ -174,7 +175,7 @@ Delete
 
     Delete a single collection.
 
-    .. note:: Authentication is required.
+    .. note:: Authentication and the `Apps:Publisher` permission are required.
 
     **Response**:
 
@@ -191,7 +192,8 @@ Add Apps
 
     Add an application to a single collection.
 
-    .. note:: Authentication and the 'Apps:Publisher' permission are required.
+    .. note:: Authentication and either the `Apps:Publisher` or
+        `Apps:PublisherSupervisor` permission are required.
 
     **Request**:
 
@@ -214,7 +216,8 @@ Remove Apps
 
     Remove an application from a single collection.
 
-    .. note:: Authentication and the 'Apps:Publisher' permission are required.
+    .. note:: Authentication and either the `Apps:Publisher` or
+        `Apps:PublisherSupervisor` permission are required.
 
     **Request**:
 
@@ -238,8 +241,8 @@ Reorder Apps
 
     Reorder applications in a collection.
 
-
-    .. note:: Authentication and the 'Apps:Publisher' permission are required.
+    .. note:: Authentication and either the `Apps:Publisher` or
+        `Apps:PublisherSupervisor` permission are required.
 
     **Request**:
 
