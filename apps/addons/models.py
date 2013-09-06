@@ -1628,6 +1628,17 @@ class AddonDeviceType(amo.models.ModelBase):
         return amo.DEVICE_TYPES[self.device_type]
 
 
+class Hotness(amo.models.ModelBase):
+    addon = models.ForeignKey(Addon, related_name='heat')
+    value = models.FloatField(default=0.0)
+    # When region=0, it's global hotness.
+    region = models.PositiveIntegerField(null=False, default=0, db_index=True)
+
+    class Meta:
+        db_table = 'addons_hotness'
+        unique_together = ('addon', 'region')
+
+
 @receiver(signals.version_changed, dispatch_uid='version_changed')
 def version_changed(sender, **kw):
     from . import tasks
