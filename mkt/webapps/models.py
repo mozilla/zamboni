@@ -880,6 +880,25 @@ class Webapp(Addon):
         if self.current_version:
             return self.current_version.developer_name
 
+    def get_hotness(self, region=None):
+        """
+        Returns hotness value.
+
+        If no region, uses global value.
+        If region and region is not mature, uses global value.
+        Otherwise uses regional hotness value.
+
+        """
+        if region and not region.adolescent:
+            by_region = region.id
+        else:
+            by_region = 0
+
+        try:
+            return self.heat.get(region=by_region).value
+        except ObjectDoesNotExist:
+            return 0
+
 
 class WebappIndexer(MappingType, Indexable):
     """
