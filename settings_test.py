@@ -99,8 +99,6 @@ DEBUG_TOOLBAR_CONFIG = {
     'ENABLE_STACKTRACES': False,
 }
 
-MOZMARKET_VENDOR_EXCLUDE = []
-
 # These are the default languages. If you want a constrainted set for your
 # tests, you should add those in the tests.
 

@@ -31,7 +31,6 @@ def template_plus_xframe(request, template, **kwargs):
 
 
 urlpatterns = patterns('',
-    url('^mozmarket.js$', views.mozmarket_js, name='site.mozmarket_js'),
     url('^privacy-policy(.(?P<format>\w+))?$', template_plus_xframe,
         {'template': 'site/privacy-policy.html'}, name='site.privacy'),
     url('^terms-of-use(.(?P<format>\w+))?$', template_plus_xframe,
