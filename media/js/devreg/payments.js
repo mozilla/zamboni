@@ -13,6 +13,7 @@ define('payments', [], function() {
     var disabledGeneralRegions = $regions.data('disabledGeneralRegions');
     var tierZeroId = $regions.data('tierZeroId');
     var notApplicableMsg = $regions.data('notApplicableMsg');
+    var notPurchaseableMsg = $regions.data('notPurchaseableMsg');
     var paymentMethods = $regions.data('paymentMethods') || {};
     var pricesApiEndpoint = $regions.data('pricelistApiUrl') + '{0}/';
 
@@ -212,6 +213,12 @@ define('payments', [], function() {
                     $tr.find('.local-method')
                        .text(selectedPrice === tierZeroId ? notApplicableMsg : billingMethodText);
 
+                    if (!price.paid) {
+                        $tr.find('.local-method').append(
+                            $('<div>', {'text': notPurchaseableMsg,
+                                        'class': 'hint note'})
+                        );
+                    }
                     seen.push($chkbox[0]);
 
                 }
