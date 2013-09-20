@@ -156,6 +156,8 @@ def update_celery(ctx):
                    settings.CELERY_SERVICE_PREFIX)
         ctx.remote("/sbin/service %s-bulk restart" %
                    settings.CELERY_SERVICE_PREFIX)
+        ctx.remote("/sbin/service %s-images restart" %
+                   settings.CELERY_SERVICE_PREFIX)
     if getattr(settings, 'CELERY_SERVICE_MKT_PREFIX', False):
         ctx.remote("/sbin/service %s restart" %
                    settings.CELERY_SERVICE_MKT_PREFIX)
