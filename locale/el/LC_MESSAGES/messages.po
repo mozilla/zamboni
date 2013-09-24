@@ -17698,7 +17698,7 @@ msgstr ""
 
 #: mkt/ecosystem/templates/ecosystem/build_manifests.html:245
 msgid "App manifest"
-msgstr ""
+msgstr "Δήλωση εφαρμογής"
 
 #: mkt/ecosystem/templates/ecosystem/build_mobile_developers.html:5 mkt/ecosystem/templates/ecosystem/build_mobile_developers.html:13 mkt/ecosystem/templates/ecosystem/macros.html:162
 msgid "For Current Mobile Developers"
@@ -17706,7 +17706,7 @@ msgstr ""
 
 #: mkt/ecosystem/templates/ecosystem/build_mobile_developers.html:14
 msgid "Advantages"
-msgstr ""
+msgstr "Πλεονεκτήματα"
 
 #: mkt/ecosystem/templates/ecosystem/build_mobile_developers.html:16
 msgid "For mobile application developers, the Open Web Apps project offers these advantages:"
@@ -17732,11 +17732,11 @@ msgstr ""
 
 #: mkt/ecosystem/templates/ecosystem/build_mobile_developers.html:52
 msgid "Steps to developing a Web app"
-msgstr ""
+msgstr "Βήματα για την ανάπτυξη μια Web εφαρμογής"
 
 #: mkt/ecosystem/templates/ecosystem/build_mobile_developers.html:54
 msgid "1. Develop your app using open Web technologies."
-msgstr ""
+msgstr "1. Αναπτύξτε την εφαρμογή σας χρησιμοποιώντας Ανοιχτές Web Τεχνολογίες."
 
 #: mkt/ecosystem/templates/ecosystem/build_mobile_developers.html:56
 msgid ""
@@ -17746,7 +17746,7 @@ msgstr ""
 
 #: mkt/ecosystem/templates/ecosystem/build_mobile_developers.html:67
 msgid "2. Add an <a href=\"%(url)s\">app manifest</a>."
-msgstr ""
+msgstr "2. Προσθέστε μια <a href=\"%(url)s\">δήλωση εφαρμογής</a>."
 
 #: mkt/ecosystem/templates/ecosystem/build_mobile_developers.html:72
 msgid "All that inherently separates a Web app from a normal website is a single, JSON-format text file."
@@ -17754,7 +17754,7 @@ msgstr ""
 
 #: mkt/ecosystem/templates/ecosystem/build_mobile_developers.html:78
 msgid "3. Publish the app, either on your own site or in an app store (or both)."
-msgstr ""
+msgstr "3. Δημοσιεύστε την εφαρμογή, είτε στη σελίδα σας είτε σε ένα κατάστημα εφαρμογών (ή και στα δύο)."
 
 #: mkt/ecosystem/templates/ecosystem/build_mobile_developers.html:84
 msgid "Publishing it yourself requires <a href=\"%(url)s\">adding some code to your site to manage installing and updating the app</a> in users' browsers."
@@ -17777,7 +17777,7 @@ msgstr ""
 
 #: mkt/ecosystem/templates/ecosystem/build_mobile_developers.html:112 mkt/ecosystem/templates/ecosystem/build_web_developers.html:67
 msgid "Should my app work when not connected to the Web?"
-msgstr ""
+msgstr "Πρέπει η εφαρμογή μου να λειτουργεί όταν δεν υπάρχει σύνδεση στο διαδίκτυο;"
 
 #: mkt/ecosystem/templates/ecosystem/build_mobile_developers.html:114 mkt/ecosystem/templates/ecosystem/build_web_developers.html:69
 msgid "How does my app use data, and how does it need to be stored?"
@@ -17789,7 +17789,7 @@ msgstr ""
 
 #: mkt/ecosystem/templates/ecosystem/build_mobile_developers.html:126 mkt/ecosystem/templates/ecosystem/build_web_developers.html:81
 msgid "And many more"
-msgstr ""
+msgstr "Και πολλά περισσότερα"
 
 #: mkt/ecosystem/templates/ecosystem/build_mobile_developers.html:129 mkt/ecosystem/templates/ecosystem/build_web_developers.html:84
 msgid "If you want to take full advantage of the capabilities of installable apps, there is plenty that you can do. For example:"
@@ -17801,11 +17801,11 @@ msgstr ""
 
 #: mkt/ecosystem/templates/ecosystem/build_mobile_developers.html:141 mkt/ecosystem/templates/ecosystem/build_web_developers.html:97
 msgid "Charge money for apps."
-msgstr ""
+msgstr "χρεώστε για εφαρμογές."
 
 #: mkt/ecosystem/templates/ecosystem/build_mobile_developers.html:143 mkt/ecosystem/templates/ecosystem/build_web_developers.html:99
 msgid "Provide a way to <a href=\"%(url)s\">identify users</a>."
-msgstr ""
+msgstr "Παρέχετε έναν τρόπο να <a href=\"%(url)s\">ταυτοποιείτε χρήστες</a>."
 
 #: mkt/ecosystem/templates/ecosystem/build_mobile_developers.html:148 mkt/ecosystem/templates/ecosystem/build_web_developers.html:104
 msgid "<a href=\"%(url)s\">Enable offline caching</a> so the app can be used when the device is not on the Internet."
@@ -18064,7 +18064,7 @@ msgstr ""
 #: mkt/ecosystem/templates/ecosystem/build_reference.html:47 mkt/ecosystem/templates/ecosystem/macros.html:109 mkt/ecosystem/templates/ecosystem/reference_apps/podcasts.html:6
 #: mkt/ecosystem/templates/ecosystem/reference_apps/podcasts.html:9
 msgid "Podcasts"
-msgstr ""
+msgstr "Podcasts"
 
 #: mkt/ecosystem/templates/ecosystem/build_reference.html:50
 msgid "Podcasts is an offline-capable, HTML5/JS audio app."
@@ -18174,7 +18174,7 @@ msgstr ""
 
 #: mkt/ecosystem/templates/ecosystem/design_concept.html:14
 msgid "What is the purpose of your app?"
-msgstr ""
+msgstr "Ποιος είναι ο σκοπός της εφαρμογής σας;"
 
 #: mkt/ecosystem/templates/ecosystem/design_concept.html:16
 msgid ""
@@ -18198,7 +18198,7 @@ msgstr ""
 
 #: mkt/ecosystem/templates/ecosystem/design_concept.html:40
 msgid "How will people use your app?"
-msgstr ""
+msgstr "Πώς θα χρησιμοποιήσουν οι άνθρωποι την εφαρμογή σας;"
 
 #: mkt/ecosystem/templates/ecosystem/design_concept.html:42
 msgid ""
@@ -18580,7 +18580,7 @@ msgstr ""
 
 #: mkt/ecosystem/templates/ecosystem/dev_phone.html:110
 msgid "Sharing with the community"
-msgstr ""
+msgstr "Μοιράζοντας με την κοινότητα"
 
 #: mkt/ecosystem/templates/ecosystem/dev_phone.html:112
 msgid ""
@@ -18633,15 +18633,15 @@ msgstr ""
 
 #: mkt/ecosystem/templates/ecosystem/firefox_os_simulator.html:65
 msgid "This guide covers the following topics:"
-msgstr ""
+msgstr "Αυτός ο οδηγός καλύπτει τα ακόλουθα θέματα:"
 
 #: mkt/ecosystem/templates/ecosystem/firefox_os_simulator.html:67
 msgid "how to install the Simulator add-on"
-msgstr ""
+msgstr "πώς θα εγκαταστήσετε το πρόσθετο Προσομοιωτή"
 
 #: mkt/ecosystem/templates/ecosystem/firefox_os_simulator.html:68
 msgid "how to add, remove, and update apps"
-msgstr ""
+msgstr "πώς θα προσθέσετε, αφαιρέσετε, και θα ενημερώσετε εφαρμογές"
 
 #: mkt/ecosystem/templates/ecosystem/firefox_os_simulator.html:69
 msgid "manifest validation"
@@ -18649,7 +18649,7 @@ msgstr "επικύρωση δήλωσης"
 
 #: mkt/ecosystem/templates/ecosystem/firefox_os_simulator.html:70
 msgid "how to run the Simulator"
-msgstr "πως θα εκτελέσετε τον προσομοιωτή"
+msgstr "πώς θα εκτελέσετε τον προσομοιωτή"
 
 #: mkt/ecosystem/templates/ecosystem/firefox_os_simulator.html:71
 msgid "how to connect developer tools such as the JS debugger to apps running in the Simulator"
@@ -19013,7 +19013,7 @@ msgstr ""
 
 #: mkt/ecosystem/templates/ecosystem/firefox_os_simulator.html:363
 msgid "Pushing apps to the device"
-msgstr ""
+msgstr "Φόρτωση εφαρμογών στη συσκευή"
 
 #: mkt/ecosystem/templates/ecosystem/firefox_os_simulator.html:365
 msgid ""
@@ -19973,7 +19973,7 @@ msgstr ""
 
 #: mkt/ecosystem/templates/ecosystem/publish_submit.html:211
 msgid "Set pricing, payment, and refund options"
-msgstr ""
+msgstr "Ορισμός επιλογών τιμής, πληρωμής, και αποζημίωσης"
 
 #: mkt/ecosystem/templates/ecosystem/publish_submit.html:213
 msgid "<strong>Note:</strong> The Firefox OS Marketplace does not currently support paid apps or in-app payments. We hope to enable this feature for testing late in the first quarter of 2013."
@@ -20026,11 +20026,11 @@ msgstr "Πως δημιουργώ μια εγκαθιστόμενη εφαρμο
 
 #: mkt/ecosystem/templates/ecosystem/support.html:38
 msgid "How do payments work?"
-msgstr "Πως λειτουργούν οι πληρωμές;"
+msgstr "Πώς λειτουργούν οι πληρωμές;"
 
 #: mkt/ecosystem/templates/ecosystem/support.html:44
 msgid "How do I manage the taxes of my sales?"
-msgstr "Πως διαχειρίζομαι τους φόρους στις πωλήσεις μου;"
+msgstr "Πώς διαχειρίζομαι τους φόρους στις πωλήσεις μου;"
 
 #: mkt/ecosystem/templates/ecosystem/support.html:50
 msgid "Known issues"
@@ -20062,15 +20062,15 @@ msgstr "Mozilla Web εφαρμογές (Brazilian Portuguese)"
 
 #: mkt/ecosystem/templates/ecosystem/reference_apps/chrono.html:17 mkt/ecosystem/templates/ecosystem/reference_apps/chrono.html:18
 msgid "Start Screen"
-msgstr ""
+msgstr "Έναρξη οθόνης"
 
 #: mkt/ecosystem/templates/ecosystem/reference_apps/chrono.html:22 mkt/ecosystem/templates/ecosystem/reference_apps/chrono.html:23
 msgid "Timer"
-msgstr ""
+msgstr "Χρονόμετρο"
 
 #: mkt/ecosystem/templates/ecosystem/reference_apps/chrono.html:27 mkt/ecosystem/templates/ecosystem/reference_apps/chrono.html:28
 msgid "Lap History"
-msgstr ""
+msgstr "Ιστορικό Γύρων"
 
 #: mkt/ecosystem/templates/ecosystem/reference_apps/chrono.html:35
 msgid ""
@@ -20143,7 +20143,7 @@ msgstr "Εύκολο"
 #: mkt/ecosystem/templates/ecosystem/reference_apps/roller.html:101 mkt/ecosystem/templates/ecosystem/reference_apps/rtcamera.html:208
 #: mkt/ecosystem/templates/ecosystem/reference_apps/webfighter.html:95
 msgid "Code Breakdown"
-msgstr ""
+msgstr "Ανάλυση Κώδικα"
 
 #: mkt/ecosystem/templates/ecosystem/reference_apps/chrono.html:135
 msgid "7%"
@@ -20181,7 +20181,7 @@ msgstr "Δομή φακέλου"
 
 #: mkt/ecosystem/templates/ecosystem/reference_apps/face_value.html:53
 msgid "integration tests"
-msgstr ""
+msgstr "δοκιμές σύγκλισης"
 
 #: mkt/ecosystem/templates/ecosystem/reference_apps/face_value.html:54 mkt/ecosystem/templates/ecosystem/reference_apps/podcasts.html:53
 msgid "client-side code/styles"
@@ -20189,11 +20189,11 @@ msgstr ""
 
 #: mkt/ecosystem/templates/ecosystem/reference_apps/face_value.html:55 mkt/ecosystem/templates/ecosystem/reference_apps/podcasts.html:54
 msgid "base HTML file"
-msgstr ""
+msgstr "αρχείο βάσης HTML"
 
 #: mkt/ecosystem/templates/ecosystem/reference_apps/face_value.html:56 mkt/ecosystem/templates/ecosystem/reference_apps/podcasts.html:56
 msgid "EJS/HTML templates"
-msgstr ""
+msgstr "πρότυπα EJS/HTML"
 
 #: mkt/ecosystem/templates/ecosystem/reference_apps/face_value.html:59
 msgid ""
@@ -20220,7 +20220,7 @@ msgstr ""
 #: mkt/ecosystem/templates/ecosystem/reference_apps/face_value.html:132 mkt/ecosystem/templates/ecosystem/reference_apps/generalnotes.html:121
 #: mkt/ecosystem/templates/ecosystem/reference_apps/webfighter.html:92
 msgid "Medium"
-msgstr ""
+msgstr "Μέτριο"
 
 #: mkt/ecosystem/templates/ecosystem/reference_apps/face_value.html:137 mkt/ecosystem/templates/ecosystem/reference_apps/webfighter.html:97
 msgid "2%"
@@ -20232,7 +20232,7 @@ msgstr "16%"
 
 #: mkt/ecosystem/templates/ecosystem/reference_apps/generalnotes.html:17 mkt/ecosystem/templates/ecosystem/reference_apps/generalnotes.html:18
 msgid "Note Listing"
-msgstr ""
+msgstr "Σημειώσεις Καταχώρησης"
 
 #: mkt/ecosystem/templates/ecosystem/reference_apps/generalnotes.html:22 mkt/ecosystem/templates/ecosystem/reference_apps/generalnotes.html:23
 msgid "Writing a New Note"
@@ -20276,11 +20276,11 @@ msgstr "5%"
 
 #: mkt/ecosystem/templates/ecosystem/reference_apps/podcasts.html:17 mkt/ecosystem/templates/ecosystem/reference_apps/podcasts.html:18
 msgid "Podcast Listing"
-msgstr ""
+msgstr "καταχώρηση Podcast"
 
 #: mkt/ecosystem/templates/ecosystem/reference_apps/podcasts.html:22 mkt/ecosystem/templates/ecosystem/reference_apps/podcasts.html:23
 msgid "Top Podcasts"
-msgstr ""
+msgstr "Κορυφαία Podcasts"
 
 #: mkt/ecosystem/templates/ecosystem/reference_apps/podcasts.html:35
 msgid ""
@@ -20444,11 +20444,11 @@ msgstr "83%"
 #: mkt/ecosystem/templates/ecosystem/reference_apps/webfighter.html:17 mkt/ecosystem/templates/ecosystem/reference_apps/webfighter.html:18
 #: mkt/ecosystem/templates/ecosystem/reference_apps/webfighter.html:22 mkt/ecosystem/templates/ecosystem/reference_apps/webfighter.html:23
 msgid "Webfighter game sample"
-msgstr ""
+msgstr "Δείγμα παιχνιδιού Webfighter"
 
 #: mkt/ecosystem/templates/ecosystem/reference_apps/webfighter.html:27 mkt/ecosystem/templates/ecosystem/reference_apps/webfighter.html:28
 msgid "Enemy damage"
-msgstr ""
+msgstr "Ζημιά του εχθρού"
 
 #: mkt/ecosystem/templates/ecosystem/reference_apps/webfighter.html:35
 msgid ""
@@ -20459,15 +20459,15 @@ msgstr ""
 
 #: mkt/ecosystem/templates/ecosystem/reference_apps/webfighter.html:56
 msgid "Used to generate the game graphics."
-msgstr ""
+msgstr "Χρησιμοποιείται για να παράγει τα γραφικά του παιχνιδιού."
 
 #: mkt/ecosystem/templates/ecosystem/reference_apps/webfighter.html:64
 msgid "Allows the game to be played in fullscreen mode."
-msgstr ""
+msgstr "Επιτρέπει στο παιχνίδι να προβληθεί σε όλη την οθόνη."
 
 #: mkt/ecosystem/templates/ecosystem/reference_apps/webfighter.html:72
 msgid "The player can purchase items in a store that will aid their quest. This shows the workflow for in-app payments."
-msgstr ""
+msgstr "Ο παίκτης μπορεί να αγοράσει αντικείμενα που θα βοηθήσουν την αναζήτησή του από ένα κατάστημα. Αυτό δείχνει τη ροή μεταξύ πληρωμών εντός εφαρμογής."
 
 #: mkt/ecosystem/templates/ecosystem/reference_apps/webfighter.html:99
 msgid "92%"
@@ -20479,31 +20479,31 @@ msgstr "Πίσω στην εφαρμογή"
 
 #: mkt/files/templates/fileviewer/viewer.html:4
 msgid "File Compare :: Reviewer Tools"
-msgstr ""
+msgstr "Σύγκριση Αρχείου :: Εργαλεία Επιθεωρητή"
 
 #: mkt/files/templates/fileviewer/viewer.html:6
 msgid "File Viewer :: Reviewer Tools"
-msgstr ""
+msgstr "Προβολή Αρχείου :: Εργαλεία Επιθεωρητή"
 
 #: mkt/files/templates/fileviewer/viewer.html:34
 msgid "App being processed, please wait."
-msgstr ""
+msgstr "Γίνεται επεξεργασία της εφαρμογής, παρακαλώ περιμένετε."
 
 #: mkt/inapp_pay/models.py:22
 msgid "Chargeback URL"
-msgstr ""
+msgstr "URL χρέωσης"
 
 #: mkt/inapp_pay/models.py:23
 msgid "Relative URL in your app that the marketplace posts a chargeback to. For example: /payments/chargeback"
-msgstr ""
+msgstr "Σχετικό URL στην εφαρμογή σας όπου το marketplace θα αναρτήσει μια χρέωση. Για παράδειγμα: /payments/chargeback"
 
 #: mkt/inapp_pay/models.py:26
 msgid "Postback URL"
-msgstr ""
+msgstr "URL επιβεβαίωσης"
 
 #: mkt/inapp_pay/models.py:27
 msgid "Relative URL in your app that the marketplace will post a confirmed transaction to. For example: /payments/postback"
-msgstr ""
+msgstr "Σχετικό URL στην εφαρμογή σας όπου το marketplace θα αναρτήσει μια επιβεβαιωμένη συναλλαγή. Για παράδειγμα: /payments/postback"
 
 #: mkt/inapp_pay/models.py:42
 msgid "Use SSL when posting to app"
@@ -20852,11 +20852,11 @@ msgstr "Το ιστορικό αγορών σας:"
 
 #: mkt/ratings/templates/ratings/rating.html:22
 msgid "by <strong>%(user_name)s</strong>"
-msgstr ""
+msgstr "από <strong>%(user_name)s</strong>"
 
 #: mkt/ratings/templates/ratings/rating.html:26
 msgid "for previous version %(version)s"
-msgstr ""
+msgstr "για προηγούμενη έκδοση  %(version)s"
 
 #: mkt/ratings/templates/ratings/rating.html:40
 msgid "Report"
@@ -20864,23 +20864,23 @@ msgstr "Αναφορά"
 
 #: mkt/receipts/forms.py:20
 msgid "No receipt"
-msgstr ""
+msgstr "Καμία λήψη"
 
 #: mkt/receipts/forms.py:21
 msgid "Test receipt"
-msgstr ""
+msgstr "Έλεγχος λήψης"
 
 #: mkt/receipts/forms.py:22
 msgid "Expired test receipt"
-msgstr ""
+msgstr " έλεγχος λήψης"
 
 #: mkt/receipts/forms.py:23
 msgid "Invalid test receipt"
-msgstr ""
+msgstr "Άκυρος έλεγχος λήψης"
 
 #: mkt/receipts/forms.py:24
 msgid "Refunded test receipt"
-msgstr ""
+msgstr "Επιστραφείς έλεγχος λήψης"
 
 #: mkt/receipts/views.py:98 mkt/receipts/views.py:188
 msgid "There was a problem installing the app."
@@ -20888,11 +20888,11 @@ msgstr "Υπήρξε κάποιο πρόβλημα με την εγκατάστ�
 
 #: mkt/receipts/templates/receipts/test_details.html:3 mkt/receipts/templates/receipts/test_details.html:8 mkt/receipts/templates/receipts/test_details.html:14
 msgid "Test receipt details"
-msgstr ""
+msgstr "Ελέγξτε τις λεπτομέρειες παραλαβής"
 
 #: mkt/receipts/templates/receipts/test_details.html:16
 msgid "This is a placeholder page for the receipt details. If you'd installed a real app from the Marketplace, this page would show more details."
-msgstr ""
+msgstr "Αυτή είναι μια σελίδα κρατήσεων για τις λεπτομέρειες παραλαβής. Αν είχατε εγκαταστήσει μια πραγματική εφαρμογή από το Marketplace, αυτή η σελίδα θα έδειχνε περισσότερα στοιχεία."
 
 #: mkt/receipts/templates/receipts/test_manifest.html:3
 msgid "Test installing your App"
@@ -20932,7 +20932,7 @@ msgstr "Περιηγητές:"
 
 #: mkt/reviewers/forms.py:66
 msgid "Device Type Override:"
-msgstr ""
+msgstr "Υπερίσχυση Τύπου Συσκευής:"
 
 #: mkt/reviewers/forms.py:71
 msgid "Senior Reviewers"
@@ -21835,7 +21835,7 @@ msgstr "Αν η εφαρμογή σας διαθέτει μια ιστοσελί
 
 #: mkt/submit/forms.py:370
 msgid "Does your app require Flash support?"
-msgstr "Η εφαρμογήσ ας απαιτεί υποστήριξη Flash;"
+msgstr "Η εφαρμογή σας απαιτεί υποστήριξη Flash;"
 
 #: mkt/submit/forms.py:378
 msgid "Publish my app in the Firefox Marketplace as soon as it's reviewed."
@@ -21846,6 +21846,8 @@ msgid ""
 "If selected your app will be published immediately following its approval by reviewers. If you don't select this option you will be notified via email about your app's approval and you will need to "
 "log in and manually publish it."
 msgstr ""
+"Αν επιλεγεί, η εφαρμογή σας θα δημοσιευτεί αμέσως μετά την έγκριση από επιθεωρητές. Αν δεν κάνετε αυτή την επιλογή, θα ειδοποιηθείτε μέσω email για την έγκριση της εφαρμογής σας και θα πρέπει να "
+"συνδεθείτε και να τη δημοσιεύσετε χειροκίνητα."
 
 #: mkt/submit/templates/submit/details.html:5
 msgid "Edit App Details"
@@ -21859,7 +21861,7 @@ msgstr "Υποβολή μιας εφαρμογής"
 
 #: mkt/submit/templates/submit/details.html:23
 msgid "Please review your listing information below. We've pre-filled as much as we can from your manifest."
-msgstr ""
+msgstr "Παρακαλώ επιθεωρήστε τις πληροφορίες της καταχώρησής σας παρακάτω. Έχουμε συμπληρώσει όσα μπορούσαμε από τη δήλωσή σας."
 
 #: mkt/submit/templates/submit/details.html:48
 msgid "Open details page"
@@ -21875,7 +21877,7 @@ msgstr "Πρέπει να παρέχετε τουλάχιστον ένα."
 
 #: mkt/submit/templates/submit/details.html:172
 msgid "PNG and JPG supported. Screenshots must be at least 320px by 480px. Screenshots proportional to 320px by 480px are optimal. WebM supported for video."
-msgstr ""
+msgstr "Οι τύποι PNG και JPG υποστηρίζονται. Τα στιγμιότυπα πρέπει να είναι τουλάχιστον 320px από 480px. Στιγμιότυπα ανάλογα με 320px από 480px είναι βέλτιστα. Ο τύπος WebM υποστηρίζεται για βίντεο."
 
 #: mkt/submit/templates/submit/done.html:3
 msgid "Finished!"
@@ -21890,16 +21892,19 @@ msgid ""
 "We've got your app saved and ready to go! Your app is currently awaiting review, and once it is reviewed you will need to be manually enable your app from the <a href=\"%(url)s\">Manage Status "
 "page</a> for it to show up on listing pages and in search. Until then, feel free to tweak your app's details and settings."
 msgstr ""
-
+"Έχουμε αποθηκεύσει την εφαρμογή σας και είναι έτοιμη! Αναμένεται αξιολόγηση, και μόλις αυτή πραγματοποιηθεί θα χρειαστεί να ενεργοποιήσετε χειροκίνητα την εφαρμογή σας από τη σελίδα <a href=\"%(url)s\">Διαχείρισης Κατάστασης "
+"</a> ώστε να εμφανιστεί στις σελίδες καταχωρήσεων και στην αναζήτηση. Μέχρι τότε, μπορείτε να εισάγετε λεπτομέρειες της εφαρμογής καθώς και ρυθμίσεις."
 #: mkt/submit/templates/submit/done.html:31
 msgid "Before your app can go live, you need to provide payment information. Once you've added a payment account and price, your app will be submitted for review."
-msgstr ""
+msgstr "Προτού η εφαρμογή σας δημοσιευτεί, χρειάζεται να παρέχετε πληροφορίες πληρωμής. Μόλις προσθέσετε έναν λογαριασμός πληρωμής και τιμή, η εφαρμογή σας θα υποβληθεί προς αξιολόγηση."
 
 #: mkt/submit/templates/submit/done.html:37
 msgid ""
 "We've got your app saved and ready to go! Your app is currently awaiting review, and will show up on listing pages and in search once it is reviewed. Until then, feel free to tweak your app's "
 "details and settings."
 msgstr ""
+"Η εφαρμογή σας αποθηκεύτηκε και είναι έτοιμη! Προς το παρόν αναμένει αξιολόγηση, και μόλις γίνει αυτό θα εμφανιστεί στις καταχωρήσεις και στις αναζητήσεις. Μέχρι τότε, είστε ελεύθεροι να βελτιώσετε τις "
+"τα στοιχεία και τις ρυθμίσεις της εφαρμογής σας."
 
 #: mkt/submit/templates/submit/done.html:53
 msgid "Manage My App"
