@@ -6377,7 +6377,7 @@ msgid "Creating Sandboxed HTTP Connections"
 msgstr "Creating Sandboxed HTTP Connections"
 
 #: apps/devhub/templates/devhub/docs/how-to-extension-development.html:102
-msgid "This article explains how to create sandboxed HTTP connections which don't affect the user's cookies."
+msgid "This article explains how to created sandboxed HTTP connections which don't affect the user's cookies."
 msgstr "This article explains how to create sandboxed HTTP connections which don't affect the user's cookies."
 
 #: apps/devhub/templates/devhub/docs/how-to-extension-development.html:112
