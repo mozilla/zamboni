@@ -51,8 +51,9 @@ class CollectionViewSet(CORSMixin, SlugOrIdMixin, viewsets.ModelViewSet):
     }
 
     def filter_queryset(self, queryset):
-        queryset = super(CollectionViewSet, self).filter_queryset(queryset)
-        self.filter_fallback = getattr(queryset, 'filter_fallback', None)
+        if self.request.GET.get('nofilter') != 'true':
+            queryset = super(CollectionViewSet, self).filter_queryset(queryset)
+            self.filter_fallback = getattr(queryset, 'filter_fallback', None)
         return queryset
 
     def list(self, request, *args, **kwargs):
