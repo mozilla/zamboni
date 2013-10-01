@@ -411,6 +411,33 @@ class TestCollectionViewSet(TestCollectionViewSetMixin, RestOAuth):
         eq_(collections[0]['id'], self.collection.id)
         eq_(res['API-Fallback'], 'region,carrier')
 
+    def test_listing_filtering_nofilter(self):
+        """
+        Similar to `test_listing_filtering_nonexistant_carrier_and_region`,
+        except that `nofilter` is passed in the querystring, so fallback
+        filtering should be bypassed.
+
+        As a result, the API-Fallback header should be excluded from the
+        response, and the full set of 4 collections should be returned.
+        """
+        self.create_additional_data()
+        self.make_publisher()
+        nyan = Category.objects.create(type=amo.ADDON_WEBAPP, name='Nyan Cat',
+                                       slug='nyan-cat')
+        Collection.objects.all().update(carrier=None, region=None,
+                                        category=nyan)
+        self.collection.update(category=self.category)
+        res = self.client.get(self.list_url, {
+            'region': mkt.regions.UK.slug,
+            'carrier': mkt.carriers.SPRINT.slug,
+            'cat': self.category.pk,
+            'nofilter': 'true'
+        })
+        eq_(res.status_code, 200)
+        data = json.loads(res.content)
+        eq_(len(data['objects']), 4)
+        ok_('API-Fallback' not in res)
+
     def test_detail_filtering(self):
         self.collection.update(region=mkt.regions.SPAIN.id)
         url = self.collection_url('detail', self.collection.pk)

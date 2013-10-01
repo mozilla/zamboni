@@ -56,6 +56,10 @@ Listing
 
     `API-Fallback: region, carrier`
 
+    To bypass the filtration completely, pass the querystring parameter
+    ``nofilter=true`` to the request. All matching collections will be returned,
+    and the ``API-Fallback`` header will be omitted.
+
 Create
 ------
 
