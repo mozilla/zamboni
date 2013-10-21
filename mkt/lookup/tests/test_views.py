@@ -31,6 +31,8 @@ from mkt.constants.payments import (COMPLETED, FAILED, PENDING,
 from mkt.developers.tests.test_views_payments import (TEST_PACKAGE_ID,
                                                       setup_payment_account)
 import mkt.lookup.constants as lkp
+from mkt.developers.tests.test_views_payments import (TEST_PACKAGE_ID,
+                                                      setup_payment_account)
 from mkt.lookup.views import (_transaction_summary, transaction_refund,
                               user_delete, user_summary)
 from mkt.site.fixtures import fixture
