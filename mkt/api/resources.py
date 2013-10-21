@@ -1,6 +1,5 @@
 from django.conf import settings, urls
 from django.db import transaction
-from django.db.models import Q
 from django.views import debug
 
 import commonware.log
@@ -47,9 +46,9 @@ from mkt.api.base import (CORSMixin, CORSResource, GenericObject, http_error,
                           MarketplaceModelResource, MarketplaceResource)
 from mkt.api.forms import (CategoryForm, DeviceTypeForm, UploadForm)
 from mkt.api.http import HttpLegallyUnavailable
-from mkt.carriers import CARRIER_MAP, CARRIERS, get_carrier_id
+from mkt.carriers import CARRIER_MAP, CARRIERS
 from mkt.developers import tasks
-from mkt.regions import get_region, get_region_id, REGIONS_DICT
+from mkt.regions import get_region, REGIONS_DICT
 from mkt.submit.forms import AppDetailsBasicForm
 from mkt.webapps.models import get_excluded_in
 from mkt.webapps.tasks import _update_manifest
@@ -170,8 +169,13 @@ class AppResource(CORSResource, MarketplaceModelResource):
                 # Owners can see their app no matter what region.
                 if AppOwnerAuthorization().is_authorized(request, object=obj):
                     return obj
+                data = {}
+                for key in ('name', 'support_email', 'support_url'):
+                    value = getattr(obj, key)
+                    data[key] = unicode(value) if value else ''
                 raise http_error(HttpLegallyUnavailable,
-                                 'Not available in your region.')
+                                 'Not available in your region.',
+                                 extra_data=data)
             raise http_error(http.HttpNotFound,
                              'No such app.')
 
@@ -333,16 +337,7 @@ class CategoryViewSet(ListModelMixin, RetrieveModelMixin, CORSMixin,
     def get_queryset(self):
         qs = Category.objects.filter(type=amo.ADDON_WEBAPP,
                                      weight__gte=0)
-        if self.action == 'list':
-            qs = qs.filter(Q(region__isnull=True) |
-                           Q(region=get_region_id()))
-            # Check carrier.
-            carrier = get_carrier_id()
-            carrier_f = Q(carrier__isnull=True)
-            if carrier:
-                carrier_f |= Q(carrier=carrier)
-            qs = qs.filter(carrier_f)
-        return qs.order_by('-carrier', '-region', '-weight')
+        return qs.order_by('-weight')
 
 
 def waffles(request):
@@ -393,7 +388,6 @@ class RegionResource(CORSResource, MarketplaceResource):
     id = fields.IntegerField('id')
     default_currency = fields.CharField('default_currency')
     default_language = fields.CharField('default_language')
-    has_payments = fields.BooleanField('has_payments')
     ratingsbodies = fields.ListField('ratingsbodies')
 
     class Meta(MarketplaceResource.Meta):

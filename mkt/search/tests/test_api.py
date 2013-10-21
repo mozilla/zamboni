@@ -479,76 +479,6 @@ class TestApiFeatures(BaseOAuth, ESTestCase):
         eq_(obj['slug'], self.webapp.app_slug)
 
 
-class TestFeaturedNoCategories(BaseOAuth, ESTestCase):
-    fixtures = fixture('user_2519', 'webapp_337141')
-    list_url = list_url('search/featured')
-
-    def setUp(self):
-        super(TestFeaturedNoCategories, self).setUp(api_name='fireplace')
-        self.create_switch('buchets')
-        self.cat = Category.objects.create(type=amo.ADDON_WEBAPP, slug='shiny')
-        self.app = Webapp.objects.get(pk=337141)
-        AddonCategory.objects.get_or_create(addon=self.app, category=self.cat)
-        self.make_featured(app=self.app, category=None, region=mkt.regions.US)
-        self.profile = FeatureProfile(apps=True, audio=True, fullscreen=True,
-                                      geolocation=True, indexeddb=True,
-                                      sms=True).to_signature()
-        self.qs = {'pro': self.profile, 'dev': 'firefoxos'}
-
-    def test_no_category(self):
-        app2 = app_factory()
-        self.make_featured(app=app2, category=self.cat)
-        self.reindex(Webapp, 'webapp')
-        res = self.client.get(self.list_url + (self.qs,))
-        eq_(res.status_code, 200)
-        eq_(len(res.json['featured']), 1)
-        eq_(int(res.json['featured'][0]['id']), self.app.pk)
-        unindex_webapps([app2.id])
-        app2.delete()
-
-    def test_one_good_feature_no_category(self):
-        """Enable an app feature that matches one in our profile."""
-        self.app.current_version.features.update(has_geolocation=True)
-        self.reindex(Webapp, 'webapp')
-
-        res = self.client.get(self.list_url + (self.qs,))
-        eq_(res.status_code, 200)
-        eq_(len(res.json['featured']), 1)
-        eq_(int(res.json['featured'][0]['id']), self.app.pk)
-
-    def test_one_bad_feature_no_category(self):
-        """Enable an app feature that doesn't match one in our profile."""
-        self.app.current_version.features.update(has_pay=True)
-        self.reindex(Webapp, 'webapp')
-
-        res = self.client.get(self.list_url + (self.qs,))
-        eq_(res.status_code, 200)
-        eq_(len(res.json['featured']), 0)
-
-    def test_all_good_features_no_category(self):
-        """Enable app features so they exactly match our device profile."""
-        fp = FeatureProfile.from_signature(self.profile)
-        self.app.current_version.features.update(
-            **dict(('has_%s' % k, v) for k, v in fp.items()))
-        self.reindex(Webapp, 'webapp')
-
-        res = self.client.get(self.list_url + (self.qs,))
-        eq_(res.status_code, 200)
-        eq_(len(res.json['featured']), 1)
-        eq_(int(res.json['featured'][0]['id']), self.app.pk)
-
-    def test_non_matching_profile_desktop_no_category(self):
-        """Enable unmatched feature but desktop should find it."""
-        self.app.current_version.features.update(has_pay=True)
-        self.reindex(Webapp, 'webapp')
-
-        self.qs.update({'dev': ''})
-        res = self.client.get(self.list_url + (self.qs,))
-        eq_(res.status_code, 200)
-        eq_(len(res.json['featured']), 1)
-        eq_(int(res.json['featured'][0]['id']), self.app.pk)
-
-
 class BaseFeaturedTests(BaseOAuth, ESTestCase):
     fixtures = fixture('user_2519', 'webapp_337141')
     list_url = list_url('search/featured')
@@ -559,70 +489,10 @@ class BaseFeaturedTests(BaseOAuth, ESTestCase):
         self.cat = Category.objects.create(type=amo.ADDON_WEBAPP, slug='shiny')
         self.app = Webapp.objects.get(pk=337141)
         AddonCategory.objects.get_or_create(addon=self.app, category=self.cat)
-        self.make_featured(app=self.app, category=self.cat,
-                           region=mkt.regions.US)
         self.profile = FeatureProfile(apps=True, audio=True, fullscreen=True,
                                       geolocation=True, indexeddb=True,
                                       sms=True).to_signature()
         self.qs = {'cat': 'shiny', 'pro': self.profile, 'dev': 'firefoxos'}
-
-
-class TestFeaturedWithCategories(BaseFeaturedTests):
-
-    def test_featured_plus_category(self):
-        app2 = amo.tests.app_factory()
-        AddonCategory.objects.get_or_create(addon=app2, category=self.cat)
-        self.reindex(Webapp, 'webapp')
-
-        res = self.client.get(self.list_url + (self.qs,))
-        eq_(res.status_code, 200)
-        eq_(len(res.json['objects']), 2)
-        eq_(len(res.json['featured']), 1)
-        eq_(int(res.json['featured'][0]['id']), self.app.pk)
-        unindex_webapps([app2.id])
-        app2.delete()
-
-    def test_one_good_feature_with_category(self):
-        """Enable an app feature that matches one in our profile."""
-        self.app.current_version.features.update(has_geolocation=True)
-        self.reindex(Webapp, 'webapp')
-
-        res = self.client.get(self.list_url + (self.qs,))
-        eq_(res.status_code, 200)
-        eq_(len(res.json['featured']), 1)
-        eq_(int(res.json['featured'][0]['id']), self.app.pk)
-
-    def test_one_bad_feature_with_category(self):
-        """Enable an app feature that doesn't match one in our profile."""
-        self.app.current_version.features.update(has_pay=True)
-        self.reindex(Webapp, 'webapp')
-
-        res = self.client.get(self.list_url + (self.qs,))
-        eq_(res.status_code, 200)
-        eq_(len(res.json['featured']), 0)
-
-    def test_all_good_features_with_category(self):
-        """Enable app features so they exactly match our device profile."""
-        fp = FeatureProfile.from_signature(self.profile)
-        self.app.current_version.features.update(
-            **dict(('has_%s' % k, v) for k, v in fp.items()))
-        self.reindex(Webapp, 'webapp')
-
-        res = self.client.get(self.list_url + (self.qs,))
-        eq_(res.status_code, 200)
-        eq_(len(res.json['featured']), 1)
-        eq_(int(res.json['featured'][0]['id']), self.app.pk)
-
-    def test_non_matching_profile_desktop_with_category(self):
-        """Enable unmatched feature but desktop should find it."""
-        self.app.current_version.features.update(has_pay=True)
-        self.reindex(Webapp, 'webapp')
-
-        self.qs.update({'dev': ''})
-        res = self.client.get(self.list_url + (self.qs,))
-        eq_(res.status_code, 200)
-        eq_(len(res.json['featured']), 1)
-        eq_(int(res.json['featured'][0]['id']), self.app.pk)
 
 
 class TestFeaturedCollections(BaseFeaturedTests):
@@ -634,7 +504,6 @@ class TestFeaturedCollections(BaseFeaturedTests):
     prop_name = 'collections'
 
     def setUp(self):
-        self.create_switch('rocketfuel')
         super(TestFeaturedCollections, self).setUp()
         self.col = Collection.objects.create(name='Hi', description='Mom',
             collection_type=self.col_type, category=self.cat, is_public=True,
@@ -673,7 +542,10 @@ class TestFeaturedCollections(BaseFeaturedTests):
     def test_only_public(self):
         self.col2 = Collection.objects.create(name='Col', description='Hidden',
             collection_type=self.col_type, category=self.cat, is_public=False)
-        self.test_added_to_results()
+        res, json = self.test_added_to_results()
+
+        header = 'API-Fallback-%s' % self.prop_name
+        ok_(not header in res)
 
     def test_only_this_type(self):
         """
@@ -684,7 +556,10 @@ class TestFeaturedCollections(BaseFeaturedTests):
                           COLLECTIONS_TYPE_BASIC else COLLECTIONS_TYPE_BASIC)
         self.col2 = Collection.objects.create(name='Bye', description='Dad',
             collection_type=different_type, category=self.cat, is_public=True)
-        self.test_added_to_results()
+        res, json = self.test_added_to_results()
+
+        header = 'API-Fallback-%s' % self.prop_name
+        ok_(not header in res)
 
     @patch('mkt.collections.serializers.CollectionMembershipField.'
            'field_to_native')
@@ -732,9 +607,14 @@ class TestFeaturedCollections(BaseFeaturedTests):
         """
         # Request the list using region. self.col should get picked up
         # because the fallback mechanism will try with region set to None.
-        self.col.update(region=None)
+        self.col.update(region=None, carrier=None)
         self.qs['region'] = mkt.regions.SPAIN.slug
-        self.test_added_to_results()
+        self.qs['carrier'] = mkt.carriers.UNKNOWN_CARRIER.slug
+        res, json = self.test_added_to_results()
+
+        header = 'API-Fallback-%s' % self.prop_name
+        ok_(header in res)
+        eq_(res[header], 'region,carrier')
 
 
 class TestFeaturedOperator(TestFeaturedCollections):
@@ -766,12 +646,14 @@ class TestSuggestionsApi(ESTestCase):
         response = self.client.get(self.url)
         parsed = json.loads(response.content)
         eq_(parsed[0], '')
-        eq_(parsed[1], [unicode(app1.name), unicode(app2.name)])
-        eq_(parsed[2], [unicode(app1.description),
-                        unicode(truncate(app2.description))])
-        eq_(parsed[3], [absolutify(app1.get_detail_url()),
-                        absolutify(app2.get_detail_url())])
-        eq_(parsed[4], [app1.get_icon_url(64), app2.get_icon_url(64)])
+        self.assertSetEqual(parsed[1], [unicode(app1.name),
+                                        unicode(app2.name)])
+        self.assertSetEqual(parsed[2], [unicode(app1.description),
+                                        unicode(truncate(app2.description))])
+        self.assertSetEqual(parsed[3], [absolutify(app1.get_detail_url()),
+                                        absolutify(app2.get_detail_url())])
+        self.assertSetEqual(parsed[4], [app1.get_icon_url(64),
+                                        app2.get_icon_url(64)])
 
         # Cleanup to remove these from the index.
         unindex_webapps([app1.id, app2.id])

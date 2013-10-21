@@ -93,9 +93,7 @@
 
       <div id="addon-categories-edit"
            data-max-categories="{{ form_cats.max_categories() }}">
-        {% if not form_cats.disabled %}
-          {{ select_cats_submission(amo.MAX_CATEGORIES, form_cats) }}
-        {% endif %}
+        {{ select_cats_submission(amo.MAX_CATEGORIES, form_cats) }}
       </div>
 
       {{ form_field(form_basic.privacy_policy, hint=True) }}
@@ -141,14 +139,9 @@
                 <div class="preview-thumb"></div>
               {% endif %}
               {{ form.id }}
+              <a href="#" class="remove">x</a>
               <span class="js-hidden delete">{{ form.DELETE }}{{ form.DELETE.label_tag() }}</span>
-              <div class="edit-previews-text">
-                <label data-for="{{ form.prefix }}-{{ form.caption.name }}" class="above-the-field">
-                  {{ _('Please provide a caption for this:') }}
-                </label>
-                {{ form.caption }}
-                <a href="#" class="remove">x</a>
-              </div>
+              <div class="edit-previews-text">{# div holding potential error messages #}</div>
               <div class="js-hidden position">
                 {{ form.position }}
               </div>

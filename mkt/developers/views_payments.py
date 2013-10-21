@@ -30,8 +30,7 @@ from lib.pay_server import client
 from market.models import Price
 from mkt.constants import DEVICE_LOOKUP
 from mkt.developers.decorators import dev_required
-from mkt.developers.models import (AddonPaymentAccount, PaymentAccount,
-                                   UserInappKey, uri_to_pk)
+from mkt.developers.models import PaymentAccount, UserInappKey, uri_to_pk
 
 from . import forms, forms_payments
 
@@ -62,10 +61,6 @@ def payments(request, addon_id, addon, webapp=False):
         request.POST or None, addon=addon, user=request.amo_user)
 
     if request.method == 'POST':
-        if premium_form.is_valid():
-            region_form = forms.RegionForm(request.POST, product=addon,
-                    request=request, price=premium_form.cleaned_data['price']
-                )
 
         success = all(form.is_valid() for form in
                       [premium_form, region_form, upsell_form,
@@ -115,10 +110,17 @@ def payments(request, addon_id, addon, webapp=False):
              ('desktop', True), ('firefoxos', False)]))
 
     try:
-        tier_zero_id = Price.objects.get(price='0.00',
-                                         active=True).pk
+        tier_zero = Price.objects.get(price='0.00', active=True)
+        tier_zero_id = tier_zero.pk
     except Price.DoesNotExist:
+        tier_zero = None
         tier_zero_id = ''
+
+    # Get the regions based on tier zero. This should be all the
+    # regions with payments enabled.
+    paid_region_ids_by_slug = []
+    if tier_zero:
+        paid_region_ids_by_slug = tier_zero.region_ids_by_slug()
 
     return jingo.render(
         request, 'developers/payments/premium.html',
@@ -146,7 +148,9 @@ def payments(request, addon_id, addon, webapp=False):
              PAYMENT_METHOD_ALL: _('All'),
              PAYMENT_METHOD_CARD: _('Credit card'),
              PAYMENT_METHOD_OPERATOR: _('Carrier'),
-         }})
+         },
+         'all_paid_region_ids_by_slug': paid_region_ids_by_slug,
+        })
 
 
 @login_required
@@ -157,9 +161,12 @@ def payment_accounts(request):
         user=request.amo_user, inactive=False)
 
     def account(acc):
+        app_names = (', '.join(unicode(apa.addon.name)
+                     for apa in acc.addonpaymentaccount_set.all()))
         data = {
             'id': acc.pk,
             'name': jinja2.escape(unicode(acc)),
+            'app-names': jinja2.escape(app_names),
             'account-url':
                 reverse('mkt.developers.bango.payment_account', args=[acc.pk]),
             'delete-url':
@@ -224,7 +231,7 @@ def payments_account(request, id):
 @login_required
 def payments_accounts_delete(request, id):
     account = get_object_or_404(PaymentAccount, pk=id, user=request.user)
-    account.cancel()
+    account.cancel(disable_refs=True)
     log.info('Account cancelled: %s' % id)
     return http.HttpResponse('success')
 

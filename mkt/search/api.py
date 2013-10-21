@@ -141,6 +141,14 @@ class WithFeaturedResource(SearchResource):
         resource_name = 'search/featured'
         slug_lookup = None
 
+    def create_response(self, *args, **kwargs):
+        response = super(WithFeaturedResource, self).create_response(
+            *args, **kwargs)
+        filter_fallbacks = getattr(self, 'filter_fallbacks', {})
+        for name, value in filter_fallbacks.items():
+            response['API-Fallback-%s' % name] = ','.join(value)
+        return response
+
     def collections(self, request, collection_type=None, limit=1):
         filters = request.GET.dict()
         filters.setdefault('region', self.get_region(request).slug)
@@ -148,38 +156,23 @@ class WithFeaturedResource(SearchResource):
             qs = Collection.public.filter(collection_type=collection_type)
         else:
             qs = Collection.public.all()
-        qs = CollectionFilterSetWithFallback(filters, queryset=qs)
+        qs = CollectionFilterSetWithFallback(filters, queryset=qs).qs
         serializer = CollectionSerializer(qs[:limit],
                                           context={'request': request})
-        return serializer.data
+        return serializer.data, getattr(qs, 'filter_fallback', None)
 
     def alter_list_data_to_serialize(self, request, data):
-
-        if waffle.switch_is_active('rocketfuel'):
-            types = (
-                ('collections', COLLECTIONS_TYPE_BASIC),
-                ('featured', COLLECTIONS_TYPE_FEATURED),
-                ('operator', COLLECTIONS_TYPE_OPERATOR),
-            )
-            for name, col_type in types:
-                data[name] = self.collections(request,
-                    collection_type=col_type)
-        else:
-            form_data = self.get_search_data(request)
-            region = getattr(request, 'REGION', mkt.regions.WORLDWIDE)
-            cat_slug = form_data.get('cat')
-            if cat_slug:
-                cat_slug = [cat_slug]
-
-            # Filter by device feature profile.
-            profile = self.get_feature_profile(request)
-
-            qs = Webapp.featured(cat=cat_slug, region=region, profile=profile)
-
-            bundles = (self.build_bundle(obj=obj, request=request) for obj in
-                       qs)
-            data['featured'] = [AppResource().full_dehydrate(bundle)
-                                for bundle in bundles]
+        types = (
+            ('collections', COLLECTIONS_TYPE_BASIC),
+            ('featured', COLLECTIONS_TYPE_FEATURED),
+            ('operator', COLLECTIONS_TYPE_OPERATOR),
+        )
+        self.filter_fallbacks = {}
+        for name, col_type in types:
+            data[name], fallback = self.collections(request,
+                collection_type=col_type)
+            if fallback:
+                self.filter_fallbacks[name] = fallback
 
         # Alter the _view_name so that statsd logs seperately from search.
         request._view_name = 'featured'

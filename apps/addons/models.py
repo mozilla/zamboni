@@ -318,8 +318,7 @@ class Addon(amo.models.OnChangeMixin, amo.models.ModelBase):
                                           related_name='addons')
     premium_type = models.PositiveIntegerField(
         choices=amo.ADDON_PREMIUM_TYPES.items(), default=amo.ADDON_FREE)
-    manifest_url = models.URLField(max_length=255, blank=True, null=True,
-                                   verify_exists=False)
+    manifest_url = models.URLField(max_length=255, blank=True, null=True)
     app_domain = models.CharField(max_length=255, blank=True, null=True,
                                   db_index=True)
 
@@ -438,6 +437,7 @@ class Addon(amo.models.OnChangeMixin, amo.models.ModelBase):
                 models.signals.pre_delete.send(sender=Addon, instance=self)
                 self.status = amo.STATUS_DELETED
                 self.slug = self.app_slug = self.app_domain = None
+                self._current_version = None
                 self.save()
                 models.signals.post_delete.send(sender=Addon, instance=self)
             else:
@@ -847,6 +847,8 @@ class Addon(amo.models.OnChangeMixin, amo.models.ModelBase):
     @property
     def current_version(self):
         "Returns the current_version field or updates it if needed."
+        if not self.id or self.status == amo.STATUS_DELETED:
+            return None
         try:
             if not self._current_version:
                 self.update_version()
@@ -856,6 +858,8 @@ class Addon(amo.models.OnChangeMixin, amo.models.ModelBase):
 
     @property
     def latest_version(self):
+        if not self.id or self.status == amo.STATUS_DELETED:
+            return None
         try:
             if not self._latest_version:
                 self.update_version()
@@ -1151,9 +1155,6 @@ class Addon(amo.models.OnChangeMixin, amo.models.ModelBase):
     def is_deleted(self):
         return self.status == amo.STATUS_DELETED
 
-    def is_selfhosted(self):
-        return self.status == amo.STATUS_LISTED
-
     @property
     def is_under_review(self):
         return self.status in amo.STATUS_UNDER_REVIEW
@@ -1322,10 +1323,6 @@ class Addon(amo.models.OnChangeMixin, amo.models.ModelBase):
                .values('id')
                .annotate(last_updated=Max('versions__files__created')))
 
-        listed = (Addon.objects.no_cache().filter(status=amo.STATUS_LISTED)
-                  .values('id')
-                  .annotate(last_updated=Max('versions__created')))
-
         personas = (Addon.objects.no_cache().filter(type=amo.ADDON_PERSONA)
                     .extra(select={'last_updated': 'created'}))
         webapps = (
@@ -1335,7 +1332,7 @@ class Addon(amo.models.OnChangeMixin, amo.models.ModelBase):
                           .values('id')
                           .annotate(last_updated=Max('versions__created')))
 
-        return dict(public=public, exp=exp, listed=listed, personas=personas,
+        return dict(public=public, exp=exp, personas=personas,
                     lite=lite, webapps=webapps)
 
     @amo.cached_property(writable=True)
@@ -1791,6 +1788,14 @@ class Persona(caching.CachingMixin, models.Model):
             return self._image_url('preview.jpg')
 
     @amo.cached_property
+    def thumb_path(self):
+        """Path to Persona's thumbnail preview."""
+        if self.is_new():
+            return self._image_path('preview.png')
+        else:
+            return self._image_path('preview.jpg')
+
+    @amo.cached_property
     def icon_url(self):
         """URL to personas square preview."""
         if self.is_new():
@@ -1799,12 +1804,28 @@ class Persona(caching.CachingMixin, models.Model):
             return self._image_url('preview_small.jpg')
 
     @amo.cached_property
+    def icon_path(self):
+        """Path to personas square preview."""
+        if self.is_new():
+            return self._image_path('icon.png')
+        else:
+            return self._image_path('preview_small.jpg')
+
+    @amo.cached_property
     def preview_url(self):
         """URL to Persona's big, 680px, preview."""
         if self.is_new():
             return self._image_url('preview.png')
         else:
             return self._image_url('preview_large.jpg')
+
+    @amo.cached_property
+    def preview_path(self):
+        """Path to Persona's big, 680px, preview."""
+        if self.is_new():
+            return self._image_path('preview.png')
+        else:
+            return self._image_path('preview_large.jpg')
 
     @amo.cached_property
     def header_url(self):
@@ -2015,12 +2036,6 @@ class Category(amo.models.OnChangeMixin, amo.models.ModelBase):
 
     addons = models.ManyToManyField(Addon, through='AddonCategory')
 
-    # Used for operator shelves and magic categories.
-    carrier = models.PositiveIntegerField(
-        choices=mkt.constants.CARRIER_CHOICES, null=True, blank=True)
-    region = models.PositiveIntegerField(
-        choices=mkt.constants.REGIONS_CHOICES_ID, null=True, blank=True)
-
     class Meta:
         db_table = 'categories'
         verbose_name_plural = 'Categories'
@@ -2080,19 +2095,6 @@ def reindex_cat_slug(old_attr=None, new_attr=None, instance=None,
 
 dbsignals.pre_save.connect(save_signal, sender=Category,
                            dispatch_uid='category_translations')
-
-
-class CategorySupervisor(amo.models.ModelBase):
-    category = models.ForeignKey(Category)
-    user = models.ForeignKey(
-        'users.UserProfile', related_name='_categories_supervised')
-
-    class Meta:
-        db_table = 'categories_supervisors'
-        verbose_name_plural = 'Category Supervisors'
-
-    def __unicode__(self):
-        return u'%s manages %s' % (self.user, self.category)
 
 
 class Feature(amo.models.ModelBase):
@@ -2207,7 +2209,7 @@ class AppSupport(amo.models.ModelBase):
 
 class Charity(amo.models.ModelBase):
     name = models.CharField(max_length=255)
-    url = models.URLField(verify_exists=False)
+    url = models.URLField()
     paypal = models.CharField(max_length=255)
 
     class Meta:

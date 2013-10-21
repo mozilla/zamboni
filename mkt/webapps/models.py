@@ -14,7 +14,6 @@ from django.core.urlresolvers import NoReverseMatch
 from django.db import models
 from django.db.models import signals as dbsignals
 from django.dispatch import receiver
-from django.utils.http import urlquote
 
 import commonware.log
 import waffle
@@ -47,7 +46,6 @@ import mkt
 from mkt.constants import APP_FEATURES, apps
 from mkt.search.utils import S
 from mkt.webapps.utils import get_locale_properties, get_supported_locales
-from mkt.zadmin.models import FeaturedApp
 
 
 log = commonware.log.getLogger('z.addons')
@@ -245,32 +243,19 @@ class Webapp(Addon):
                        args=[self.app_slug] + (args or []),
                        add_prefix=add_prefix)
 
-    def get_stats_url(self, action='overview', inapp='', args=None):
+    def get_stats_url(self, action='overview', args=None):
         """Reverse URLs for 'stats', 'stats.overview', etc."""
         # Simplifies the templates to not have to choose whether to call
-        # get_stats_url or get_stats_inapp_url.
-        if inapp:
-            stats_url = self.get_stats_inapp_url(action=action,
-                                                 inapp=inapp, args=args)
-            return stats_url
-        if action.endswith('_inapp'):
-            action = action.replace('_inapp', '')
+        # get_stats_url.
         return reverse(('mkt.stats.%s' % action),
                        args=[self.app_slug] + (args or []))
 
-    def get_stats_inapp_url(self, action='revenue', inapp='', args=None):
-        """
-        Inapp reverse URLs for stats.
-        """
-        if not action.endswith('_inapp'):
-            action += '_inapp'
-        try:
-            url = reverse(('mkt.stats.%s' % action),
-                          args=[self.app_slug, urlquote(inapp)])
-        except NoReverseMatch:
-            url = reverse(('mkt.stats.%s' % 'revenue_inapp'),
-                          args=[self.app_slug, urlquote(inapp)])
-        return url
+    def get_comm_thread_url(self):
+        threads = self.threads.order_by('-created')
+        if threads.exists():
+            return reverse('commonplace.commbadge.show_thread',
+                           args=[threads[0].id])
+        return reverse('commonplace.commbadge')
 
     @staticmethod
     def domain_from_url(url, allow_none=False):
@@ -472,14 +457,15 @@ class Webapp(Addon):
         by the developer.
         """
 
-        region = getattr(request, 'REGION', mkt.regions.WORLDWIDE)
+        user_region = getattr(request, 'REGION', mkt.regions.WORLDWIDE)
 
         # See if it's a game without a content rating.
-        if (region == mkt.regions.BR and self.listed_in(category='games') and
-            not self.content_ratings_in(mkt.regions.BR, 'games')):
-            unrated_brazil_game = True
-        else:
-            unrated_brazil_game = False
+        for region in (mkt.regions.BR, mkt.regions.DE):
+            if (user_region == region and self.listed_in(category='games') and
+                not self.content_ratings_in(region, 'games')):
+                unrated_game = True
+            else:
+                unrated_game = False
 
         # Let developers see it always.
         can_see = (self.has_author(request.amo_user) or
@@ -494,7 +480,7 @@ class Webapp(Addon):
         if can_see:
             # Developers and reviewers should see it always.
             visible = True
-        elif self.is_public() and not unrated_brazil_game:
+        elif self.is_public() and not unrated_game:
             # Everyone else can see it only if it's public -
             # and if it's a game, it must have a content rating.
             visible = True
@@ -598,13 +584,6 @@ class Webapp(Addon):
 
         return sorted(list(excluded))
 
-    def get_possible_price_region_ids(self):
-        # TODO: Stuart is going to rip this out.
-        if self.has_premium() and self.premium:
-            ids = [p['region'] for p in self.premium.price.prices()]
-            return sorted(ids)
-        return []
-
     def get_price_region_ids(self):
         tier = self.get_tier()
         if tier:
@@ -651,14 +630,6 @@ class Webapp(Addon):
     @classmethod
     def now(cls):
         return datetime.date.today()
-
-    @classmethod
-    def featured(cls, cat=None, region=None, limit=9, mobile=False,
-                 gaia=False, tablet=False, profile=None):
-        apps = FeaturedApp.objects.featured_ids(cat, region, profile)
-        # Get a list of ids, then get all those objects in one query
-        # which will get cache-machined.
-        return list(cls.objects.filter(pk__in=list(apps)))
 
     @classmethod
     def from_search(cls, request, cat=None, region=None, gaia=False,
@@ -1268,7 +1239,6 @@ class WebappIndexer(MappingType, Indexable):
                        obj.addonuser_set.filter(role=amo.AUTHOR_ROLE_OWNER)]
         d['popularity'] = d['_boost'] = len(installed_ids)
         d['previews'] = [{'filetype': p.filetype,
-                          'caption': unicode(p.caption),
                           'image_url': p.image_url,
                           'thumbnail_url': p.thumbnail_url}
                          for p in obj.previews.all()]
@@ -1347,9 +1317,8 @@ class WebappIndexer(MappingType, Indexable):
     @classmethod
     def get_indexable(cls):
         """Returns the queryset of ids of all things to be indexed."""
-        return (Webapp.objects.filter(status__in=amo.VALID_STATUSES,
-                                      disabled_by_user=False)
-                              .order_by('-id').values_list('id', flat=True))
+        return (Webapp.with_deleted.all()
+                .order_by('-id').values_list('id', flat=True))
 
 
 # Pull all translated_fields from Addon over to Webapp.

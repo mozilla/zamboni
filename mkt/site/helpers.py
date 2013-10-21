@@ -1,5 +1,4 @@
 import json
-import os
 
 from django.conf import settings
 
@@ -140,7 +139,6 @@ def product_as_dict(request, product, purchased=None, receipt_type=None,
                 'fullUrl': jinja2.escape(p.image_url),
                 'type': jinja2.escape(p.filetype),
                 'thumbUrl': jinja2.escape(p.thumbnail_url),
-                'caption': jinja2.escape(p.caption) if p.caption else ''
             }
             previews.append(preview)
         ret.update({'previews': previews})
@@ -239,7 +237,6 @@ def mkt_admin_site_links():
     return {
         'addons': [
             ('Search for apps by name or id', reverse('zadmin.addon-search')),
-            ('Featured apps', reverse('zadmin.featured_apps')),
             ('Fake mail', reverse('zadmin.mail')),
             ('Flagged reviews', reverse('zadmin.flagged')),
         ],
@@ -299,9 +296,13 @@ def more_button(pager):
 @register.function
 @jinja2.contextfunction
 def dev_agreement(context):
-    langs = ['en-US', 'es', 'pl']
     lang = context['request'].LANG
-    if lang not in langs:
-        lang = 'en-US'
-    template = env.get_template('dev-agreement/%s.html' % lang)
+    if lang in settings.AMO_LANGUAGES:
+        try:
+            template = env.get_template('dev-agreement/%s.html' % lang)
+        except jinja2.TemplateNotFound:
+            pass
+        else:
+            return jinja2.Markup(template.render())
+    template = env.get_template('dev-agreement/en-US.html')
     return jinja2.Markup(template.render())

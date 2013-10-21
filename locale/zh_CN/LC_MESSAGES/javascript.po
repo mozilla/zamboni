@@ -2,21 +2,22 @@ msgid ""
 msgstr ""
 "Project-Id-Version: AMO\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2013-08-30 15:53-0700\n"
-"PO-Revision-Date: 2013-06-30 12:13+0200\n"
-"Last-Translator: Shen <steekid@gmail.com>\n"
+"POT-Creation-Date: 2013-09-27 16:47-0700\n"
+"PO-Revision-Date: 2013-10-19 02:49+0000\n"
+"Last-Translator: Shaohua <shaohua.wen@gmail.com>\n"
 "Language-Team: Chinese Simplified, China <LL@li.org>\n"
 "Language: zh_CN\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
-"X-Generator: Pootle 2.1.6\n"
+"X-Generator: Pootle 2.5.0\n"
+"X-POOTLE-MTIME: 1382150962.0\n"
 
 #: media/js/common-all.js:10109 media/js/common-min.js:23 media/js/impala-all.js:1159 media/js/impala-min.js:1 media/js/devreg/init.js:35 media/js/mkt/init.js:47
 #: media/js/zamboni/discovery-all.js:10076 media/js/zamboni/discovery-min.js:23 media/js/zamboni/init.js:32 media/js/zamboni/mobile-all.js:10912 media/js/zamboni/mobile-min.js:32
 msgid "This feature is temporarily disabled while we perform website maintenance. Please check back a little later."
-msgstr "因为我们正在进行网站维护，该功能暂时无法使用。请您稍后再试。"
+msgstr "由于我们正在进行网站维护，比此功能暂时无法使用。请您稍后再试。"
 
 #: media/js/common-all.js:10509 media/js/common-min.js:23 media/js/impala-all.js:1559 media/js/impala-min.js:1 media/js/zamboni/mobile-all.js:10654 media/js/zamboni/mobile-min.js:32
 msgid "App installation not allowed"
@@ -24,7 +25,7 @@ msgstr "不允许安装应用"
 
 #: media/js/common-all.js:10512 media/js/common-min.js:23 media/js/impala-all.js:1562 media/js/impala-min.js:1 media/js/zamboni/mobile-all.js:10657 media/js/zamboni/mobile-min.js:32
 msgid "App manifest is malformed"
-msgstr "应用清单异常"
+msgstr "应用部件清单异常"
 
 #: media/js/common-all.js:10515 media/js/common-min.js:23 media/js/impala-all.js:1565 media/js/impala-min.js:1 media/js/zamboni/mobile-all.js:10660 media/js/zamboni/mobile-min.js:32
 msgid "App host could not be reached"
@@ -36,7 +37,7 @@ msgstr "应用清单无法解析"
 
 #: media/js/common-all.js:10521 media/js/common-min.js:23 media/js/impala-all.js:1571 media/js/impala-min.js:1 media/js/zamboni/mobile-all.js:10666 media/js/zamboni/mobile-min.js:32
 msgid "App manifest is invalid"
-msgstr "应用清单无效"
+msgstr "应用部件清单无效"
 
 #: media/js/common-all.js:10524 media/js/common-min.js:23 media/js/impala-all.js:1574 media/js/impala-min.js:1 media/js/zamboni/mobile-all.js:10669 media/js/zamboni/mobile-min.js:32
 msgid "Unknown error"
@@ -198,7 +199,7 @@ msgstr "从收藏夹中移除"
 #: media/js/common-all.js:19286 media/js/common-min.js:56 media/js/impala-all.js:12329 media/js/impala-all.js:12395 media/js/impala-min.js:34 media/js/impala/collections.js:10
 #: media/js/zamboni/collections.js:725
 msgid "Follow this Collection"
-msgstr "关注此收藏集"
+msgstr "关注这个收藏集"
 
 #: media/js/common-all.js:19295 media/js/common-min.js:56 media/js/impala-all.js:12338 media/js/impala-min.js:34 media/js/zamboni/collections.js:734
 msgid "Stop following"
@@ -433,7 +434,7 @@ msgstr "你的应用通过了验证，没有错误和警告。"
 #: media/js/devreg/devhub.js:186
 msgid "Your app failed validation with {0} error and {1} message(s)."
 msgid_plural "Your app failed validation with {0} errors and {1} message(s)."
-msgstr[0] ""
+msgstr[0] "您的应用程序验证失败，有 {0} 个错误以及 {1} 条信息。"
 
 #: media/js/devreg/devhub.js:200 media/js/zamboni/devhub-all.js:1047 media/js/zamboni/devhub-min.js:1 media/js/zamboni/devhub.js:183
 msgid "Your app passed validation with no errors and {0} message."
@@ -460,15 +461,15 @@ msgstr "已刷新"
 msgid "There was an error uploading your file."
 msgstr "上传您的文件时发生错误。"
 
-#: media/js/devreg/devhub.js:896 media/js/zamboni/devhub-all.js:1774 media/js/zamboni/devhub-min.js:1 media/js/zamboni/devhub.js:925
+#: media/js/devreg/devhub.js:884 media/js/zamboni/devhub-all.js:1774 media/js/zamboni/devhub-min.js:1 media/js/zamboni/devhub.js:925
 msgid "Learn more"
 msgstr "详细了解"
 
-#: media/js/devreg/devhub.js:900 media/js/zamboni/devhub-all.js:1778 media/js/zamboni/devhub-min.js:1 media/js/zamboni/devhub.js:929
+#: media/js/devreg/devhub.js:888 media/js/zamboni/devhub-all.js:1778 media/js/zamboni/devhub-min.js:1 media/js/zamboni/devhub.js:929
 msgid "Example"
 msgstr "示例"
 
-#: media/js/devreg/devhub.js:1203 media/js/zamboni/devhub-all.js:2125 media/js/zamboni/devhub-min.js:1 media/js/zamboni/devhub.js:1285
+#: media/js/devreg/devhub.js:1190 media/js/zamboni/devhub-all.js:2125 media/js/zamboni/devhub-min.js:1 media/js/zamboni/devhub.js:1285
 msgid "Image changes being processed"
 msgstr "正在处理图像更改"
 
@@ -549,17 +550,21 @@ msgstr "伊拉克银行代码"
 msgid "Detected: {0}"
 msgstr "已删除：{0}"
 
-#: media/js/devreg/payments-manage.js:32 media/js/devreg/payments-manage.js:67 media/js/devreg/validator.js:193 media/js/devreg/validator.js:438 media/js/devreg/validator.js:457
+#: media/js/devreg/payments-manage.js:32 media/js/devreg/payments-manage.js:76 media/js/devreg/validator.js:193 media/js/devreg/validator.js:438 media/js/devreg/validator.js:457
 #: media/js/mkt/buttons.js:85 media/js/mkt/buttons.js:94 media/js/zamboni/devhub-all.js:2597 media/js/zamboni/devhub-all.js:2844 media/js/zamboni/devhub-all.js:2863 media/js/zamboni/devhub-min.js:1
 #: media/js/zamboni/validator.js:193 media/js/zamboni/validator.js:446 media/js/zamboni/validator.js:465
 msgid "Error"
 msgstr "错误"
 
-#: media/js/devreg/payments-manage.js:33 media/js/devreg/payments-manage.js:68
+#: media/js/devreg/payments-manage.js:33 media/js/devreg/payments-manage.js:77
 msgid "There was a problem contacting the payment server."
 msgstr "联系支付服务器时遇到问题。"
 
-#: media/js/devreg/payments-manage.js:88
+#: media/js/devreg/payments-manage.js:55
+msgid "Authentication error"
+msgstr "认证错误"
+
+#: media/js/devreg/payments-manage.js:97
 msgid "You do not currently have any payment accounts."
 msgstr "你还没有支付账号。"
 
@@ -617,7 +622,7 @@ msgstr "搜索匹配 <b>{0}</b> 的主题"
 
 #: media/js/impala/stats/chart.js:267 media/js/mkt/stats/chart.js:320
 msgid "Week of {0}"
-msgstr "{0} 一周"
+msgstr "第 {0} 周"
 
 #: media/js/impala/stats/chart.js:269
 msgid "downloads"
@@ -748,11 +753,11 @@ msgstr "主页精选展示"
 #: media/js/impala/stats/csv_keys.js:50 media/js/impala/stats/csv_keys.js:51 media/js/mkt/stats/csv_keys.js:65 media/js/mkt/stats/csv_keys.js:66 media/js/zamboni/stats-all.js:11215
 #: media/js/zamboni/stats-all.js:11216 media/js/zamboni/stats-min.js:10
 msgid "Homepage Up and Coming"
-msgstr "主页崭露头角展示"
+msgstr "主页新秀"
 
 #: media/js/impala/stats/csv_keys.js:52 media/js/mkt/stats/csv_keys.js:67 media/js/zamboni/stats-all.js:11217 media/js/zamboni/stats-min.js:10
 msgid "Homepage Most Popular"
-msgstr "主页最热门展示"
+msgstr "首页最热门"
 
 #: media/js/impala/stats/csv_keys.js:53 media/js/impala/stats/csv_keys.js:55 media/js/mkt/stats/csv_keys.js:68 media/js/mkt/stats/csv_keys.js:70 media/js/zamboni/stats-all.js:11218
 #: media/js/zamboni/stats-all.js:11220 media/js/zamboni/stats-min.js:10
@@ -762,11 +767,11 @@ msgstr "详细信息页面"
 #: media/js/impala/stats/csv_keys.js:54 media/js/impala/stats/csv_keys.js:56 media/js/mkt/stats/csv_keys.js:69 media/js/mkt/stats/csv_keys.js:71 media/js/zamboni/stats-all.js:11219
 #: media/js/zamboni/stats-all.js:11221 media/js/zamboni/stats-min.js:10
 msgid "Detail Page (bottom)"
-msgstr "详细信息页面（底部）"
+msgstr "详情页面（底部）"
 
 #: media/js/impala/stats/csv_keys.js:57 media/js/mkt/stats/csv_keys.js:72 media/js/zamboni/stats-all.js:11222 media/js/zamboni/stats-min.js:10
 msgid "Detail Page (Development Channel)"
-msgstr "详细信息页面（开发通道）"
+msgstr "详情页面（开发频道）"
 
 #: media/js/impala/stats/csv_keys.js:58 media/js/impala/stats/csv_keys.js:59 media/js/impala/stats/csv_keys.js:60 media/js/mkt/stats/csv_keys.js:73 media/js/mkt/stats/csv_keys.js:74
 #: media/js/mkt/stats/csv_keys.js:75 media/js/zamboni/stats-all.js:11223 media/js/zamboni/stats-all.js:11224 media/js/zamboni/stats-all.js:11225 media/js/zamboni/stats-min.js:10
@@ -786,7 +791,7 @@ msgstr "依赖"
 #: media/js/impala/stats/csv_keys.js:65 media/js/impala/stats/csv_keys.js:66 media/js/mkt/stats/csv_keys.js:80 media/js/mkt/stats/csv_keys.js:81 media/js/zamboni/stats-all.js:11230
 #: media/js/zamboni/stats-all.js:11231 media/js/zamboni/stats-min.js:10
 msgid "Upsell"
-msgstr "追加销售"
+msgstr "增值销售"
 
 #: media/js/impala/stats/csv_keys.js:68 media/js/mkt/stats/csv_keys.js:83 media/js/zamboni/stats-all.js:11233 media/js/zamboni/stats-min.js:10
 msgid "Sharing"
@@ -858,7 +863,7 @@ msgstr "按最近更新排序的浏览列表"
 #: media/js/impala/stats/csv_keys.js:93 media/js/impala/stats/csv_keys.js:94 media/js/mkt/stats/csv_keys.js:109 media/js/mkt/stats/csv_keys.js:110 media/js/zamboni/stats-all.js:11258
 #: media/js/zamboni/stats-all.js:11259 media/js/zamboni/stats-min.js:10
 msgid "Browse Listing Up and Coming Sort"
-msgstr "按崭露头角排序的浏览列表"
+msgstr "按新秀榜排序的浏览列表"
 
 #: media/js/impala/stats/csv_keys.js:98 media/js/mkt/stats/csv_keys.js:124 media/js/zamboni/stats-all.js:11263 media/js/zamboni/stats-min.js:10
 msgid "Total Amount Contributed"
@@ -1218,11 +1223,11 @@ msgstr "Flash Player</a>。"
 msgid "Message must not be empty."
 msgstr "消息不能为空。"
 
-#: media/js/mkt/login.js:68
+#: media/js/mkt/login.js:73
 msgid "Persona login failed. Maybe you don't have an account under that email address?"
 msgstr "Persona 登录失败。或许您并没有这个邮件地址下的帐户？"
 
-#: media/js/mkt/login.js:73
+#: media/js/mkt/login.js:78
 msgid "Persona login failed. A server error was encountered."
 msgstr "Persona 登录失败。服务器发生错误。"
 
@@ -1272,7 +1277,7 @@ msgstr "包含编辑注解"
 
 #: media/js/mkt/reviewers.js:112
 msgid "Premium App"
-msgstr ""
+msgstr "收费应用程序"
 
 #: media/js/mkt/reviewers.js:115
 msgid "Escalated"
@@ -1422,7 +1427,7 @@ msgstr "市场详情页面"
 
 #: media/js/mkt/stats/csv_keys.js:117
 msgid "Marketplace Detail Page, Upsell"
-msgstr "市场详情页面，热销"
+msgstr "市场详情页面，增值销售"
 
 #: media/js/mkt/stats/csv_keys.js:118
 msgid "Marketplace Home Page"
