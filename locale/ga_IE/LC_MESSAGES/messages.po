@@ -14055,7 +14055,7 @@ msgstr "Cúba"
 
 #: mkt/constants/bango.py:96
 msgid "Curaçao"
-msgstr ""
+msgstr "Curasao"
 
 #: mkt/constants/bango.py:97
 msgid "Cyprus"
@@ -14211,11 +14211,11 @@ msgstr "Háití"
 
 #: mkt/constants/bango.py:135
 msgid "Heard and McDonald Islands"
-msgstr ""
+msgstr "Oileáin Heard agus McDonald"
 
 #: mkt/constants/bango.py:136
 msgid "Holy See (Vatican City State)"
-msgstr ""
+msgstr "Suí Naofa (Stát Chathair na Vatacáine)"
 
 #: mkt/constants/bango.py:137
 msgid "Honduras"
@@ -14243,7 +14243,7 @@ msgstr "An Indinéis"
 
 #: mkt/constants/bango.py:143
 msgid "Iran, Islamic Republic of"
-msgstr ""
+msgstr "Poblacht Ioslamach na hIaráine"
 
 #: mkt/constants/bango.py:144
 msgid "Iraq"
@@ -14295,11 +14295,11 @@ msgstr "Cireabaití"
 
 #: mkt/constants/bango.py:156
 msgid "Korea, Democratic People's Rep"
-msgstr ""
+msgstr "Daon-Phoblacht Dhaonlathach na Cóiré"
 
 #: mkt/constants/bango.py:157
 msgid "Korea, Republic of"
-msgstr ""
+msgstr "Poblacht na Cóiré"
 
 #: mkt/constants/bango.py:158
 msgid "Kosovo"
@@ -14315,7 +14315,7 @@ msgstr "An Chirgeastáin"
 
 #: mkt/constants/bango.py:161
 msgid "Lao People's Democratic Rep"
-msgstr ""
+msgstr "Daon-Phoblacht Dhaonlathach Laos"
 
 #: mkt/constants/bango.py:162
 msgid "Latvia"
@@ -14335,11 +14335,11 @@ msgstr "An Libéir"
 
 #: mkt/constants/bango.py:166
 msgid "Libyan Arab Jamahiriya"
-msgstr ""
+msgstr "Poblacht Arabach na Libia"
 
 #: mkt/constants/bango.py:167
 msgid "Liechtenstei"
-msgstr ""
+msgstr "Lichtinstéin"
 
 #: mkt/constants/bango.py:168
 msgid "Lithuania"
@@ -14351,11 +14351,11 @@ msgstr "Lucsamburg"
 
 #: mkt/constants/bango.py:170
 msgid "Macao"
-msgstr ""
+msgstr "Macao"
 
 #: mkt/constants/bango.py:171
 msgid "Macedonia, Former Yugoslav Rep"
-msgstr ""
+msgstr "Poblacht Iar-Iúgslavach na Macadóine"
 
 #: mkt/constants/bango.py:172
 msgid "Madagascar"
@@ -14407,11 +14407,11 @@ msgstr "Meicsiceo"
 
 #: mkt/constants/bango.py:184
 msgid "Micronesia, Federated States of"
-msgstr ""
+msgstr "Stáit Chónaidhme na Micrinéise"
 
 #: mkt/constants/bango.py:185
 msgid "Moldova, Republic of"
-msgstr ""
+msgstr "Poblacht na Moldóive"
 
 #: mkt/constants/bango.py:186
 msgid "Monaco"
@@ -14509,7 +14509,7 @@ msgstr "Palau"
 
 #: mkt/constants/bango.py:209
 msgid "Palestinian Territory, Occupied"
-msgstr ""
+msgstr "Críoch na bPalaistíneach faoi fhorghabháil"
 
 #: mkt/constants/bango.py:210
 msgid "Panama"
@@ -14553,7 +14553,7 @@ msgstr "Catar"
 
 #: mkt/constants/bango.py:220
 msgid "Réunion"
-msgstr ""
+msgstr "La Réunion"
 
 #: mkt/constants/bango.py:221
 msgid "Romania"
@@ -14613,7 +14613,7 @@ msgstr "An Araib Shádach"
 
 #: mkt/constants/bango.py:235
 msgid "Senega"
-msgstr ""
+msgstr "An tSeineagáil"
 
 #: mkt/constants/bango.py:236 mkt/constants/regions.py:157
 msgid "Serbia"
@@ -14621,7 +14621,7 @@ msgstr "An tSeirbia"
 
 #: mkt/constants/bango.py:237
 msgid "Serbia and Montenegro"
-msgstr ""
+msgstr "Seirbia agus Montainéagró"
 
 #: mkt/constants/bango.py:238
 msgid "Seychelles"
@@ -14637,7 +14637,7 @@ msgstr "Singeapór"
 
 #: mkt/constants/bango.py:241
 msgid "Sint Maarten (Dutch part)"
-msgstr ""
+msgstr "Sint Maarten (ceantar Ollannach)"
 
 #: mkt/constants/bango.py:242
 msgid "Slovakia"
@@ -14665,7 +14665,7 @@ msgstr "An tSeoirsia Theas agus Oileáin Sandwich Theas"
 
 #: mkt/constants/bango.py:248
 msgid "South Sudan"
-msgstr ""
+msgstr "An tSúdáin Theas"
 
 #: mkt/constants/bango.py:249 mkt/constants/regions.py:84 mkt/ecosystem/templates/ecosystem/publish_payments.html:58
 msgid "Spain"
@@ -14701,11 +14701,11 @@ msgstr "An Eilvéis"
 
 #: mkt/constants/bango.py:257
 msgid "Syrian Arab Republic"
-msgstr ""
+msgstr "Poblacht Arabach na Siria"
 
 #: mkt/constants/bango.py:258
 msgid "Taiwan, Province of China"
-msgstr ""
+msgstr "An Téaváin, Cúige na Síne"
 
 #: mkt/constants/bango.py:259
 msgid "Tajikistan"
@@ -14713,7 +14713,7 @@ msgstr "An Táidsíceastáin"
 
 #: mkt/constants/bango.py:260
 msgid "Tanzania, United Republic of"
-msgstr ""
+msgstr "Poblacht Aontaithe na Tansáine"
 
 #: mkt/constants/bango.py:261
 msgid "Thailand"
@@ -14769,7 +14769,7 @@ msgstr "An Úcráin"
 
 #: mkt/constants/bango.py:274
 msgid "United Arab Emirates"
-msgstr ""
+msgstr "Aontas na nÉimíríochtaí Arabacha"
 
 #: mkt/constants/bango.py:275 mkt/constants/regions.py:66 mkt/ecosystem/templates/ecosystem/publish_payments.html:66
 msgid "United Kingdom"
@@ -14797,7 +14797,7 @@ msgstr "Vanuatú"
 
 #: mkt/constants/bango.py:281
 msgid "Venezuela, Bolivarian Republic of"
-msgstr ""
+msgstr "Poblacht Bholavarach Veiniséala"
 
 #: mkt/constants/bango.py:282
 msgid "Vietnam"
@@ -14805,11 +14805,11 @@ msgstr "Vítneam"
 
 #: mkt/constants/bango.py:283
 msgid "Virgin Islands, British"
-msgstr ""
+msgstr "Oileáin Bhriotanacha na Maighdean"
 
 #: mkt/constants/bango.py:284
 msgid "Virgin Islands, U.S."
-msgstr ""
+msgstr "Oileáin Mheiriceánacha na Maighdean"
 
 #: mkt/constants/bango.py:285
 msgid "Wallis and Futuna"
