@@ -426,7 +426,7 @@ msgid "A one-time suggested contribution of {0}"
 msgstr "Moltar deontas aonuaire de {0}"
 
 #. {0} is a currency symbol (e.g., $),
-#.                    {1} is an amount input field
+#. {1} is an amount input field
 #: apps/addons/templates/addons/contributions_lightbox.html:64
 msgid "A one-time contribution of {0} {1}"
 msgstr "Deontas aonuaire de {0} {1}"
@@ -2281,8 +2281,8 @@ msgid "Previous"
 msgstr "Siar"
 
 #. First and second arguments are the result range (e.g., 1-20);
-#.                third argument is the number of total results (e.g., 1,000).
-#.              third argument is the number of total results (e.g., 1,000).
+#. third argument is the number of total results (e.g., 1,000).
+#. third argument is the number of total results (e.g., 1,000).
 #: apps/amo/templates/amo/impala/paginator.html:35 apps/amo/templates/amo/mobile/impala_paginator.html:38
 msgid "Showing <b>%(begin)s</b>&ndash;<b>%(end)s</b> of <b>%(count)s</b>"
 msgstr "<b>%(begin)s</b>&ndash;<b>%(end)s</b> as <b>%(count)s</b> á dtaispeáint"
@@ -2735,8 +2735,8 @@ msgid "Collections are groups of related add-ons that anyone can create and shar
 msgstr ""
 
 #. People "follow" collections to get notified of updates.
-#.                    Like Twitter followers.
-#.                      Like Twitter followers.
+#. Like Twitter followers.
+#. Like Twitter followers.
 #: apps/bandwagon/templates/bandwagon/collection_listing_items.html:10 apps/bandwagon/templates/bandwagon/impala/collection_listing_items.html:18
 msgid "%(num)s weekly follower"
 msgid_plural "%(num)s weekly followers"
@@ -2747,7 +2747,7 @@ msgstr[3] "%(num)s leantóir seachtainiúil"
 msgstr[4] "%(num)s leantóir seachtainiúil"
 
 #. People "follow" collections to get notified of updates.
-#.                    Like Twitter followers.
+#. Like Twitter followers.
 #: apps/bandwagon/templates/bandwagon/collection_listing_items.html:18
 msgid "%(num)s monthly follower"
 msgid_plural "%(num)s monthly followers"
@@ -2758,8 +2758,8 @@ msgstr[3] "%(num)s leantóir míosúil"
 msgstr[4] "%(num)s leantóir míosúil"
 
 #. People "follow" collections to get notified of updates.
-#.                    Like Twitter followers.
-#.                      Like Twitter followers.
+#. Like Twitter followers.
+#. Like Twitter followers.
 #: apps/bandwagon/templates/bandwagon/collection_listing_items.html:26 apps/bandwagon/templates/bandwagon/impala/collection_listing_items.html:26
 msgid "%(num)s follower"
 msgid_plural "%(num)s followers"
@@ -8313,8 +8313,8 @@ msgid "Remove this application"
 msgstr "Bain an feidhmchlár seo"
 
 #. {0} is the maximum number of add-on categories allowed.
-#.                {1} is the application name.
-#.                  {1} is the application name.
+#. {1} is the application name.
+#. {1} is the application name.
 #: apps/devhub/templates/devhub/includes/macros.html:71 mkt/developers/templates/developers/includes/macros.html:72
 msgid "Select <b>up to {0}</b> {1} category for this add-on:"
 msgid_plural "Select <b>up to {0}</b> {1} categories for this add-on:"
@@ -13725,7 +13725,7 @@ msgstr "Aiseolas"
 
 #: mkt/collections/constants.py:9
 msgid "Basic Collection"
-msgstr ""
+msgstr "Bunbhailiúchán"
 
 #: mkt/collections/constants.py:10
 msgid "Featured App List"
@@ -13737,7 +13737,7 @@ msgstr ""
 
 #: mkt/collections/fields.py:13
 msgid "Hexadecimal color"
-msgstr ""
+msgstr "Dath heicsidheachúlach"
 
 #: mkt/collections/fields.py:18
 msgid "Must be a valid hex color code, e.g. #FF0035."
@@ -13759,11 +13759,11 @@ msgstr "Eagarthóir"
 
 #: mkt/constants/bango.py:7 mkt/constants/bango.py:32
 msgid "US Dollars"
-msgstr ""
+msgstr "Dollair SAM"
 
 #: mkt/constants/bango.py:8 mkt/constants/bango.py:20
 msgid "Pounds Sterling"
-msgstr ""
+msgstr "Puint Steirling"
 
 #: mkt/constants/bango.py:9 mkt/constants/bango.py:19
 msgid "Euros"
@@ -13771,59 +13771,59 @@ msgstr "Euro"
 
 #: mkt/constants/bango.py:13
 msgid "Australian Dollars"
-msgstr ""
+msgstr "Dollair na hAstráile"
 
 #: mkt/constants/bango.py:14
 msgid "Canadian Dollars"
-msgstr ""
+msgstr "Dollair Cheanada"
 
 #: mkt/constants/bango.py:15
 msgid "Swiss Francs"
-msgstr ""
+msgstr "Francanna na hEilvéise"
 
 #: mkt/constants/bango.py:16
 msgid "Colombian Pesos"
-msgstr ""
+msgstr "Pesos na Colóime"
 
 #: mkt/constants/bango.py:18
 msgid "Egyptian Pound"
-msgstr ""
+msgstr "Punt na hÉigipte"
 
 #: mkt/constants/bango.py:21
 msgid "Indonesian Rupiah"
-msgstr ""
+msgstr "Rupiah na hIndinéise"
 
 #: mkt/constants/bango.py:22
 msgid "Mexican Pesos"
-msgstr ""
+msgstr "Pesos Mheicsiceo"
 
 #: mkt/constants/bango.py:23
 msgid "Malaysian Ringgits"
-msgstr ""
+msgstr "Ringgits na Malaeisia"
 
 #: mkt/constants/bango.py:25
 msgid "New Zealand Dollars"
-msgstr ""
+msgstr "Dollair na Nua-Shéalainne"
 
 #: mkt/constants/bango.py:27
 msgid "Polish Złoty"
-msgstr ""
+msgstr "Złoty na Polainne"
 
 #: mkt/constants/bango.py:28
 msgid "Qatar Riyal"
-msgstr ""
+msgstr "Riyal Chatar"
 
 #: mkt/constants/bango.py:29
 msgid "Swedish Kronor"
-msgstr ""
+msgstr "Kronor na Sualainne"
 
 #: mkt/constants/bango.py:30
 msgid "Singapore Dollars"
-msgstr ""
+msgstr "Dollair Singeapór"
 
 #: mkt/constants/bango.py:33
 msgid "South African Rand"
-msgstr ""
+msgstr "Rand na hAfraice Theas"
 
 #: mkt/constants/bango.py:39
 msgid "Afghanistan"
@@ -13935,7 +13935,7 @@ msgstr "An Bholaiv"
 
 #: mkt/constants/bango.py:66
 msgid "Bonaire, Saint Eustatius and Saba"
-msgstr ""
+msgstr "Bonaire, San Eustatius agus Saba"
 
 #: mkt/constants/bango.py:67
 msgid "Bosnia and Herzegovina"
@@ -14043,7 +14043,7 @@ msgstr "Cósta Ríce"
 
 #: mkt/constants/bango.py:93
 msgid "Côte d'Ivoire"
-msgstr ""
+msgstr "An Cósta Eabhair"
 
 #: mkt/constants/bango.py:94
 msgid "Croatia"
