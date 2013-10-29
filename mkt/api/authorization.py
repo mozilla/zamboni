@@ -118,6 +118,22 @@ class AllowAppOwner(BasePermission):
             return False
 
 
+class AllowAppOwnerOrAdmin(BasePermission):
+    """Permission class that allows app owners or admins."""
+    def has_permission(self, request, view):
+        return not request.user.is_anonymous()
+
+    def has_object_permission(self, request, view, object):
+        try:
+            return (
+                acl.action_allowed(request, 'Admin', '%') or
+                object.authors.filter(user__id=request.amo_user.pk).exists())
+
+        # Appropriately handles AnonymousUsers.
+        except AttributeError:
+            return False
+
+
 class AllowReviewerReadOnly(BasePermission):
 
     def is_authorized(self, request, object=None):
