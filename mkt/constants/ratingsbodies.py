@@ -294,6 +294,11 @@ for rb in RATINGS_BODIES.values():
     ALL_RATINGS.extend(rb.ratings)
 
 
+for rb in RATINGS_BODIES.values():
+    for r in rb.ratings:
+        r.ratingsbody = rb
+
+
 def RATINGS_BY_NAME(iarc_switch_active=True):
     """
     Create a list of tuples (choices) after we know the locale since this
