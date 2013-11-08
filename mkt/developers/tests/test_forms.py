@@ -600,3 +600,15 @@ class TestAdminSettingsForm(TestAdmin):
         self.assertSetEqual(
             self.webapp.tags.values_list('tag_text', flat=True),
             ['tag two', 'tag three'])
+
+
+class TestIARCGetAppInfoForm(amo.tests.TestCase):
+
+    def test_good(self):
+        form = forms.IARCGetAppInfoForm({'submission_id': 1,
+                                         'security_code': 'a'})
+        assert form.is_valid(), form.errors
+
+    def test_incomplete(self):
+        form = forms.IARCGetAppInfoForm({'submission_id': 1})
+        assert not form.is_valid(), 'Form was expected to be invalid.'
