@@ -1000,9 +1000,14 @@ class IARCGetAppInfoForm(happyforms.Form):
         ratings = data.get('ratings', {})
 
         if ratings:
+            # We found a rating, so store the id and code for future use.
+            app.set_iarc_info({'submission_id': iarc_id,
+                               'security_code': iarc_code})
+
             app.set_content_ratings(data.get('ratings', {}))
             app.set_descriptors(data.get('descriptors', []))
             app.set_interactives(data.get('interactives', []))
+
         else:
             msg = _('Content rating record not found.')
             self._errors['submission_id'] = self.error_class([msg])
