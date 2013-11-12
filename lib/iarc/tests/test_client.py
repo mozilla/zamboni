@@ -22,6 +22,11 @@ class TestClient(test_utils.TestCase):
         assert xml.startswith('<?xml version="1.0" encoding="utf-16"?>')
         assert ' SERVICE_NAME="SET_STOREFRONT_DATA"' in xml
 
+    def test_rating_changes(self):
+        xml = self.client.Get_Rating_Changes()
+        assert xml.startswith('<?xml version="1.0" encoding="utf-16"?>')
+        assert ' SERVICE_NAME="GET_RATING_CHANGES"' in xml
+
 
 class TestRightClient(test_utils.TestCase):
 
