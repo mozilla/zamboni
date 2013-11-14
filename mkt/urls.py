@@ -141,6 +141,7 @@ urlpatterns = patterns('',
     # Version the API here.
     url('^api/', include(api_patterns)),
     # Must go below to ensure these resolve first.
+    url('^api/v2/', include(api_patterns)),
     url('^api/v1/', include(api_patterns)),
 
     url('^downloads/', include('mkt.downloads.urls')),
