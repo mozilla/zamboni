@@ -41,14 +41,13 @@ define('payments', [], function() {
             var $old_overlay = $overlay.children('section');
             $old_overlay.detach();
             $form.find('.error').remove();
-
             $.post(
-                $form.attr('action'), $form.serialize(),
-                function(data) {
-                    $waiting_overlay.trigger('dismiss');
-                    onsubmit.apply($form, [data]);
-                }
-            ).error(function(error_data) {
+                $form.attr('action'),
+                $form.serialize()
+            ).done(function(data) {
+                $waiting_overlay.trigger('dismiss');
+                onsubmit.apply($form, [data]);
+            }).fail(function(error_data) {
                 // If there's an error, revert to the form and reset the buttons.
 
                 // We're recycling the variable $waiting_overlay to store

@@ -40,7 +40,10 @@ def provider_patterns(prefix):
             name='mkt.developers.%s.payment_account' % prefix),
 
         url('^accounts/(?P<id>\d+)/agreement/$', views_payments.agreement,
-            name='mkt.developers.%s.agreement' % prefix)
+            name='mkt.developers.%s.agreement' % prefix),
+
+        url('^accounts/terms/$', views_payments.terms,
+            name='mkt.developers.%s.terms' % prefix)
     )
 
 

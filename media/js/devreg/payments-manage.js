@@ -12,7 +12,7 @@ define('payments-manage', ['payments'], function(payments) {
             'id': 'payment-account-add',
             'class': 'undismissable'
         });
-        payments.setupPaymentAccountOverlay($overlay, showAgreement);
+        payments.setupPaymentAccountOverlay($overlay, showTerms);
     }
 
     function confirmPaymentAccountDeletion(data) {
@@ -48,7 +48,7 @@ define('payments-manage', ['payments'], function(payments) {
 
                 // Assume the POST below was a success, and close the modal.
                 $overlay.trigger('overlay_dismissed').detach();
-                onsubmit.apply($form, data);
+                onsubmit.call(this, data);
                 if ($portal_link) {
                     $portal_link.show();
                 }
@@ -73,6 +73,21 @@ define('payments-manage', ['payments'], function(payments) {
             refreshAccountForm();
             $('#no-payment-providers').addClass('js-hidden');
         });
+    }
+
+    function setupTermsOverlay(data, onsubmit) {
+        var $overlay = payments.getOverlay('show-agreement');
+        var url = $overlay.find('form').data('bangoTermsUrl');
+        $.get(url, function(response) {
+            $('.agreement-text').html(response);
+            $overlay.on('submit', 'form', _pd(function(e) {
+                onsubmit.call(this, data);
+            }));
+        });
+    }
+
+    function showTerms(data) {
+        setupTermsOverlay(data, showAgreement);
     }
 
     function portalRedirect(data) {
@@ -160,9 +175,10 @@ define('payments-manage', ['payments'], function(payments) {
                 editBangoPaymentAccount($(this).closest('tr').data('account-url'))();
             })).on('click', '.accept-tos', _pd(function() {
                 var $tr = $(this).closest('tr');
-                showAgreement({
+                showTerms({
                     'agreement-url': $tr.data('agreement-url'),
-                    'portal-link': $tr.closest('.portal-link')
+                    'portal-link': $tr.closest('.portal-link'),
+                    'terms-url': $tr.data('terms-url')
                 });
             })).on('click', '.portal-account', _pd(function() {
                 var $this = $(this);
