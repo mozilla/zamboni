@@ -379,7 +379,6 @@ def get_seller_product(account):
                   .get_object_or_404())
 
 
-# TODO(andym): move these into a tastypie API.
 @login_required
 @json_view
 def agreement(request, id):
@@ -396,3 +395,8 @@ def agreement(request, id):
     res['valid'] = helpers.datetime(
             datetime.strptime(res['valid'], '%Y-%m-%dT%H:%M:%S'))
     return res
+
+
+def terms(request):
+    # TODO: show the right locales terms or fall back to en-US.html.
+    return jingo.render(request, 'developers/payments/terms/bango/en-US.html')

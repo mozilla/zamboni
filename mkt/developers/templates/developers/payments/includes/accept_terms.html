@@ -3,7 +3,9 @@
     <header>
       <h2>{{ _('Bango Terms of Agreement') }}</h2>
     </header>
-    <form action="{{ url('mkt.developers.bango.add_payment_account') }}" method="post">
+    <form action="{{ url('mkt.developers.bango.add_payment_account') }}"
+      data-bango-terms-url="{{ url('mkt.developers.bango.terms') }}"
+      method="post">
       <div class="agreement-text island"></div>
       <p class="listing-footer">
         <button type="submit">{{ _('Agree to the Terms') }}</button>
