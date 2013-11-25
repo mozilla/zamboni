@@ -3,43 +3,39 @@ from django.db import transaction
 from django.views import debug
 
 import commonware.log
+import raven.base
 import waffle
 from celery_tasktree import TaskTree
-import raven.base
 from rest_framework.decorators import permission_classes
 from rest_framework import generics
 from rest_framework.mixins import ListModelMixin, RetrieveModelMixin
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
-from rest_framework.serializers import (BooleanField, CharField,
-                                        ChoiceField,
-                                        DecimalField,
-                                        HyperlinkedIdentityField,
+from rest_framework.serializers import (BooleanField, CharField, ChoiceField,
+                                        DecimalField, HyperlinkedIdentityField,
                                         HyperlinkedRelatedField,
                                         ModelSerializer)
 from rest_framework.viewsets import (GenericViewSet, ModelViewSet,
                                      ReadOnlyModelViewSet)
-
 from tastypie import fields, http
 from tastypie.serializers import Serializer
 from tastypie.throttle import CacheThrottle
 from tastypie.utils import trailing_slash
 
 import amo
-from amo.utils import memoize
 from addons.forms import CategoryFormSet
 from addons.models import Addon, AddonUser, Category, Webapp
 from amo.decorators import write
-from amo.utils import no_translation
+from amo.utils import memoize, no_translation
 from constants.applications import DEVICE_TYPES
 from constants.payments import PAYMENT_METHOD_CHOICES, PROVIDER_CHOICES
 from files.models import Platform
 from lib.metrics import record_action
 from market.models import AddonPremium, Price, PriceCurrency
 
-from mkt.api.authentication import (SharedSecretAuthentication,
-                                    OptionalOAuthAuthentication,
-                                    RestOAuthAuthentication)
+from mkt.api.authentication import (OptionalOAuthAuthentication,
+                                    RestOAuthAuthentication,
+                                    SharedSecretAuthentication)
 from mkt.api.authorization import (AllowAppOwner, AppOwnerAuthorization,
                                    GroupPermission, OwnerAuthorization)
 from mkt.api.base import (CompatToOneField, cors_api_view, CORSMixin,
@@ -55,6 +51,7 @@ from mkt.submit.forms import AppDetailsBasicForm
 from mkt.webapps.models import get_excluded_in
 from mkt.webapps.tasks import _update_manifest
 from mkt.webapps.utils import app_to_dict
+
 
 log = commonware.log.getLogger('z.api')
 
@@ -344,7 +341,7 @@ class CategoryViewSet(ListModelMixin, RetrieveModelMixin, CORSMixin,
 
 
 def waffles(request):
-    switches = ['in-app-sandbox', 'allow-refund', 'buchets', 'rocketfuel']
+    switches = ['in-app-sandbox', 'allow-refund', 'rocketfuel']
     flags = ['allow-b2g-paid-submission', 'override-region-exclusion']
     res = dict([s, waffle.switch_is_active(s)] for s in switches)
     res.update(dict([f, waffle.flag_is_active(request, f)] for f in flags))
