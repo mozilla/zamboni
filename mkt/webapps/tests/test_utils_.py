@@ -152,6 +152,7 @@ class TestAppSerializer(amo.tests.TestCase):
             [{'label': 'shares-info', 'name': 'Shares Info'},
              {'label': 'social-networking', 'name': 'Social Networking'}])
 
+
 class TestAppSerializerPrices(amo.tests.TestCase):
     fixtures = fixture('user_2519')
 
