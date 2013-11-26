@@ -18,21 +18,21 @@ class TestUtils(amo.tests.TestCase):
         self.req = RequestFactory().get('/')
 
     def test_settings(self):
-        with self.settings(PAYMENT_LIMITED=False):
+        with self.settings(PURCHASE_LIMITED=False):
             assert payments_enabled(self.req)
 
     def test_not_flag(self):
-        with self.settings(PAYMENT_LIMITED=True):
+        with self.settings(PURCHASE_LIMITED=True):
             assert not payments_enabled(self.req)
 
     def test_flag(self):
         profile = UserProfile.objects.get(pk=2519)
 
-        flag = waffle.models.Flag.objects.create(name='override-app-payments')
+        flag = waffle.models.Flag.objects.create(name='override-app-purchase')
         flag.everyone = None
         flag.users.add(profile.user)
         flag.save()
 
         self.req.user = profile.user
-        with self.settings(PAYMENT_LIMITED=True):
+        with self.settings(PURCHASE_LIMITED=True):
             assert payments_enabled(self.req)

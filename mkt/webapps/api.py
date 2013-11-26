@@ -170,13 +170,13 @@ class AppSerializer(serializers.ModelSerializer):
 
     def get_price(self, app):
         region = self.context.get('region')
-        if (region in app.get_price_region_ids() or
+        if (region in app.get_price_region_ids() and
             payments_enabled(self.context['request'])):
             return app.get_price(region=region)
 
     def get_price_locale(self, app):
         region = self.context.get('region')
-        if (region in app.get_price_region_ids() or
+        if (region in app.get_price_region_ids() and
             payments_enabled(self.context['request'])):
             return app.get_price_locale(region=region)
 
