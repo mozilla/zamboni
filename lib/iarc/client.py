@@ -51,9 +51,10 @@ class Client(object):
         if self.client is None:
             self.client = sudsclient.Client(wsdl[self.wsdl_name], cache=None)
 
-        # IARC requires messages be base64 encoded.
+        # IARC requires messages be base64 encoded and base64 requires
+        # byte-strings.
         for k, v in data.items():
-            data[k] = base64.b64encode(v)
+            data[k] = base64.b64encode(v.encode('utf-8'))
 
         with statsd.timer('mkt.iarc.request.%s' % name.lower()):
             response = getattr(self.client.service, name)(**data)
