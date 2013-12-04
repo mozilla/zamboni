@@ -1240,63 +1240,70 @@ msgid ""
 "search field, select \"Install Add-on From File...\" and locate the downloaded "
 "add-on.</li> </ol>"
 msgstr ""
+"<strong>Како инсталирати унутар Thunderbird-а</strong> <ol> <li>Преузмите и сачувајте "
+"датотеку на Ваш хард диск.</li> <li>Унутар Mozilla Thunderbird-а, отворите Додатке "
+"из менија за алатке.</li> <li>Из горњег менија кликните на икону зупчаника поред "
+"траке за претрагу, изаберите \"Инсталирај додатак из датотеке...\" и пронађите преузети "
+"додатак.</li> </ol>"
 
 #: apps/addons/templates/addons/popups.html:41
 msgid ""
 "To install this Theme, <b>get Thunderbird</b>, a free and open source email "
 "client from Mozilla Messaging and install the Personas Plus add-on."
 msgstr ""
+"Да бисте инсталирали ову тему, </b>преузмите Thunderbird</b>, бесплатаног клијента е-поште "
+"отвореног кода од Mozilla Messaging и инсталирајте додатак Personas Plus."
 
 #: apps/addons/templates/addons/popups.html:46
 msgid "Learn more about Thunderbird"
-msgstr ""
+msgstr "Сазнајте више о Thunderbird-у"
 
 #: apps/addons/templates/addons/popups.html:48
 msgid ""
 "To install this Theme and thousands more, <b>get Firefox</b>, a free and "
 "open web browser from Mozilla."
-msgstr ""
+msgstr "Да бисте инсталирали ову тему и хиљаду других, <b>преузмите Firefox</b>, бесплатног веб прегледача отвореног кода од Mozilla фондације."
 
 #: apps/addons/templates/addons/popups.html:60
 msgid "This add-on has not been updated to work with your version of %(app)s."
-msgstr ""
+msgstr "Овај додатак није ажуриран да одговара Вашој верзији %(app)s-а."
 
 #: apps/addons/templates/addons/popups.html:63
 #: apps/addons/templates/addons/popups.html:140
 #: apps/addons/templates/addons/popups.html:150
 msgid "Install Anyway"
-msgstr ""
+msgstr "Ипак инсталирај"
 
 #: apps/addons/templates/addons/popups.html:71
 msgid ""
 "This add-on requires a version of Firefox that has not been released yet."
-msgstr ""
+msgstr "Овај додатак захтева верзију Firefox-а која још није доступна."
 
 #: apps/addons/templates/addons/popups.html:74
 msgid "Help test new Firefox Versions"
-msgstr ""
+msgstr "Помозите у тестирању нових Firefox верзија"
 
 #: apps/addons/templates/addons/popups.html:77
 msgid ""
 "This add-on requires %(app)s {new_version}. You are currently using %(app)s "
 "{old_version}."
-msgstr ""
+msgstr "Овај додатак захтева %(app)s {new_version}. Тренутно користите %(app)s {old_version}."
 
 #. {0} is an app name, like Firefox.
 #: apps/addons/templates/addons/popups.html:82
 #: apps/addons/templates/addons/popups.html:102
 msgid "Upgrade {0}"
-msgstr ""
+msgstr "Надоградите {0}"
 
 #: apps/addons/templates/addons/popups.html:85
 msgid "or view <a href=\"%(href)s\">older versions of this add-on</a>."
-msgstr ""
+msgstr "или погледајте <a href=\"%(href)s\">старије верзије овог додатка</a>."
 
 #: apps/addons/templates/addons/popups.html:97
 msgid ""
 "This Persona requires %(app)s %(new_version)s. You are currently using %"
 "(app)s {old_version}."
-msgstr ""
+msgstr "Ова Persona захтева %(app)s %(new_version)s. Тренутно користите %(app)s {old_version}."
 
 #: apps/addons/templates/addons/popups.html:109
 msgid ""
@@ -1320,25 +1327,25 @@ msgstr ""
 msgid ""
 "This add-on is not compatible with your version of %(app)s because of the "
 "following:"
-msgstr ""
+msgstr "Овај додатак није компатабилан са Вашом верзијом %(app)s-а због следећег:"
 
 #: apps/addons/templates/addons/popups.html:141
 #: apps/addons/templates/addons/popups.html:151
 msgid "View other versions"
-msgstr ""
+msgstr "Погледајте друге верзије"
 
 #: apps/addons/templates/addons/popups.html:148
 msgid "This add-on is not compatible with your version of %(app)s."
-msgstr ""
+msgstr "Овај додатак није компатибилан са Вашом верзијом %(app)s-а."
 
 #. {0} is the name of the add-on.
 #: apps/addons/templates/addons/privacy.html:6
 msgid "Privacy Policy for {0}"
-msgstr ""
+msgstr "Полиса о приватности за {0}"
 
 #: apps/addons/templates/addons/qr_code.html:5
 msgid "QR code for add-on"
-msgstr ""
+msgstr "QR код за додатак"
 
 #: apps/addons/templates/addons/qr_code.html:6
 msgid ""
@@ -1346,13 +1353,16 @@ msgid ""
 "your phone. (You'll need a QR reader. Search your phone's marketplace if "
 "don't have one.)"
 msgstr ""
+"Желите {0} на Вашој мобилној верзији Firefox-а? Скенирајте овај QR код да бисте га инсталирали директно "
+"на Ваш телефон. (Биће Вам потребан QR читач. Претражите га у продавници апликација на Вашем телефону "
+"ако га немате.)"
 
 #: apps/addons/templates/addons/report_abuse.html:6
 #: apps/addons/templates/addons/report_abuse_full.html:11
 #: apps/addons/templates/addons/impala/details-more.html:23
 #: apps/addons/templates/addons/impala/details.html:332
 msgid "Report Abuse"
-msgstr ""
+msgstr "Пријавите злоупотребу"
 
 #: apps/addons/templates/addons/report_abuse.html:19
 msgid ""
@@ -1360,11 +1370,14 @@ msgid ""
 "has security or privacy issues, please use the form below to describe your "
 "concerns. Please do not use this form for any other reason."
 msgstr ""
+"Ако сумњате да овај додатак крши <a href=\"%(url)s\">наше полисе</a> или да "
+"има проблема у безбедности и приватности, молимо Вас употребите доњу форму како бисте описали Ваше "
+"бриге. Молимо Вас да не користите ову форму за било које друге разлоге."
 
 #: apps/addons/templates/addons/report_abuse.html:33
 #: apps/users/templates/users/report_abuse.html:18
 msgid "Send Report"
-msgstr ""
+msgstr "Пошаљи пријаву"
 
 #: apps/addons/templates/addons/report_abuse.html:35
 #: apps/addons/templates/addons/mobile/eula.html:16
@@ -1413,7 +1426,7 @@ msgstr "Откажи"
 
 #: apps/addons/templates/addons/report_abuse_full.html:3
 msgid "Report abuse for {0}"
-msgstr ""
+msgstr "Пријавите злоупотребу {0}-а"
 
 #: apps/addons/templates/addons/review_add_box.html:4
 #: apps/addons/templates/addons/impala/review_add_box.html:6
@@ -1423,7 +1436,7 @@ msgstr "Шта мислите?"
 #: apps/addons/templates/addons/review_add_box.html:8
 #: apps/addons/templates/addons/impala/review_add_box.html:10
 msgid "Please <a href=\"%(login)s\">log in</a> to submit a review"
-msgstr ""
+msgstr "Молимо Вас, <a href=\"%(login)s\">пријавите се</a> како бисте послали коментар"
 
 #: apps/addons/templates/addons/review_add_box.html:17
 #: apps/addons/templates/addons/impala/review_add_box.html:19
@@ -1443,7 +1456,7 @@ msgstr "Оцена:"
 #: apps/reviews/templates/reviews/edit_review.html:15
 #: apps/reviews/templates/reviews/mobile/add_form.html:18
 msgid "Submit review"
-msgstr ""
+msgstr "Пошаљи коментар"
 
 #: apps/addons/templates/addons/review_add_box.html:24
 #: apps/addons/templates/addons/impala/review_add_box.html:31
@@ -1452,9 +1465,9 @@ msgid ""
 "available to add-on developers and they may need to contact you to help "
 "resolve your issue."
 msgstr ""
-"Please do not post bug reports in reviews. We do not make your email address "
-"available to add-on developers and they may need to contact you to help "
-"resolve your issue."
+"Молимо Вас да не постављате извештаје о грешкама у рецензијама. Вашу адресу е-поште не шаљемо "
+"програмерима додатака и они можда буду хтели да Вас контактирају како би Вам помогли  "
+"у решавању проблема."
 
 #: apps/addons/templates/addons/review_add_box.html:32
 #: apps/addons/templates/addons/impala/review_add_box.html:46
@@ -1462,18 +1475,20 @@ msgid ""
 "See the <a href=\"%(support)s\">support section</a> to find out where to get "
 "assistance for this add-on."
 msgstr ""
+"Погледајте <a href=\"%(support)s\">одељак подршке</a> како бисте сазнали где да набавите "
+"помоћ за овај додатак."
 
 #: apps/addons/templates/addons/review_add_box.html:38
 #: apps/addons/templates/addons/impala/review_add_box.html:55
 #: apps/pages/templates/pages/review_guide.html:3
 #: apps/pages/templates/pages/review_guide.html:47
 msgid "Review Guidelines"
-msgstr "Review Guidelines"
+msgstr "Прегледајте смернице"
 
 #: apps/addons/templates/addons/review_add_box.html:41
 #: apps/addons/templates/addons/impala/review_add_box.html:59
 msgid "Detailed Review"
-msgstr ""
+msgstr "Детаљна рецензија"
 
 #: apps/addons/templates/addons/review_list_box.html:5
 #: apps/addons/templates/addons/impala/details-more.html:27
@@ -1491,155 +1506,167 @@ msgstr "Коментара"
 #: apps/addons/templates/addons/impala/review_list_box.html:14
 #: apps/reviews/templates/reviews/review.html:30
 msgid "by %(user)s on %(date)s"
-msgstr ""
+msgstr "од %(user)s дана %(date)s"
 
 #: apps/addons/templates/addons/review_list_box.html:19
 #: apps/addons/templates/addons/impala/review_list_box.html:29
 msgid "Show the developer's reply to this review"
-msgstr ""
+msgstr "Прикажи одговор програмера на ову рецензију"
 
 #: apps/addons/templates/addons/review_list_box.html:27
 msgid "See all reviews of this add-on"
 msgid_plural "See all %(cnt)s reviews of this add-on"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "Погледајте %(cnt)s рецензију овог додатка"
+msgstr[1] "Погледајте %(cnt)s рецензије овог додатка"
+msgstr[2] "Погледајте %(cnt)s рецензија овог додатка"
 
 #: apps/addons/templates/addons/tags_box.html:3
 msgctxt "tags_header_tags_title"
 msgid "Tags"
-msgstr ""
+msgstr "Ознаке"
 
 #: apps/addons/templates/addons/impala/button.html:11
 msgid "Not ready for purchase."
-msgstr ""
+msgstr "Није спремно за куповину."
 
 #: apps/addons/templates/addons/impala/button.html:52
 msgid ""
 "This app has not been reviewed by Mozilla. <a href=\"%(url)s\">Learn more</a>"
-msgstr ""
+msgstr "Овај додатак није прегледала Mozilla. <a href=\"%(url)s\">Сазнајте више</a>"
 
 #: apps/addons/templates/addons/impala/contribution.html:24
 msgid "<b>%(amt)s</b> suggested"
-msgstr ""
+msgstr "<b>%(amt)s</b> предложено"
 
 #: apps/addons/templates/addons/impala/contribution.html:39
 msgid "Enjoy this app?"
-msgstr ""
+msgstr "Свиђа Вам се апликација?"
 
 #: apps/addons/templates/addons/impala/contribution.html:41
 msgid "Enjoy this add-on?"
-msgstr ""
+msgstr "Свиђа Вам се овај додатак?"
 
 #: apps/addons/templates/addons/impala/contribution.html:48
 msgid ""
 "The <a href=\"%(meet_url)s\">developer of this app</a> asks that you help "
 "support its continued development by making a small contribution."
 msgstr ""
+"<a href=\"%(meet_url)s\">Програмер ове апликације</a> Вас моли да подржите "
+"њен даљи развој тако што ћете направити малу донацију."
 
 #: apps/addons/templates/addons/impala/contribution.html:53
 msgid ""
 "The <a href=\"%(meet_url)s\">developer of this add-on</a> asks that you help "
 "support its continued development by making a small contribution."
 msgstr ""
+<a href=\"%(meet_url)s\">Програмер овог додатка</a> Вас моли да подржите "
+"његов даљи развој тако што ћете направити малу донацију."
 
 #: apps/addons/templates/addons/impala/contribution.html:60
 msgid ""
 "The <a href=\"%(meet_url)s\">developer of this app</a> asks that you show your "
 "support by making a donation to the <a href=\"%(charity_url)s\">%"
 "(charity_name)s</a>."
-msgstr ""
+msgstr "<a href=\"%(meet_url)s\">Програмер ове апликације</a> Вас моли да покажете"
+"Вашу подршку тако што ћете направити донацију за <a href=\"%(charity_url)s\">%"
+"(charity_name)s</a>."
 
 #: apps/addons/templates/addons/impala/contribution.html:65
 msgid ""
 "The <a href=\"%(meet_url)s\">developer of this add-on</a> asks that you show "
 "your support by making a donation to the <a href=\"%(charity_url)s\">%"
 "(charity_name)s</a>."
-msgstr ""
+msgstr "<a href=\"%(meet_url)s\">Програмер овог додатка</a> Вас моли да покажете"
+"Вашу подршку тако што ћете направити донацију за <a href=\"%(charity_url)s\">%"
+"(charity_name)s</a>."
 
 #: apps/addons/templates/addons/impala/contribution.html:72
 msgid ""
 "The <a href=\"%(meet_url)s\">developer of this app</a> asks that you show your "
 "support by making a small contribution to <a href=\"%(charity_url)s\">%"
 "(charity_name)s</a>."
-msgstr ""
+msgstr "<a href=\"%(meet_url)s\">Програмер ове апликације</a> Вас моли да покажете"
+"Вашу подршку тако што ћете направити донацију за <a href=\"%(charity_url)s\">%"
+"(charity_name)s</a>."
 
 #: apps/addons/templates/addons/impala/contribution.html:77
 msgid ""
 "The <a href=\"%(meet_url)s\">developer of this add-on</a> asks that you show "
 "your support by making a small contribution to <a href=\"%(charity_url)s\">%"
 "(charity_name)s</a>."
-msgstr ""
+msgstr "<a href=\"%(meet_url)s\">Програмер овог додатка</a> Вас моли да покажете"
+"Вашу подршку тако што ћете направити донацију за <a href=\"%(charity_url)s\">%"
+"(charity_name)s</a>."
 
 #: apps/addons/templates/addons/impala/dependencies_note.html:5
 msgid "This app requires the following apps to work properly:"
-msgstr ""
+msgstr "Ова апликација захтева следеће апликације како би правилно радила:"
 
 #: apps/addons/templates/addons/impala/dependencies_note.html:7
 msgid "This add-on requires the following add-ons to work properly:"
-msgstr ""
+msgstr "Овај додатак захтева следеће додатке како би правилно радио:"
 
 #: apps/addons/templates/addons/impala/details-more.html:13
 msgid "Average"
-msgstr ""
+msgstr "Просек"
 
 #: apps/addons/templates/addons/impala/details-more.html:19
 msgid "Write a review"
-msgstr ""
+msgstr "Напиши рецензију"
 
 #: apps/addons/templates/addons/impala/details-more.html:38
 msgid "Related Categories"
-msgstr ""
+msgstr "Сродне категорије"
 
 #: apps/addons/templates/addons/impala/details-more.html:52
 msgid "Device Support"
-msgstr ""
+msgstr "Подршка уређаја"
 
 #: apps/addons/templates/addons/impala/details-more.html:70
 msgid "Often used with&hellip;"
-msgstr ""
+msgstr "Често кориштено са&hellip;"
 
 #: apps/addons/templates/addons/impala/details-more.html:77
 msgid "Part of these Collections"
-msgstr ""
+msgstr "Део ових колекција"
 
 #: apps/addons/templates/addons/impala/details-more.html:87
 msgid "Other apps by %(author)s"
 msgid_plural "Other apps by these authors"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "Друге апликације од %(author)s"
+msgstr[1] "Друге апликације ових аутора"
+msgstr[2] "Друге апликације ових аутора"
 
 #: apps/addons/templates/addons/impala/details.html:41
 msgid "<span itemprop=\"ratingCount\">%(num)s</span> user review"
 msgid_plural "<span itemprop=\"ratingCount\">%(num)s</span> user reviews"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "<span itemprop=\"ratingCount\">%(num)s</span> рецензија корисника"
+msgstr[1] "<span itemprop=\"ratingCount\">%(num)s</span> рецензије корисника"
+msgstr[2] "<span itemprop=\"ratingCount\">%(num)s</span> рецензија корисника"
 
 #: apps/addons/templates/addons/impala/details.html:69
 msgid "View statistics"
-msgstr ""
+msgstr "Преглед статистике"
 
 #: apps/addons/templates/addons/impala/details.html:86
 msgid "Manage"
-msgstr ""
+msgstr "Управљај"
 
 #: apps/addons/templates/addons/impala/details.html:107
 #: apps/addons/templates/addons/impala/listing/items.html:14
 msgid "No Restart"
-msgstr ""
+msgstr "Без поновног покретања"
 
 #: apps/addons/templates/addons/impala/details.html:137
 msgid "Meet the Developer: <a href=\"%(url)s\">%(name)s</a>"
 msgid_plural "<a href=\"%(url)s\">Meet the Developers</a>"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "<a href=\"%(url)s\">Упознајте се са програмерима</a>"
+msgstr[1] "<a href=\"%(url)s\">Упознајте се са програмерима</a>"
+msgstr[2] "<a href=\"%(url)s\">Упознајте се са програмерима</a>"
 
 #: apps/addons/templates/addons/impala/details.html:148
 msgid "Learn why {0} was created and find out what's next for this app."
-msgstr ""
+msgstr "Прочитајте зашто је {0} направљен и сазнајте шта следи у вези са овом апликацијом."
 
 # {0} is an add-on name.
 #: apps/addons/templates/addons/impala/details.html:151
@@ -1650,33 +1677,33 @@ msgstr ""
 
 #: apps/addons/templates/addons/impala/details.html:196
 msgid "App home page"
-msgstr ""
+msgstr "Почетна страна апликације"
 
 #: apps/addons/templates/addons/impala/details.html:196
 msgid "Add-on home page"
-msgstr ""
+msgstr "Почетна страна додатка"
 
 #: apps/addons/templates/addons/impala/details.html:199
 msgid "Support site"
-msgstr ""
+msgstr "Сајт подршке"
 
 #: apps/addons/templates/addons/impala/details.html:203
 msgid "Support E-mail"
-msgstr ""
+msgstr "Е-пошта подршке"
 
 #: apps/addons/templates/addons/impala/details.html:208
 #: apps/devhub/models.py:395
 #: mkt/developers/templates/developers/apps/version_edit.html:4
 msgid "Version {0}"
-msgstr ""
+msgstr "Верзија {0}"
 
 #: apps/addons/templates/addons/impala/details.html:208
 msgid "Info"
-msgstr ""
+msgstr "Информације"
 
 #: apps/addons/templates/addons/impala/details.html:214
 msgid "Released under <a target=\"_blank\" href=\"%(url)s\">%(name)s</a>"
-msgstr ""
+msgstr "Објављен под <a target=\"_blank\" href=\"%(url)s\">%(name)s</a>"
 
 #: apps/addons/templates/addons/impala/details.html:215
 #: apps/addons/templates/addons/impala/details.html:220
@@ -1686,31 +1713,31 @@ msgstr ""
 #: apps/versions/templates/versions/version.html:40
 #: apps/versions/templates/versions/version.html:45
 msgid "Custom License"
-msgstr "Custom License"
+msgstr "Прилагођена лиценца"
 
 #: apps/addons/templates/addons/impala/details.html:219
 msgid "Released under <a href=\"%(url)s\">%(name)s</a>"
-msgstr ""
+msgstr "Објављен под <a href=\"%(url)s\">%(name)s</a>"
 
 #: apps/addons/templates/addons/impala/details.html:232
 msgid "About this App"
-msgstr ""
+msgstr "О овој апликацији"
 
 #: apps/addons/templates/addons/impala/details.html:234
 msgid "About this Add-on"
-msgstr ""
+msgstr "О овом додатку"
 
 #: apps/addons/templates/addons/impala/details.html:251
 msgid "Developer’s Comments"
-msgstr ""
+msgstr "Коментари програмера"
 
 #: apps/addons/templates/addons/impala/details.html:261
 msgid "Version Information"
-msgstr ""
+msgstr "Информације о верзији"
 
 #: apps/addons/templates/addons/impala/details.html:268
 msgid "See complete version history"
-msgstr ""
+msgstr "Погледај пуну историју верзија"
 
 #: apps/addons/templates/addons/impala/details.html:280
 msgid ""
@@ -1720,12 +1747,17 @@ msgid ""
 "stop receiving development updates, reinstall the default version from the "
 "link above."
 msgstr ""
+"Канал за програмере Вам допушта да тестирате пробну нову верзију овог "
+"додатка пре него што постане доступан широј јавности. Чим инсталирате "
+"развојну верзију, наставићете да добијате надоградње са овог канала. Да бисте"
+"прекинули примање новости, поново инсталирајте подразумевану верзију са "
+"горње везе."
 
 #: apps/addons/templates/addons/impala/details.html:291
 msgid ""
 "<strong>Caution:</strong> Development versions of this add-on have not been "
 "reviewed by Mozilla."
-msgstr ""
+msgstr "<strong>Упозорење:</strong> Развојне верзије овог додатка нису биле прегледане од Mozilla фондације."
 
 #: apps/addons/templates/addons/impala/details.html:319
 #: apps/addons/templates/addons/impala/details.html:331
@@ -1744,12 +1776,12 @@ msgstr ""
 #: mkt/stats/templates/devstats/stats.html:77
 #: mkt/stats/templates/sitestats/stats.html:94
 msgid "close"
-msgstr ""
+msgstr "затвори"
 
 #. {0} is an add-on name.
 #: apps/addons/templates/addons/impala/developers.html:5
 msgid "Thank you for installing {0}"
-msgstr ""
+msgstr "Хвала што сте инсталирали {0}"
 
 # %1 is an add-on name.
 #. {0} is an add-on name.
@@ -1779,31 +1811,31 @@ msgstr "Шта је следеће за {0}"
 #: apps/addons/templates/addons/impala/developers.html:85
 msgid "About the Developer"
 msgid_plural "About the Developers"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "О програмеру"
+msgstr[1] "О програмерима"
+msgstr[2] "О програмерима"
 
 #: apps/addons/templates/addons/impala/developers.html:92
 #: apps/users/templates/users/edit.html:118
 #: apps/users/templates/users/profile.html:29
 msgid "No Photo"
-msgstr ""
+msgstr "Нема слике"
 
 #: apps/addons/templates/addons/impala/developers.html:100
 msgid "Who is {0}?"
-msgstr ""
+msgstr "Ко је {0}?"
 
 #: apps/addons/templates/addons/impala/disabled.html:20
 msgid "This app has been removed by its author."
-msgstr ""
+msgstr "Ова апликација је уклоњена од стране његовог аутора."
 
 #: apps/addons/templates/addons/impala/disabled.html:22
 msgid "This app has been disabled by an administrator."
-msgstr ""
+msgstr "Ова апликације је онемогућена од стране администратора."
 
 #: apps/addons/templates/addons/impala/license.html:5
 msgid "Source Code License for {addon}"
-msgstr ""
+msgstr "Лиценца изворног кода за {addon}"
 
 #: apps/addons/templates/addons/impala/license.html:21
 #: apps/versions/templates/versions/mobile/version.html:18
@@ -1812,47 +1844,47 @@ msgstr "Лиценца изворног кода"
 
 #: apps/addons/templates/addons/impala/performance_note.html:5
 msgid "Explain&hellip;"
-msgstr ""
+msgstr "Објасни&hellip;"
 
 #: apps/addons/templates/addons/impala/persona_grid.html:16
 #: apps/addons/templates/addons/impala/toplist.html:6
 msgid "{0} users"
-msgstr ""
+msgstr "{0} корисника"
 
 #: apps/addons/templates/addons/impala/review_list_box.html:19
 #: apps/reviews/templates/reviews/review.html:40
 msgid "permalink"
-msgstr ""
+msgstr "трајна веза"
 
 #: apps/addons/templates/addons/impala/review_list_box.html:23
 #: apps/editors/templates/editors/queue.html:98
 #: apps/reviews/templates/reviews/review.html:44
 msgid "translate"
-msgstr ""
+msgstr "преведи"
 
 #: apps/addons/templates/addons/impala/review_list_box.html:36
 msgid "See all user reviews"
 msgid_plural "See all %(cnt)s user reviews"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "Погледајте све рецензије корисника"
+msgstr[1] "Погледајте све рецензије корисника"
+msgstr[2] "Погледајте све рецензије корисника"
 
 #: apps/addons/templates/addons/impala/review_list_box.html:48
 msgid "This app has not yet been reviewed."
-msgstr ""
+msgstr "Ова апликација још нема рецензију."
 
 #: apps/addons/templates/addons/impala/review_list_box.html:50
 #: apps/reviews/templates/reviews/review_list.html:91
 msgid "This add-on has not yet been reviewed."
-msgstr ""
+msgstr "Овај додатак још нема рецензију."
 
 #: apps/addons/templates/addons/impala/review_list_box.html:54
 msgid "Be the first!"
-msgstr ""
+msgstr "Будите први!"
 
 #: apps/addons/templates/addons/impala/upsell_note.html:4
 msgid "Premium version available"
-msgstr ""
+msgstr "Премијум верзија је доступна"
 
 #: apps/addons/templates/addons/impala/listing/sorter.html:14
 #: apps/devhub/templates/devhub/addons/listing/item_actions.html:49
@@ -1860,56 +1892,56 @@ msgstr ""
 #: mkt/developers/templates/developers/apps/listing/item_actions.html:43
 #: mkt/site/templates/site/paginator.html:3
 msgid "More"
-msgstr ""
+msgstr "Још"
 
 #: apps/addons/templates/addons/includes/collection_add_widget.html:7
 #: apps/addons/templates/addons/includes/collection_add_widget.html:10
 msgid "Add to collection"
-msgstr ""
+msgstr "Додај у колекцију"
 
 #: apps/addons/templates/addons/includes/dashboard_tabs.html:4
 #: apps/devhub/templates/devhub/nav.html:38
 msgid "My Add-ons"
-msgstr "My Add-ons"
+msgstr "Моји додаци"
 
 #: apps/addons/templates/addons/includes/dashboard_tabs.html:6
 #: apps/amo/context_processors.py:66
 msgid "My Themes"
-msgstr ""
+msgstr "Моје теме"
 
 #: apps/addons/templates/addons/includes/install_button.html:19
 msgid "Purchase for {0}"
-msgstr ""
+msgstr "Купи за {0}"
 
 #: apps/addons/templates/addons/includes/install_button.html:22
 msgid "Add to Firefox"
-msgstr ""
+msgstr "Додај у Firefox"
 
 #: apps/addons/templates/addons/includes/persona.html:19
 msgid "Edit Theme"
-msgstr ""
+msgstr "Измени тему"
 
 #: apps/addons/templates/addons/includes/persona.html:25
 msgid "Approve / Reject"
-msgstr ""
+msgstr "Дозволи / одби"
 
 #: apps/addons/templates/addons/includes/persona.html:25
 #: mkt/lookup/templates/lookup/helpers/app_header.html:46
 #: mkt/reviewers/templates/reviewers/themes/single.html:43
 msgid "Review History"
-msgstr ""
+msgstr "Историја прецензија"
 
 #: apps/addons/templates/addons/includes/persona_pending_notice.html:3
 msgid "Sorry, this theme is pending. Please come back later."
-msgstr ""
+msgstr "Извињавамо се, ова тема је у току. Молимо Вас, вратите се касније."
 
 #: apps/addons/templates/addons/includes/persona_pending_notice.html:8
 msgid "This theme is pending. It is invisible to everyone but you."
-msgstr ""
+msgstr Ова тема је у току. Невидљива је свима сем Вама.""
 
 #: apps/addons/templates/addons/listing/items.html:31
 msgid "Collector's Note"
-msgstr ""
+msgstr "Белешка колекцијонара"
 
 #: apps/addons/templates/addons/listing/items_mobile.html:25
 msgid "Not Yet Rated"
@@ -1927,19 +1959,19 @@ msgstr[2] "<strong>{0}</strong> преузимања недељно"
 
 #: apps/addons/templates/addons/listing/items_mobile.html:63
 msgid "Purchase Refunded"
-msgstr ""
+msgstr "Куповина рефундирана"
 
 #: apps/addons/templates/addons/mobile/button.html:23
 msgid "May Slow Down Your Browser"
-msgstr ""
+msgstr "Можда успори Ваш прегледач"
 
 #: apps/addons/templates/addons/mobile/details.html:32
 msgid "Read More"
-msgstr ""
+msgstr "Прочитај више"
 
 #: apps/addons/templates/addons/mobile/details.html:88
 msgid "Users"
-msgstr ""
+msgstr "Корисници"
 
 #: apps/addons/templates/addons/mobile/details.html:94
 #: apps/browse/views.py:59
@@ -1951,43 +1983,43 @@ msgstr ""
 #: mkt/reviewers/templates/reviewers/includes/mobile_details.html:124
 #: mkt/search/forms.py:16
 msgid "Weekly Downloads"
-msgstr ""
+msgstr "Седмична преузимања"
 
 #: apps/addons/templates/addons/mobile/details.html:101
 #: apps/compat/templates/compat/reporter_detail.html:46
 #: apps/devhub/forms.py:944
 #: apps/devhub/templates/devhub/versions/list.html:174
 msgid "Version"
-msgstr "Version"
+msgstr "Верзија"
 
 #. {0} is a version number.
 #: apps/addons/templates/addons/mobile/details.html:107
 msgid "{0} (Version Notes)"
-msgstr ""
+msgstr "{0} (Version Notes)"
 
 #: apps/addons/templates/addons/mobile/details.html:111
 msgid "View All Versions"
-msgstr ""
+msgstr "Погледај све верзије"
 
 #: apps/addons/templates/addons/mobile/details.html:114
 msgid "View Development Version"
-msgstr ""
+msgstr "Погледај развојну верзију"
 
 #: apps/addons/templates/addons/mobile/details.html:125
 msgid "Caution"
-msgstr ""
+msgstr "Опрез"
 
 #: apps/addons/templates/addons/mobile/details.html:139
 msgid "Visit the Support Site"
-msgstr ""
+msgstr "Посетите сајт подршке"
 
 #: apps/addons/templates/addons/mobile/details.html:144
 msgid "Ask the Author a Question"
-msgstr ""
+msgstr "Поставите питање аутору"
 
 #: apps/addons/templates/addons/mobile/eula.html:3
 msgid "License Agreement"
-msgstr ""
+msgstr "Уговор о лиценци"
 
 #: apps/addons/templates/addons/mobile/eula.html:5
 msgid ""
