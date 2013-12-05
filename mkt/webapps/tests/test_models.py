@@ -40,6 +40,7 @@ from users.models import UserProfile
 from versions.models import update_status, Version
 
 import mkt
+from mkt.comm.utils import create_comm_note
 from mkt.constants import apps
 from mkt.developers.models import (AddonPaymentAccount, PaymentAccount,
                                    SolitudeSeller)
@@ -151,6 +152,7 @@ class TestWebapp(amo.tests.TestCase):
         eq_(url, '/app/woo/statistics/installs-day-20120101-20120201.json')
 
     def test_get_comm_thread_url(self):
+        self.create_switch('comm-dashboard')
         app = app_factory(app_slug='putain')
         eq_(app.get_comm_thread_url(), '/comm/app/putain')
 

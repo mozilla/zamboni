@@ -16,10 +16,10 @@ from access import acl
 from amo.helpers import absolutify
 from amo.urlresolvers import reverse
 from amo.utils import JSONEncoder, send_mail_jinja, to_language
-from comm.utils import create_comm_thread, get_recipients
 from editors.models import EscalationQueue, RereviewQueue, ReviewerScore
 from files.models import File
 
+from mkt.comm.utils import create_comm_note, get_recipients
 from mkt.constants import comm
 from mkt.constants.features import FeatureProfile
 from mkt.site.helpers import product_as_dict
@@ -41,26 +41,6 @@ def send_mail(subject, template, context, emails, perm_setting=None, cc=None,
                     use_blacklist=False, perm_setting=perm_setting,
                     manage_url=manage_url, headers={'Reply-To': reply_to},
                     cc=cc, attachments=attachments)
-
-
-def send_note_emails(note):
-    if not waffle.switch_is_active('comm-dashboard'):
-        return
-
-    recipients = get_recipients(note, False)
-    name = note.thread.addon.name
-    data = {
-        'name': name,
-        'sender': note.author.name,
-        'comments': note.body,
-        'thread_id': str(note.thread.id)
-    }
-    for email, tok in recipients:
-        reply_to = '{0}{1}@{2}'.format(comm.REPLY_TO_PREFIX, tok,
-                                       settings.POSTFIX_DOMAIN)
-        subject = u'%s has been reviewed.' % name
-        send_mail(subject, 'reviewers/emails/decisions/post.txt', data,
-                  [email], perm_setting='app_reviewed', reply_to=reply_to)
 
 
 class ReviewBase(object):
@@ -132,6 +112,10 @@ class ReviewBase(object):
 
     def notify_email(self, template, subject, fresh_thread=False):
         """Notify the authors that their app has been reviewed."""
+        if waffle.switch_is_active('comm-dashboard'):
+            # Communication dashboard uses send_mail_comm.
+            return
+
         data = self.data.copy()
         data.update(self.get_context_data())
         data['tested'] = ''
@@ -143,27 +127,14 @@ class ReviewBase(object):
         elif not dt and br:
             data['tested'] = 'Tested with %s' % br
 
-        if self.comm_thread and waffle.switch_is_active('comm-dashboard'):
-            recipients = get_recipients(self.comm_note)
+        emails = list(self.addon.authors.values_list('email', flat=True))
+        cc_email = self.addon.mozilla_contact or None
 
-            data['thread_id'] = str(self.comm_thread.id)
-            for email, tok in recipients:
-                subject = u'%s has been reviewed.' % data['name']
-                reply_to = '{0}{1}@{2}'.format(comm.REPLY_TO_PREFIX, tok,
-                                               settings.POSTFIX_DOMAIN)
-                send_mail(subject,
-                          'reviewers/emails/decisions/%s.txt' % template, data,
-                          [email], perm_setting='app_reviewed',
-                          attachments=self.get_attachments(),
-                          reply_to=reply_to)
-        else:
-            emails = list(self.addon.authors.values_list('email', flat=True))
-            cc_email = self.addon.mozilla_contact or None
-
-            send_mail(subject % data['name'],
-                      'reviewers/emails/decisions/%s.txt' % template, data,
-                      emails, perm_setting='app_reviewed', cc=cc_email,
-                      attachments=self.get_attachments())
+        log.info(u'Sending email for %s' % self.addon)
+        send_mail(subject % data['name'],
+                  'reviewers/emails/decisions/%s.txt' % template, data,
+                  emails, perm_setting='app_reviewed', cc=cc_email,
+                  attachments=self.get_attachments())
 
     def get_context_data(self):
         # We need to display the name in some language that is relevant to the
@@ -196,21 +167,8 @@ class ReviewBase(object):
                  (self.addon, emails))
 
         # Create thread.
-        self.create_comm_thread(action='info')
-
-        subject = u'Submission Update: %s'  # notify_email will format this.
-        self.notify_email('info', subject)
-
-    def send_escalate_mail(self):
-        self.log_action(amo.LOG.ESCALATE_MANUAL)
-        log.info(u'Escalated review requested for %s' % self.addon)
-        data = self.get_context_data()
-
-        if not waffle.switch_is_active('comm-dashboard'):
-            send_mail(u'Escalated Review Requested: %s' % data['name'],
-                      'reviewers/emails/super_review.txt',
-                      data, [settings.MKT_SENIOR_EDITORS_EMAIL],
-                      attachments=self.get_attachments())
+        self._create_comm_note(comm.MORE_INFO_REQUIRED)
+        self.notify_email('info', u'Submission Update: %s')
 
 
 class ReviewApp(ReviewBase):
@@ -219,36 +177,47 @@ class ReviewApp(ReviewBase):
         self.data = data
         self.files = self.version.files.all()
 
-    def create_comm_thread(self, **kwargs):
-        res = create_comm_thread(action=kwargs['action'], addon=self.addon,
-            comments=self.data['comments'],
-            perms=self.data['action_visibility'],
-            profile=self.request.amo_user,
-            version=self.version)
-        if res:
-            self.comm_thread, self.comm_note = res
+    def _create_comm_note(self, note_type):
+        # Permissions default to developers + reviewers + Mozilla contacts.
+        # For escalation/comment, exclude the developer from the conversation.
+        perm_overrides = {
+            comm.ESCALATION: {'developer': False},
+            comm.REVIEWER_COMMENT: {'developer': False},
+        }
+
+        self.comm_thread, self.comm_note = create_comm_note(
+            self.addon, self.version, self.request.amo_user,
+            self.data['comments'], note_type=note_type,
+            perms=perm_overrides.get(note_type))
 
     def process_public(self):
+        """
+        Makes an app public or public waiting.
+        Changes status to Public/Public Waiting.
+        Creates Approval note/email.
+        """
         if self.addon.is_incomplete():
             # Failsafe.
             return
 
         # Hold onto the status before we change it.
         status = self.addon.status
-        self.create_comm_thread(action='approve')
         if self.addon.make_public == amo.PUBLIC_IMMEDIATELY:
-            self.process_public_immediately()
+            self._process_public_immediately()
         else:
-            self.process_public_waiting()
+            self._process_public_waiting()
 
         if self.in_escalate:
             EscalationQueue.objects.filter(addon=self.addon).delete()
 
+        # Create thread.
+        self._create_comm_note(comm.APPROVAL)
+
         # Assign reviewer incentive scores.
         return ReviewerScore.award_points(self.request.amo_user, self.addon, status)
 
-    def process_public_waiting(self):
-        """Make an app pending."""
+    def _process_public_waiting(self):
+        """Changes status to Public Waiting."""
         if self.addon.is_incomplete():
             # Failsafe.
             return
@@ -265,16 +234,12 @@ class ReviewApp(ReviewBase):
                           u'App Approved but waiting: %s')
 
         log.info(u'Making %s public but pending' % self.addon)
-        log.info(u'Sending email for %s' % self.addon)
 
-    def process_public_immediately(self):
-        """Approve an app."""
+    def _process_public_immediately(self):
+        """Changes status to Public."""
         if self.addon.is_incomplete():
             # Failsafe.
             return
-
-        if waffle.switch_is_active('iarc'):
-            self.addon.set_iarc_storefront_data()
 
         self.addon.sign_if_packaged(self.version.pk)
         # Save files first, because set_addon checks to make sure there
@@ -290,6 +255,9 @@ class ReviewApp(ReviewBase):
         self.addon.update_name_from_package_manifest()
         self.addon.update_supported_locales()
 
+        if waffle.switch_is_active('iarc'):
+            self.addon.set_iarc_storefront_data()
+
         # Note: Post save signal happens in the view after the transaction is
         # committed to avoid multiple indexing tasks getting fired with stale
         # data.
@@ -298,10 +266,13 @@ class ReviewApp(ReviewBase):
         self.notify_email('pending_to_public', u'App Approved: %s')
 
         log.info(u'Making %s public' % self.addon)
-        log.info(u'Sending email for %s' % self.addon)
 
-    def process_sandbox(self):
-        """Reject an app."""
+    def process_reject(self):
+        """
+        Reject an app.
+        Changes status to Rejected.
+        Creates Rejection note/email.
+        """
         # Hold onto the status before we change it.
         status = self.addon.status
 
@@ -321,37 +292,62 @@ class ReviewApp(ReviewBase):
             RereviewQueue.objects.filter(addon=self.addon).delete()
 
         self.log_action(amo.LOG.REJECT_VERSION)
-        self.create_comm_thread(action='reject')
+        self._create_comm_note(comm.REJECTION)
         self.notify_email('pending_to_sandbox', u'Submission Update: %s')
 
         log.info(u'Making %s disabled' % self.addon)
-        log.info(u'Sending email for %s' % self.addon)
 
         # Assign reviewer incentive scores.
         return ReviewerScore.award_points(self.request.amo_user, self.addon, status,
                                           in_rereview=self.in_rereview)
 
     def process_escalate(self):
-        """Ask for escalation for an app."""
-        self.create_comm_thread(action='escalate')
+        """
+        Ask for escalation for an app (EscalationQueue).
+        Doesn't change status.
+        Creates Escalation note/email.
+        """
         EscalationQueue.objects.get_or_create(addon=self.addon)
+        self._create_comm_note(comm.ESCALATION)
         self.notify_email('author_super_review', u'Submission Update: %s')
 
-        self.send_escalate_mail()
+        self.log_action(amo.LOG.ESCALATE_MANUAL)
+        log.info(u'Escalated review requested for %s' % self.addon)
+
+        # Special senior reviewer email.
+        if not waffle.switch_is_active('comm-dashboard'):
+            data = self.get_context_data()
+            send_mail(u'Escalated Review Requested: %s' % data['name'],
+                       'reviewers/emails/super_review.txt', data,
+                       [settings.MKT_SENIOR_EDITORS_EMAIL],
+                       attachments=self.get_attachments())
 
     def process_comment(self):
+        """
+        Editor comment (not visible to developer).
+        Doesn't change status.
+        Creates Reviewer Comment note/email.
+        """
         self.version.update(has_editor_comment=True)
         self.log_action(amo.LOG.COMMENT_VERSION)
-        self.create_comm_thread(action='comment')
+        self._create_comm_note(comm.REVIEWER_COMMENT)
 
     def process_clear_escalation(self):
-        """Clear app from escalation queue."""
+        """
+        Clear app from escalation queue.
+        Doesn't change status.
+        Doesn't create note/email.
+        """
         EscalationQueue.objects.filter(addon=self.addon).delete()
         self.log_action(amo.LOG.ESCALATION_CLEARED)
         log.info(u'Escalation cleared for app: %s' % self.addon)
 
     def process_clear_rereview(self):
-        """Clear app from re-review queue."""
+        """
+        Clear app from re-review queue.
+        Doesn't change status.
+        Doesn't create note/email.
+        """
         RereviewQueue.objects.filter(addon=self.addon).delete()
         self.log_action(amo.LOG.REREVIEW_CLEARED)
         log.info(u'Re-review cleared for app: %s' % self.addon)
@@ -360,11 +356,13 @@ class ReviewApp(ReviewBase):
                                           self.addon.status, in_rereview=True)
 
     def process_disable(self):
-        """Disables app."""
+        """
+        Disables app, clears app from all queues.
+        Changes status to Disabled.
+        Creates Disabled note/email.
+        """
         if not acl.action_allowed(self.request, 'Addons', 'Edit'):
             return
-
-        self.addon.set_iarc_storefront_data(disable=True)
 
         # Disable disables all files, not just those in this version.
         self.set_files(amo.STATUS_DISABLED,
@@ -375,10 +373,11 @@ class ReviewApp(ReviewBase):
             EscalationQueue.objects.filter(addon=self.addon).delete()
         if self.in_rereview:
             RereviewQueue.objects.filter(addon=self.addon).delete()
-        self.create_comm_thread(action='disable')
-        subject = u'App disabled by reviewer: %s'
-        self.notify_email('disabled', subject)
 
+        self.addon.set_iarc_storefront_data(disable=True)
+
+        self._create_comm_note(comm.DISABLED)
+        self.notify_email('disabled', u'App disabled by reviewer: %s')
         self.log_action(amo.LOG.APP_DISABLED)
         log.info(u'App %s has been disabled by a reviewer.' % self.addon)
 
@@ -415,6 +414,7 @@ class ReviewHelper(object):
                                  attachment_formset=self.attachment_formset)
 
     def get_actions(self):
+        """Get the appropriate handler based on the action."""
         public = {
             'method': self.handler.process_public,
             'minimal': False,
@@ -422,7 +422,7 @@ class ReviewHelper(object):
             'details': _lazy(u'This will approve the sandboxed app so it '
                              u'appears on the public side.')}
         reject = {
-            'method': self.handler.process_sandbox,
+            'method': self.handler.process_reject,
             'label': _lazy(u'Reject'),
             'minimal': False,
             'details': _lazy(u'This will reject the app and remove it from '
@@ -532,6 +532,7 @@ class ReviewHelper(object):
         return actions
 
     def process(self):
+        """Call handler."""
         action = self.handler.data.get('action', '')
         if not action:
             raise NotImplementedError
