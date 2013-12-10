@@ -33,7 +33,8 @@ from amo.decorators import skip_cache
 from amo.helpers import absolutify
 from amo.storage_utils import copy_stored_file
 from amo.urlresolvers import reverse
-from amo.utils import JSONEncoder, memoize, memoize_key, smart_path, urlparams
+from amo.utils import (JSONEncoder, memoize, memoize_key, smart_path,
+                       to_language, urlparams)
 from constants.applications import DEVICE_TYPES
 from files.models import File, nfd_str, Platform
 from files.utils import parse_addon, WebAppParser
@@ -205,7 +206,7 @@ class Webapp(Addon):
 
         ids = set(app.id for app in apps)
         versions = (Version.objects.no_cache().filter(addon__in=ids)
-                                    .select_related('addon'))
+                    .select_related('addon'))
         vids = [v.id for v in versions]
         files = (File.objects.no_cache().filter(version__in=vids)
                              .select_related('version'))
@@ -588,8 +589,8 @@ class Webapp(Addon):
         :param optional provider: an int for the provider. Defaults to bango.
         """
         if self.has_premium() and self.premium.price:
-            return self.premium.price.get_price(carrier=carrier,
-                region=region, provider=provider)
+            return self.premium.price.get_price(carrier=carrier, region=region,
+                                                provider=provider)
 
     def get_price_locale(self, carrier=None, region=None, provider=None):
         """
@@ -601,8 +602,8 @@ class Webapp(Addon):
         :param optional provider: an int for the provider. Defaults to bango.
         """
         if self.has_premium() and self.premium.price:
-            return self.premium.price.get_price_locale(carrier=carrier,
-                region=region, provider=provider)
+            return self.premium.price.get_price_locale(
+                carrier=carrier, region=region, provider=provider)
 
     def get_tier(self):
         """
@@ -751,8 +752,8 @@ class Webapp(Addon):
 
         srch = S(WebappIndexer).filter(**filters)
 
-        if (region and not
-            waffle.flag_is_active(request, 'override-region-exclusion')):
+        if (region and
+            not waffle.flag_is_active(request, 'override-region-exclusion')):
             srch = srch.filter(~F(region_exclusions=region.id))
 
         if mobile or gaia:
@@ -1368,7 +1369,6 @@ class WebappIndexer(MappingType, Indexable):
                             for f in APP_FEATURES)
                     },
                     'has_public_stats': {'type': 'boolean'},
-                    'homepage': {'type': 'string', 'index': 'not_analyzed'},
                     'icons': {
                         'type': 'object',
                         'properties': {
@@ -1396,8 +1396,9 @@ class WebappIndexer(MappingType, Indexable):
                     },
                     'manifest_url': {'type': 'string',
                                      'index': 'not_analyzed'},
+                    # Name for searching.
                     'name': {'type': 'string', 'analyzer': 'default_icu'},
-                    # Turn off analysis on name so we can sort by it.
+                    # Name for sorting.
                     'name_sort': {'type': 'string', 'index': 'not_analyzed'},
                     'owners': {'type': 'long'},
                     'popularity': {'type': 'long'},
@@ -1408,8 +1409,6 @@ class WebappIndexer(MappingType, Indexable):
                     },
                     'price_tier': {'type': 'string',
                                    'index': 'not_analyzed'},
-                    'release_notes': {'type': 'string',
-                                      'index': 'not_analyzed'},
                     'ratings': {
                         'type': 'object',
                         'properties': {
@@ -1420,10 +1419,6 @@ class WebappIndexer(MappingType, Indexable):
                     'region_exclusions': {'type': 'short'},
                     'reviewed': {'format': 'dateOptionalTime', 'type': 'date'},
                     'status': {'type': 'byte'},
-                    'support_email': {'type': 'string',
-                                      'index': 'not_analyzed'},
-                    'support_url': {'type': 'string',
-                                    'index': 'not_analyzed'},
                     'supported_locales': {'type': 'string',
                                           'index': 'not_analyzed'},
                     'tags': {'type': 'string', 'analyzer': 'simple'},
@@ -1461,6 +1456,21 @@ class WebappIndexer(MappingType, Indexable):
             mapping[doc_type]['properties'].update(
                 {'popularity_%s' % region: {'type': 'long'}})
 
+        # Add fields that we expect to return all translations.
+        for field in ('description', 'homepage', 'name', 'release_notes',
+                      'support_email', 'support_url'):
+            mapping[doc_type]['properties'].update({
+                '%s_translations' % field: {
+                    'type': 'object',
+                    'properties': {
+                        'lang': {'type': 'string',
+                                 'index': 'not_analyzed'},
+                        'string': {'type': 'string',
+                                   'index': 'not_analyzed'},
+                    }
+                }
+            })
+
         # Add room for language-specific indexes.
         for analyzer in amo.SEARCH_ANALYZER_MAP:
 
@@ -1474,8 +1484,6 @@ class WebappIndexer(MappingType, Indexable):
                 _locale_field_mapping('name', analyzer))
             mapping[doc_type]['properties'].update(
                 _locale_field_mapping('description', analyzer))
-            mapping[doc_type]['properties'].update(
-                _locale_field_mapping('release_notes', analyzer))
 
         # TODO: reviewer flags (bug 848446)
 
@@ -1498,7 +1506,6 @@ class WebappIndexer(MappingType, Indexable):
         except IndexError:
             status = None
 
-        translations = obj.translations
         installed_ids = list(Installed.objects.filter(addon=obj)
                              .values_list('id', flat=True))
 
@@ -1521,13 +1528,11 @@ class WebappIndexer(MappingType, Indexable):
         d['content_descriptors'] = obj.get_descriptors(es=True)
         d['current_version'] = version.version if version else None
         d['default_locale'] = obj.default_locale
-        d['description'] = list(set(s for _, s
-                                    in translations[obj.description_id]))
+        d['description'] = list(
+            set(string for _, string in obj.translations[obj.description_id]))
         d['device'] = getattr(obj, 'device_ids', [])
         d['features'] = features
         d['has_public_stats'] = obj.public_stats
-        # TODO: Store all localizations of homepage.
-        d['homepage'] = unicode(obj.homepage) if obj.homepage else ''
         d['icons'] = [{'size': icon_size, 'url': obj.get_icon_url(icon_size)}
                       for icon_size in (16, 48, 64, 128)]
         d['interactive_elements'] = obj.get_interactives(es=True)
@@ -1548,8 +1553,8 @@ class WebappIndexer(MappingType, Indexable):
                 'has_info_request': None,
             }
         d['manifest_url'] = obj.get_manifest_url()
-        d['name'] = list(set(string for _, string
-                             in translations[obj.name_id]))
+        d['name'] = list(
+            set(string for _, string in obj.translations[obj.name_id]))
         d['name_sort'] = unicode(obj.name).lower()
         d['owners'] = [au.user.id for au in
                        obj.addonuser_set.filter(role=amo.AUTHOR_ROLE_OWNER)]
@@ -1572,16 +1577,6 @@ class WebappIndexer(MappingType, Indexable):
         d['reviewed'] = obj.versions.filter(
             deleted=False).aggregate(Min('reviewed')).get('reviewed__min')
         if version:
-            amo.utils.attach_trans_dict(Version, [version])
-            d['release_notes'] = list(set(string for _, string
-                in version.translations[version.releasenotes_id]))
-        else:
-            d['release_notes'] = None
-        d['support_email'] = (unicode(obj.support_email)
-                              if obj.support_email else None)
-        d['support_url'] = (unicode(obj.support_url)
-                            if obj.support_url else None)
-        if version:
             d['supported_locales'] = filter(
                 None, version.supported_locales.split(','))
         else:
@@ -1602,6 +1597,24 @@ class WebappIndexer(MappingType, Indexable):
         d['versions'] = [dict(version=v.version,
                               resource_uri=reverse_version(v))
                          for v in obj.versions.all()]
+
+        # Handle our localized fields.
+        amo.utils.attach_trans_dict(Addon, [obj])
+        for field in ('description', 'name', 'homepage', 'support_email',
+                      'support_url'):
+            d['%s_translations' % field] = [
+                {'lang': to_language(lang), 'string': string}
+                for lang, string
+                in obj.translations[getattr(obj, '%s_id' % field)]
+                if string]
+        if version:
+            amo.utils.attach_trans_dict(Version, [version])
+            d['release_notes_translations'] = [
+                {'lang': to_language(lang), 'string': string}
+                for lang, string
+                in version.translations[version.releasenotes_id]]
+        else:
+            d['release_notes_translations'] = None
 
         # Calculate regional popularity for "mature regions"
         # (installs + reviews/installs from that region).
@@ -1629,17 +1642,12 @@ class WebappIndexer(MappingType, Indexable):
                 continue
 
             d['name_' + analyzer] = list(
-                set(string for locale, string in translations[obj.name_id]
+                set(string for locale, string in obj.translations[obj.name_id]
                     if locale.lower() in languages))
             d['description_' + analyzer] = list(
                 set(string for locale, string
-                    in translations[obj.description_id]
+                    in obj.translations[obj.description_id]
                     if locale.lower() in languages))
-            if version:
-                d['release_notes_' + analyzer] = list(
-                    set(string for locale, string
-                        in version.translations[version.releasenotes_id]
-                        if locale.lower() in languages))
 
         return d
 
@@ -1989,8 +1997,8 @@ class Geodata(amo.models.ModelBase):
         db_table = 'webapps_geodata'
 
     def __unicode__(self):
-        return u'%s (%s): <Webapp %s>' % (self.id,
-            'restricted' if self.restricted else 'unrestricted',
+        return u'%s (%s): <Webapp %s>' % (
+            self.id, 'restricted' if self.restricted else 'unrestricted',
             self.addon.id)
 
     def get_status(self, region):
@@ -2073,7 +2081,8 @@ class Geodata(amo.models.ModelBase):
 for region in mkt.regions.SPECIAL_REGIONS:
     help_text = _('{region} approval status').format(region=region.name)
     field = models.PositiveIntegerField(help_text=help_text,
-        choices=amo.STATUS_CHOICES.items(), db_index=True, default=0)
+                                        choices=amo.STATUS_CHOICES.items(),
+                                        db_index=True, default=0)
     field.contribute_to_class(Geodata, 'region_%s_status' % region.slug)
 
     help_text = _('{region} nomination date').format(region=region.name)
