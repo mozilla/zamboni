@@ -282,9 +282,16 @@ class File(amo.models.OnChangeMixin, amo.models.ModelBase):
         return os.path.join(settings.ADDONS_PATH, str(self.version.addon_id),
                             self.filename)
 
+    def is_premium(self):
+        from addons.models import Addon
+        from versions.models import Version
+        version = Version.with_deleted.get(pk=self.version_id)
+        addon = Addon.with_deleted.get(pk=version.addon_id)
+        return addon.is_premium()
+
     @property
     def mirror_file_path(self):
-        if self.version.addon.is_premium():
+        if self.is_premium():
             return
         return os.path.join(settings.MIRROR_STAGE_PATH,
                             str(self.version.addon_id), self.filename)
