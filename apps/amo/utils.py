@@ -165,8 +165,6 @@ def send_mail(subject, message, from_email=None, recipient_list=None,
     if isinstance(recipient_list, basestring):
         raise ValueError('recipient_list should be a list, not a string.')
 
-    connection = get_email_backend(real_email)
-
     # Check against user notification settings
     if perm_setting:
         if isinstance(perm_setting, str):
@@ -204,6 +202,7 @@ def send_mail(subject, message, from_email=None, recipient_list=None,
 
     def send(recipient, message, html_message=None, attachments=None):
         backend = EmailMultiAlternatives if html_message else EmailMessage
+        connection = get_email_backend(real_email)
 
         result = backend(subject, message,
                          from_email, recipient, cc=cc, connection=connection,
