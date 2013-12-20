@@ -277,9 +277,6 @@ class File(amo.models.OnChangeMixin, amo.models.ModelBase):
     def eula_url(self):
         return reverse('addons.eula', args=[self.version.addon_id, self.id])
 
-    def is_premium(self):
-        return self.addon.is_premium()
-
     @property
     def file_path(self):
         return os.path.join(settings.ADDONS_PATH, str(self.version.addon_id),
@@ -294,7 +291,7 @@ class File(amo.models.OnChangeMixin, amo.models.ModelBase):
 
     @property
     def mirror_file_path(self):
-        if self.is_premium():
+        if self.addon.is_premium():
             return
         return os.path.join(settings.MIRROR_STAGE_PATH,
                             str(self.version.addon_id), self.filename)
