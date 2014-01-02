@@ -26,7 +26,6 @@ from django.core import paginator
 from django.core.cache import cache
 from django.core.files.storage import (FileSystemStorage,
                                        default_storage as storage)
-from django.core.mail import EmailMessage, EmailMultiAlternatives
 from django.core.serializers import json
 from django.core.validators import validate_slug, ValidationError
 from django.forms.fields import Field
@@ -147,18 +146,19 @@ def paginate(request, queryset, per_page=20, count=None):
     paginated.url = u'%s?%s' % (request.path, request.GET.urlencode())
     return paginated
 
-
 def send_mail(subject, message, from_email=None, recipient_list=None,
               fail_silently=False, use_blacklist=True, perm_setting=None,
               manage_url=None, headers=None, cc=None, real_email=False,
-              html_message=None, attachments=None):
+              html_message=None, attachments=None, async=False):
     """
     A wrapper around django.core.mail.EmailMessage.
 
     Adds blacklist checking and error logging.
     """
     from amo.helpers import absolutify
+    from amo.tasks import send_email
     import users.notifications as notifications
+
     if not recipient_list:
         return True
 
@@ -200,25 +200,23 @@ def send_mail(subject, message, from_email=None, recipient_list=None,
     if not headers:
         headers = {}
 
-    def send(recipient, message, html_message=None, attachments=None):
-        backend = EmailMultiAlternatives if html_message else EmailMessage
-        connection = get_email_backend(real_email)
-
-        result = backend(subject, message,
-                         from_email, recipient, cc=cc, connection=connection,
-                         headers=headers, attachments=attachments)
-
-        if html_message:
-            result.attach_alternative(html_message, 'text/html')
-
-        try:
-            result.send(fail_silently=False)
-            return result
-        except Exception as e:
-            log.error('send_mail failed with error: %s' % e)
-            if not fail_silently:
-                raise
-            return False
+    def send(recipient, message, **kwargs):
+        _kwargs = {
+            'from_email': from_email,
+            'html_message': html_message,
+            'attachments': attachments,
+            'real_email': real_email,
+            'cc': cc,
+            'headers': headers,
+            'fail_silently': fail_silently,
+            'async': async,
+        }
+        _kwargs.update(kwargs)
+        _args = (recipient, subject, message)
+        if async:
+            return send_email.apply_async(args=_args, kwargs=_kwargs)
+        else:
+            return send_email(*_args, **_kwargs)
 
     if white_list:
         if perm_setting:
