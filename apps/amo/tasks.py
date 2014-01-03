@@ -1,6 +1,5 @@
 import datetime
 
-import django.core.mail
 from django.conf import settings
 from django.core.mail import EmailMessage, EmailMultiAlternatives
 from amo.utils import get_email_backend

@@ -200,23 +200,23 @@ def send_mail(subject, message, from_email=None, recipient_list=None,
     if not headers:
         headers = {}
 
-    def send(recipient, message, **kwargs):
-        _kwargs = {
-            'from_email': from_email,
-            'html_message': html_message,
-            'attachments': attachments,
-            'real_email': real_email,
-            'cc': cc,
-            'headers': headers,
-            'fail_silently': fail_silently,
+    def send(recipient, message, **options):
+        kwargs = {
             'async': async,
+            'attachments': attachments,
+            'cc': cc,
+            'fail_silently': fail_silently,
+            'from_email': from_email,
+            'headers': headers,
+            'html_message': html_message,
+            'real_email': real_email,
         }
-        _kwargs.update(kwargs)
-        _args = (recipient, subject, message)
+        kwargs.update(options)
+        args = (recipient, subject, message)
         if async:
-            return send_email.apply_async(args=_args, kwargs=_kwargs)
+            return send_email.apply_async(args=args, kwargs=kwargs)
         else:
-            return send_email(*_args, **_kwargs)
+            return send_email(*args, **kwargs)
 
     if white_list:
         if perm_setting:
