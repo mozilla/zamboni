@@ -230,11 +230,10 @@ class TestSendMail(test.TestCase):
     @mock.patch('amo.tasks.EmailMessage')
     def test_async_will_retry(self, backend):
         backend.side_effect = self.make_make_backend([True, True, False])
-        assert (send_mail('test subject',
+        assert send_mail('test subject',
                           'test body',
                           async=True,
-                          recipient_list=['somebody@mozilla.org']),
-                'asynchronous fails, then passes')
+                          recipient_list=['somebody@mozilla.org'])
 
     @mock.patch('amo.tasks.EmailMessage')
     def test_async_will_stop_retrying(self, backend):
