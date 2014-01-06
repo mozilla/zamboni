@@ -208,7 +208,7 @@ class TestSendMail(test.TestCase):
                   recipient_list=['b@example.com'], attachments=attachments)
         eq_(attachments, mail.outbox[0].attachments, 'Attachments not included')
 
-    def make_make_backend(self, error_order):
+    def make_backend_class(self, error_order):
         throw_error = iter(error_order)
         def make_backend(*args, **kwargs):
             if next(throw_error):
@@ -229,7 +229,7 @@ class TestSendMail(test.TestCase):
 
     @mock.patch('amo.tasks.EmailMessage')
     def test_async_will_retry(self, backend):
-        backend.side_effect = self.make_make_backend([True, True, False])
+        backend.side_effect = self.make_backend_class([True, True, False])
         with self.assertRaises(RuntimeError):
             send_mail('test subject',
                       'test body',
@@ -241,7 +241,7 @@ class TestSendMail(test.TestCase):
 
     @mock.patch('amo.tasks.EmailMessage')
     def test_async_will_stop_retrying(self, backend):
-        backend.side_effect = self.make_make_backend([True, True])
+        backend.side_effect = self.make_backend_class([True, True])
         with self.assertRaises(RuntimeError):
             send_mail('test subject',
                       'test body',
