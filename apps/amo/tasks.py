@@ -43,10 +43,11 @@ def send_email(recipient, subject, message, from_email=None,
     except Exception as e:
         log.error('send_mail failed with error: %s' % e)
         if async:
-            send_email.retry(exc=e)
+            return send_email.retry(exc=e)
         elif not fail_silently:
             raise
-        return False
+        else:
+            return False
 
 @task
 def flush_front_end_cache_urls(urls, **kw):
