@@ -2,7 +2,6 @@ import datetime
 
 from django.conf import settings
 from django.core.mail import EmailMessage, EmailMultiAlternatives
-from amo.utils import get_email_backend
 
 import commonware.log
 import phpserialize
@@ -13,6 +12,7 @@ import amo
 from abuse.models import AbuseReport
 from addons.models import Addon
 from amo.decorators import set_task_user
+from amo.utils import get_email_backend
 from applications.models import Application, AppVersion
 from bandwagon.models import Collection
 from devhub.models import ActivityLog, AppLog, LegacyAddonLog
