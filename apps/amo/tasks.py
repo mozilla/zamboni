@@ -25,7 +25,7 @@ from stats.models import Contribution
 log = commonware.log.getLogger('z.task')
 
 
-@task(default_retry_delay=15)
+@task
 def send_email(recipient, subject, message, from_email=None,
                html_message=None, attachments=None, real_email=False,
                cc=None, headers=None, fail_silently=False, async=False,
