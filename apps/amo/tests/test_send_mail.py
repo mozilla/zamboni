@@ -238,9 +238,8 @@ class TestSendMail(test.TestCase):
     @mock.patch('amo.tasks.EmailMessage')
     def test_async_will_stop_retrying(self, backend):
         backend.side_effect = self.make_make_backend([True, True, True, True])
-        self.assertRaises(RuntimeError,
-                          send_mail,
-                          'test subject',
-                          'test body',
-                          async=True,
-                          recipient_list=['somebody@mozilla.org'])
+        with self.assertRaises(RuntimeError):
+            send_mail('test subject',
+                      'test body',
+                      async=True,
+                      recipient_list=['somebody@mozilla.org'])
