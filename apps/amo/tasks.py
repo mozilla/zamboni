@@ -29,7 +29,7 @@ log = commonware.log.getLogger('z.task')
 def send_email(recipient, subject, message, from_email=None,
                html_message=None, attachments=None, real_email=False,
                cc=None, headers=None, fail_silently=False, async=False,
-               **kwargs):
+               max_retries=None, **kwargs):
     backend = EmailMultiAlternatives if html_message else EmailMessage
     connection = get_email_backend(real_email)
     result = backend(subject, message,
@@ -43,7 +43,7 @@ def send_email(recipient, subject, message, from_email=None,
     except Exception as e:
         log.error('send_mail failed with error: %s' % e)
         if async:
-            return send_email.retry(exc=e)
+            return send_email.retry(exc=e, max_retries=max_retries)
         elif not fail_silently:
             raise
         else:

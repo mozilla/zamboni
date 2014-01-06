@@ -149,7 +149,8 @@ def paginate(request, queryset, per_page=20, count=None):
 def send_mail(subject, message, from_email=None, recipient_list=None,
               fail_silently=False, use_blacklist=True, perm_setting=None,
               manage_url=None, headers=None, cc=None, real_email=False,
-              html_message=None, attachments=None, async=False):
+              html_message=None, attachments=None, async=False,
+              max_retries=None):
     """
     A wrapper around django.core.mail.EmailMessage.
 
@@ -209,6 +210,7 @@ def send_mail(subject, message, from_email=None, recipient_list=None,
             'from_email': from_email,
             'headers': headers,
             'html_message': html_message,
+            'max_retries': max_retries,
             'real_email': real_email,
         }
         kwargs.update(options)
