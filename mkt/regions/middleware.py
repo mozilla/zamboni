@@ -18,12 +18,12 @@ class RegionMiddleware(object):
         for name, region in mkt.regions.REGIONS_CHOICES:
             if ip_reg == name:
                 return region.slug
-        return mkt.regions.REST_OF_WORLD.slug
+        return mkt.regions.RESTOFWORLD.slug
 
     def process_request(self, request):
         regions = mkt.regions.REGIONS_DICT
 
-        reg = restofworld = mkt.regions.REST_OF_WORLD.slug
+        reg = restofworld = mkt.regions.RESTOFWORLD.slug
         stored_reg = ''
 
         if not getattr(request, 'API', False):
@@ -51,7 +51,7 @@ class RegionMiddleware(object):
                             reg = region.slug
                             break
                 # All else failed, try to match against our forced Language.
-                if reg == mkt.regions.REST_OF_WORLD.slug:
+                if reg == mkt.regions.RESTOFWORLD.slug:
                     # Try to find a suitable region.
                     for name, region in choices:
                         if region.default_language == request.LANG:
@@ -62,7 +62,7 @@ class RegionMiddleware(object):
                 if (reg == 'us' and a_l is not None
                     and not a_l.startswith('en')):
                     # Let us default to restofworld if it's not English.
-                    reg = mkt.regions.REST_OF_WORLD.slug
+                    reg = mkt.regions.RESTOFWORLD.slug
             else:
                 statsd.incr('z.regions.middleware.source.geoip')
 

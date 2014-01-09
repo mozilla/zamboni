@@ -590,7 +590,7 @@ class Webapp(Addon):
         by the developer.
         """
 
-        user_region = getattr(request, 'REGION', mkt.regions.REST_OF_WORLD)
+        user_region = getattr(request, 'REGION', mkt.regions.RESTOFWORLD)
 
         # See if it's a game without a content rating.
         for region in mkt.regions.ALL_REGIONS_WITH_CONTENT_RATINGS():
@@ -730,7 +730,7 @@ class Webapp(Addon):
              <class 'mkt.constants.regions.CA'>,
              <class 'mkt.constants.regions.UK'>,
              <class 'mkt.constants.regions.US'>,
-             <class 'mkt.constants.regions.REST_OF_WORLD'>]
+             <class 'mkt.constants.regions.RESTOFWORLD'>]
         """
         _regions = map(mkt.regions.REGIONS_CHOICES_ID_DICT.get,
                        self.get_region_ids(restofworld=True))

@@ -82,7 +82,7 @@ class SearchView(CORSMixin, MarketplaceView, GenericAPIView):
                 raise ParseError(json.dumps({'error_message':
                                              {'region': ['Invalid region.']}}))
 
-        return getattr(request, 'REGION', mkt.regions.REST_OF_WORLD)
+        return getattr(request, 'REGION', mkt.regions.RESTOFWORLD)
 
     def search(self, request):
         form_data = self.get_search_data(request, ApiSearchForm)

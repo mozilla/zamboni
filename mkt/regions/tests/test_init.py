@@ -7,8 +7,8 @@ from mkt.regions import get_region, get_region_id, set_region
 
 @mock.patch('mkt.regions._local', None)
 def test_get_region_empty():
-    eq_(get_region(), regions.REST_OF_WORLD.slug)
-    eq_(get_region_id(), regions.REST_OF_WORLD.id)
+    eq_(get_region(), regions.RESTOFWORLD.slug)
+    eq_(get_region_id(), regions.RESTOFWORLD.id)
 
 
 @mock.patch('mkt.regions._local')

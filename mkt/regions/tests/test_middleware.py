@@ -46,12 +46,12 @@ class TestRegionMiddleware(amo.tests.TestCase):
         for region in ('', 'BR', '<script>alert("ballin")</script>'):
             self.client.get('/api/v1/apps/?region=%s' % region,
                             HTTP_ACCEPT_LANGUAGE='fr')
-            set_region.assert_called_with(mkt.regions.REST_OF_WORLD.slug)
+            set_region.assert_called_with(mkt.regions.RESTOFWORLD.slug)
 
     @mock.patch('mkt.regions.middleware.RegionMiddleware.region_from_request')
     @mock.patch('mkt.regions.set_region')
     def test_accept_language(self, set_region, mock_rfr):
-        mock_rfr.return_value = mkt.regions.REST_OF_WORLD.slug
+        mock_rfr.return_value = mkt.regions.RESTOFWORLD.slug
         locales = [
             ('', 'restofworld'),
             ('de', 'de'),

@@ -33,7 +33,7 @@ class GeoIP:
         self.timeout = float(getattr(settings, 'GEOIP_DEFAULT_TIMEOUT', .2))
         self.url = getattr(settings, 'GEOIP_URL', '')
         self.default_val = getattr(settings, 'GEOIP_DEFAULT_VAL',
-                                   regions.REST_OF_WORLD.slug).lower()
+                                   regions.RESTOFWORLD.slug).lower()
 
     def lookup(self, address):
         """Resolve an IP address to a block of geo information.

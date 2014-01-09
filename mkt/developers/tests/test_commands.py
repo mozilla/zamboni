@@ -42,7 +42,7 @@ class TestMigrateFreeAppsWithoutWorldAER(amo.tests.TestCase):
     def test_migration_of_free_apps_without_world_aer(self):
         eq_(self.webapp.enable_new_regions, False)
         eq_(self.webapp.addonexcludedregion.filter(
-            region=mkt.regions.REST_OF_WORLD.id).count(), 0)
+            region=mkt.regions.RESTOFWORLD.id).count(), 0)
         migrate_free_apps_without_worldwide_aer.Command().handle()
         eq_(Webapp.objects.no_cache().get(pk=337141).enable_new_regions, True)
 
@@ -54,21 +54,21 @@ class TestMigrateFreeAppsWithoutWorldAER(amo.tests.TestCase):
         self.webapp.update(premium_type=amo.ADDON_PREMIUM)
         eq_(self.webapp.enable_new_regions, False)
         eq_(self.webapp.addonexcludedregion.filter(
-            region=mkt.regions.REST_OF_WORLD.id).count(), 0)
+            region=mkt.regions.RESTOFWORLD.id).count(), 0)
         migrate_free_apps_without_worldwide_aer.Command().handle()
         eq_(Webapp.objects.no_cache().get(pk=337141).enable_new_regions, False)
 
     def test_no_migration_of_free_apps_with_world_aer(self):
         eq_(self.webapp.enable_new_regions, False)
         self.webapp.addonexcludedregion.create(
-                region=mkt.regions.REST_OF_WORLD.id)
+                region=mkt.regions.RESTOFWORLD.id)
         migrate_free_apps_without_worldwide_aer.Command().handle()
         eq_(Webapp.objects.no_cache().get(pk=337141).enable_new_regions, False)
 
     def test_no_migration_of_free_apps_with_world_aer_already_enabled(self):
         self.webapp.update(enable_new_regions=True)
         self.webapp.addonexcludedregion.create(
-                region=mkt.regions.REST_OF_WORLD.id)
+                region=mkt.regions.RESTOFWORLD.id)
         migrate_free_apps_without_worldwide_aer.Command().handle()
         eq_(Webapp.objects.no_cache().get(pk=337141).enable_new_regions, True)
 
