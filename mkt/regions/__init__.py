@@ -1,6 +1,6 @@
 from threading import local
 
-from mkt.constants.regions import RESTOFWORLD, REGIONS_DICT
+from mkt.constants.regions import *
 
 
 _local = local()
