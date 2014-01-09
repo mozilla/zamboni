@@ -3,7 +3,7 @@ import logging
 from django.core.management.base import NoArgsCommand
 
 import amo
-from mkt.constants.regions import WORLDWIDE
+from mkt.constants.regions import REST_OF_WORLD
 
 log = logging.getLogger('z.task')
 
@@ -16,7 +16,7 @@ class Command(NoArgsCommand):
         from mkt.webapps.models import AddonExcludedRegion as AER, Webapp
 
         # First exclude apps that have opted out of enabling new regions.
-        excludes = (AER.objects.filter(region=WORLDWIDE.id)
+        excludes = (AER.objects.filter(region=REST_OF_WORLD.id)
                                .values_list('addon', flat=True))
 
         qs = (Webapp.objects.filter(premium_type=amo.ADDON_FREE)

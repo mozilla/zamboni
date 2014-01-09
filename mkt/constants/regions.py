@@ -51,7 +51,7 @@ class REGION(object):
     special = False
 
 
-class WORLDWIDE(REGION):
+class REST_OF_WORLD(REGION):
     id = 1
     name = _lazy(u'Worldwide')
     slug = 'worldwide'
@@ -246,7 +246,7 @@ class CL(REGION):
 
 # Create a list of tuples like so (in alphabetical order):
 #
-#     [('worldwide', <class 'mkt.constants.regions.WORLDWIDE'>),
+#     [('worldwide', <class 'mkt.constants.regions.REST_OF_WORLD'>),
 #      ('brazil', <class 'mkt.constants.regions.BR'>),
 #      ('usa', <class 'mkt.constants.regions.US'>)]
 #
@@ -254,7 +254,7 @@ class CL(REGION):
 DEFINED = sorted(inspect.getmembers(sys.modules[__name__], inspect.isclass),
                  key=lambda x: getattr(x, 'slug', None))
 REGIONS_CHOICES = (
-    [('worldwide', WORLDWIDE)] +
+    [('worldwide', REST_OF_WORLD)] +
     sorted([(v.slug, v) for k, v in DEFINED if v.id and v.weight > -1],
            key=lambda x: x[1].weight, reverse=True)
 )
@@ -262,13 +262,13 @@ REGIONS_CHOICES = (
 BY_SLUG = sorted([v for k, v in DEFINED if v.id and v.weight > -1],
                  key=lambda v: v.slug)
 
-REGIONS_CHOICES_SLUG = ([('worldwide', WORLDWIDE)] +
+REGIONS_CHOICES_SLUG = ([('worldwide', REST_OF_WORLD)] +
                         [(v.slug, v) for v in BY_SLUG])
-REGIONS_CHOICES_ID = ([(WORLDWIDE.id, WORLDWIDE)] +
+REGIONS_CHOICES_ID = ([(REST_OF_WORLD.id, REST_OF_WORLD)] +
                       [(v.id, v) for v in BY_SLUG])
 # Worldwide last here so we can display it after all the other regions.
 REGIONS_CHOICES_NAME = ([(v.id, v.name) for v in BY_SLUG] +
-                        [(WORLDWIDE.id, WORLDWIDE.name)])
+                        [(REST_OF_WORLD.id, REST_OF_WORLD.name)])
 
 REGIONS_DICT = dict(REGIONS_CHOICES)
 REGIONS_CHOICES_ID_DICT = dict(REGIONS_CHOICES_ID)

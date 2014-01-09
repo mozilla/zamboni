@@ -44,7 +44,7 @@ class BaseTestCollectionMembershipField(object):
 
     def get_request(self, query_string):
         request = RequestFactory().get('/', query_string)
-        request.REGION = mkt.regions.WORLDWIDE
+        request.REGION = mkt.regions.REST_OF_WORLD
         request.API = True
         return request
 

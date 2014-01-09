@@ -20,7 +20,7 @@ from constants.payments import (CARRIER_CHOICES, PAYMENT_METHOD_ALL,
                                 PAYMENT_METHOD_CHOICES, PROVIDER_BANGO,
                                 PROVIDER_CHOICES)
 from mkt.constants import apps
-from mkt.constants.regions import WORLDWIDE, REGIONS_CHOICES_ID_DICT as RID
+from mkt.constants.regions import REST_OF_WORLD, REGIONS_CHOICES_ID_DICT as RID
 from stats.models import Contribution
 from users.models import UserProfile
 
@@ -98,7 +98,7 @@ class Price(amo.models.ModelBase):
         :param optional region: an int for the region. Defaults to worldwide.
         :param optional provider: an int for the provider. Defaults to bango.
         """
-        region = region or WORLDWIDE.id
+        region = region or REST_OF_WORLD.id
         provider = provider or PROVIDER_BANGO
         if not hasattr(self, '_currencies'):
             Price.transformer([])

@@ -78,7 +78,7 @@ class TestGetRegion(TestCase):
         eq_(self.region_for('None'), None)
 
         # Test string values (should return region with that slug).
-        eq_(self.region_for('worldwide'), regions.WORLDWIDE)
+        eq_(self.region_for('worldwide'), regions.REST_OF_WORLD)
         eq_(self.region_for('us'), regions.US)
 
         # Test fallback to request.REGION (should return GeoIP region if region
@@ -89,7 +89,7 @@ class TestGetRegion(TestCase):
         # Test fallback to worldwide (e.g. if GeoIP fails).
         with patch('mkt.regions.middleware.RegionMiddleware.'
                    'process_request') as mock_process_request:
-            eq_(self.region_for(None), regions.WORLDWIDE)
+            eq_(self.region_for(None), regions.REST_OF_WORLD)
             ok_(mock_process_request.called)
 
         # Test invalid value (should raise exception).

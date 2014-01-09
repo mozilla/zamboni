@@ -1,13 +1,13 @@
 from threading import local
 
-from mkt.constants.regions import *
+from mkt.constants.regions import REST_OF_WORLD, REGIONS_DICT
 
 
 _local = local()
 
 
 def get_region():
-    return getattr(_local, 'region', WORLDWIDE.slug)
+    return getattr(_local, 'region', REST_OF_WORLD.slug)
 
 
 def get_region_id():
