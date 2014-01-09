@@ -136,7 +136,7 @@ App
                 {
                     "adolescent": true,
                     "mcc": null,
-                    "name": "Worldwide",
+                    "name": "Rest of World",
                     "slug": "restofworld"
                 }
             ],

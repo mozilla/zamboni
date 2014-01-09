@@ -53,7 +53,7 @@ class REGION(object):
 
 class RESTOFWORLD(REGION):
     id = 1
-    name = _lazy(u'Worldwide')
+    name = _lazy(u'Rest of World')
     slug = 'restofworld'
     weight = -1
 
@@ -266,7 +266,7 @@ REGIONS_CHOICES_SLUG = ([('restofworld', RESTOFWORLD)] +
                         [(v.slug, v) for v in BY_SLUG])
 REGIONS_CHOICES_ID = ([(RESTOFWORLD.id, RESTOFWORLD)] +
                       [(v.id, v) for v in BY_SLUG])
-# Worldwide last here so we can display it after all the other regions.
+# Rest of World last here so we can display it after all the other regions.
 REGIONS_CHOICES_NAME = ([(v.id, v.name) for v in BY_SLUG] +
                         [(RESTOFWORLD.id, RESTOFWORLD.name)])
 
