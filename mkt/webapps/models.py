@@ -630,7 +630,7 @@ class Webapp(Addon):
         price for the app.
 
         :param optional carrier: an int for the carrier.
-        :param optional region: an int for the region. Defaults to worldwide.
+        :param optional region: an int for the region. Defaults to restofworld.
         :param optional provider: an int for the provider. Defaults to bango.
         """
         if self.has_premium() and self.premium.price:
@@ -643,7 +643,7 @@ class Webapp(Addon):
         their is no price for the app.
 
         :param optional carrier: an int for the carrier.
-        :param optional region: an int for the region. Defaults to worldwide.
+        :param optional region: an int for the region. Defaults to restofworld.
         :param optional provider: an int for the provider. Defaults to bango.
         """
         if self.has_premium() and self.premium.price:
@@ -676,14 +676,14 @@ class Webapp(Addon):
         except IndexError:
             pass
 
-    def get_region_ids(self, worldwide=False, excluded=None):
+    def get_region_ids(self, restofworld=False, excluded=None):
         """
         Return IDs of regions in which this app is listed.
 
         If `excluded` is provided we'll use that instead of doing our own
         excluded lookup.
         """
-        if worldwide:
+        if restofworld:
             all_ids = mkt.regions.ALL_REGION_IDS
         else:
             all_ids = mkt.regions.REGION_IDS
@@ -733,13 +733,13 @@ class Webapp(Addon):
              <class 'mkt.constants.regions.REST_OF_WORLD'>]
         """
         _regions = map(mkt.regions.REGIONS_CHOICES_ID_DICT.get,
-                       self.get_region_ids(worldwide=True))
+                       self.get_region_ids(restofworld=True))
         return sorted(_regions, key=lambda x: x.slug)
 
     def listed_in(self, region=None, category=None):
         listed = []
         if region:
-            listed.append(region.id in self.get_region_ids(worldwide=True))
+            listed.append(region.id in self.get_region_ids(restofworld=True))
         if category:
             if isinstance(category, basestring):
                 filters = {'slug': category}

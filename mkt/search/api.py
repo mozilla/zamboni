@@ -63,7 +63,7 @@ class SearchView(CORSMixin, MarketplaceView, GenericAPIView):
         3. If request.REGION is set, return it. (If the GET param `region` is
            either not set or set and empty, RegionMiddleware will attempt to
            determine the region via IP address).
-        4. Return the worldwide region.
+        4. Return the restofworld region.
         """
         region = request.GET.get('region')
         if region and region == 'None':

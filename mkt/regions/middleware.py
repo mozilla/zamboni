@@ -23,12 +23,12 @@ class RegionMiddleware(object):
     def process_request(self, request):
         regions = mkt.regions.REGIONS_DICT
 
-        reg = worldwide = mkt.regions.REST_OF_WORLD.slug
+        reg = restofworld = mkt.regions.REST_OF_WORLD.slug
         stored_reg = ''
 
         if not getattr(request, 'API', False):
-            request.REGION = regions[worldwide]
-            mkt.regions.set_region(worldwide)
+            request.REGION = regions[restofworld]
+            mkt.regions.set_region(restofworld)
             return
 
         # ?region= -> geoip -> lang
@@ -39,7 +39,7 @@ class RegionMiddleware(object):
         else:
             reg = self.region_from_request(request)
             # If the above fails, let's try `Accept-Language`.
-            if reg == worldwide:
+            if reg == restofworld:
                 statsd.incr('z.regions.middleware.source.accept-lang')
                 if request.LANG == settings.LANGUAGE_CODE:
                     choices = mkt.regions.REGIONS_CHOICES[1:]
@@ -61,7 +61,7 @@ class RegionMiddleware(object):
                 a_l = request.META.get('HTTP_ACCEPT_LANGUAGE')
                 if (reg == 'us' and a_l is not None
                     and not a_l.startswith('en')):
-                    # Let us default to worldwide if it's not English.
+                    # Let us default to restofworld if it's not English.
                     reg = mkt.regions.REST_OF_WORLD.slug
             else:
                 statsd.incr('z.regions.middleware.source.geoip')

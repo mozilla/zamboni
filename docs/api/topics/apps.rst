@@ -137,7 +137,7 @@ App
                     "adolescent": true,
                     "mcc": null,
                     "name": "Worldwide",
-                    "slug": "worldwide"
+                    "slug": "restofworld"
                 }
             ],
             "release_notes": null,
