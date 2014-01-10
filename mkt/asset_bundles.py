@@ -171,6 +171,8 @@ JS = {
         'js/devreg/apps.js',
         'js/devreg/test-install.js',
 
+        'js/devreg/tracking_init.js',
+
         # IARC.
         'js/devreg/content_ratings.js',
 
