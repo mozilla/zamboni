@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2014-01-08 09:42-0700\n"
-"PO-Revision-Date: 2013-12-07 19:48-5000\n"
+"PO-Revision-Date: 2014-01-12 18:28-5000\n"
 "Last-Translator: Kohei Yoshino <kohei.yoshino@gmail.com>\n"
 "Language-Team: Japanese\n"
 "Language: ja\n"
@@ -504,7 +504,7 @@ msgstr "エディタのコメントがあります"
 
 #: media/js/devreg/reviewers/reviewers.js:114
 msgid "Premium App"
-msgstr "プレミアム版アプリ"
+msgstr "有料アプリ"
 
 #: media/js/devreg/reviewers/reviewers.js:117
 msgid "Escalated"
@@ -786,7 +786,7 @@ msgstr "依存関係"
 
 #: media/js/impala/stats/csv_keys.js:65 media/js/impala/stats/csv_keys.js:66
 msgid "Upsell"
-msgstr "プレミアム版"
+msgstr "有料版"
 
 #: media/js/impala/stats/csv_keys.js:68
 msgid "Sharing"
