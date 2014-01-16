@@ -125,4 +125,8 @@ class ContentRatingsPingback(CORSMixin, SlugOrIdMixin, CreateAPIView):
                 log.info('Reasons for app:%s incompleteness after IARC '
                          'pingback: %s' % (app.id, app.completion_errors()))
 
+            # Call SET_STOREFRONT_DATA. If the app is approved already we'll
+            # need to let IARC know.
+            app.set_iarc_storefront_data()
+
         return Response('ok')
