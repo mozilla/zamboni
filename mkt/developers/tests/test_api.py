@@ -190,8 +190,10 @@ class TestContentRatingPingback(RestOAuth):
                              content_type='application/x-www-form-urlencoded')
         eq_(res.status_code, 415)
 
+    @mock.patch('mkt.webapps.models.Webapp.set_iarc_storefront_data')
     @mock.patch('mkt.webapps.models.Webapp.details_complete')
-    def test_post_content_ratings_pingback(self, details_mock):
+    def test_post_content_ratings_pingback(self, details_mock,
+                                           storefront_mock):
         details_mock.return_value = True
         eq_(self.app.status, amo.STATUS_NULL)
 
@@ -232,8 +234,26 @@ class TestContentRatingPingback(RestOAuth):
 
         eq_(app.status, amo.STATUS_PENDING)
 
+        assert not storefront_mock.called
+
     @override_settings(SECRET_KEY='foo')
     def test_token_mismatch(self):
         res = self.anon.post(self.url, data=json.dumps(self.data))
         eq_(res.status_code, 400)
         eq_(json.loads(res.content)['detail'], 'Token mismatch')
+
+    @mock.patch('mkt.webapps.models.Webapp.set_iarc_storefront_data')
+    def test_storefront_called_for_approved(self, storefront_mock):
+        self.app.update(status=amo.STATUS_PUBLIC)
+        res = self.anon.post(self.url, data=json.dumps(self.data))
+        eq_(res.status_code, 200)
+
+        assert storefront_mock.called
+
+    @mock.patch('mkt.webapps.models.Webapp.set_iarc_storefront_data')
+    def test_storefront_called_for_public_waiting(self, storefront_mock):
+        self.app.update(status=amo.STATUS_PUBLIC_WAITING)
+        res = self.anon.post(self.url, data=json.dumps(self.data))
+        eq_(res.status_code, 200)
+
+        assert storefront_mock.called

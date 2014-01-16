@@ -124,5 +124,9 @@ class ContentRatingsPingback(CORSMixin, SlugOrIdMixin, CreateAPIView):
             elif app.has_incomplete_status():
                 log.info('Reasons for app:%s incompleteness after IARC '
                          'pingback: %s' % (app.id, app.completion_errors()))
+            elif app.is_public() or app.is_public_waiting():
+                # App is already approved but owner got a new rating, we should
+                # call SET_STOREFRONT_DATA again to let IARC know.
+                app.set_iarc_storefront_data()
 
         return Response('ok')
