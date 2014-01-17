@@ -7,6 +7,7 @@ import amo.tests
 from mkt.collections.constants import COLLECTIONS_TYPE_BASIC
 from mkt.collections.models import Collection
 from mkt.feed.serializers import FeedItemSerializer
+from mkt.regions import RESTOFWORLD
 
 
 class CollectionFeedMixin(object):
@@ -47,4 +48,4 @@ class TestFeedItemSerializer(CollectionFeedMixin, amo.tests.TestCase):
         }
         serializer = FeedItemSerializer(data=data)
         assert serializer.is_valid()
-        assert serializer.object.region == 1
+        assert serializer.object.region == RESTOFWORLD.id
