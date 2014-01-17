@@ -3,7 +3,7 @@ from nose.tools import ok_
 from mkt.api.tests.test_oauth import BaseOAuth
 from mkt.constants import APP_FEATURES
 from mkt.site.fixtures import fixture
-from mkt.webapps.api import AppFeaturesSerializer
+from mkt.webapps.api import AppFeaturesSerializer, AppSerializer
 from mkt.webapps.models import Webapp
 from test_utils import RequestFactory
 
