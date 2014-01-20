@@ -141,8 +141,8 @@ class Translation(amo.models.ModelBase):
         return trans
 
 
-class PurifiedTranslation(Translation):
-    """Run the string through bleach to get a safe, linkified version."""
+class CleanedTranslation(Translation):
+    """Run the string through bleach to get a safe version."""
 
     class Meta:
         proxy = True
@@ -157,18 +157,32 @@ class PurifiedTranslation(Translation):
 
     def clean(self):
         from amo.utils import clean_nl
-        super(PurifiedTranslation, self).clean()
+        super(CleanedTranslation, self).clean()
         try:
-            cleaned = bleach.clean(self.localized_string)
+            cleaned = self.clean_localised_string()
+            self.localized_string_clean = clean_nl(cleaned).strip()
         except Exception as e:
             log.error('Failed to clean %s: %r' % (self.localized_string, e),
                       exc_info=sys.exc_info())
-            cleaned = ''
-        linkified = urlresolvers.linkify_with_outgoing(cleaned)
-        self.localized_string_clean = clean_nl(linkified).strip()
+            self.localized_string_clean = ''
+
+    def clean_localised_string(self):
+        return bleach.clean(self.localized_string, tags=[])
+
+
+class PurifiedTranslation(CleanedTranslation):
+    """Run the string through bleach to get a safe, linkified version."""
+
+    class Meta:
+        proxy = True
 
     def __truncate__(self, length, killwords, end):
         return utils.truncate(unicode(self), length, killwords, end)
+
+    def clean_localised_string(self):
+        cleaned = super(PurifiedTranslation, self).clean()
+        self.localized_string_clean = urlresolvers.linkify_with_outgoing(
+            cleaned)
 
 
 class LinkifiedTranslation(PurifiedTranslation):
