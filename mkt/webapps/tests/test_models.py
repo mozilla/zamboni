@@ -1600,6 +1600,15 @@ class TestUpdateStatus(amo.tests.TestCase):
         app.update_status()
         eq_(app.status, amo.STATUS_BLOCKED)
 
+    @mock.patch('mkt.webapps.models.Webapp.update')
+    def test_from_version(self, update_mock):
+        app = amo.tests.app_factory(status=amo.STATUS_REJECTED,
+                                    file_kw=dict(status=amo.STATUS_DISABLED))
+        amo.tests.version_factory(addon=app,
+                                  file_kw=dict(status=amo.STATUS_PENDING))
+        app.update_status(from_version=True)
+        ok_(not app.status == amo.STATUS_PENDING)
+
 
 class TestInstalled(amo.tests.TestCase):
 

@@ -945,7 +945,7 @@ class Addon(amo.models.OnChangeMixin, amo.models.ModelBase):
                 split_id.group(2) or 0, self.id, size,
                 int(time.mktime(self.modified.timetuple())))
 
-    def update_status(self, using=None):
+    def update_status(self, using=None, **kwargs):
         if (self.status in [amo.STATUS_NULL, amo.STATUS_DELETED]
             or self.is_disabled or self.is_persona() or self.is_webapp()):
             return
@@ -1009,7 +1009,7 @@ class Addon(amo.models.OnChangeMixin, amo.models.ModelBase):
         q = sorted(q, key=lambda u: (u.addon_id, u.position))
         for addon_id, users in itertools.groupby(q, key=lambda u: u.addon_id):
             addon_dict[addon_id].listed_authors = list(users)
-        # FIXME: set listed_authors to empty list on addons without listed 
+        # FIXME: set listed_authors to empty list on addons without listed
         # authors.
 
     @staticmethod

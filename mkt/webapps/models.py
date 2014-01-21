@@ -547,7 +547,13 @@ class Webapp(Addon):
         """When the submission process is done, update status accordingly."""
         self.update(status=amo.WEBAPPS_UNREVIEWED_STATUS)
 
-    def update_status(self, using=None):
+    def update_status(self, from_version=False, **kwargs):
+        """
+        from_version -- being called from Version.models.update_status.
+                        checked below to prevent recursion where the Verison
+                        and Webapp are both calling update_status on each other
+                        through signals.
+        """
         if (self.is_deleted or self.is_disabled or
             self.status == amo.STATUS_BLOCKED):
             return
@@ -577,8 +583,8 @@ class Webapp(Addon):
         )
         has_pending = (
             self.versions.filter(files__status=amo.STATUS_PENDING).exists())
-        # Check for self.is_pending() first to prevent possible recursion.
-        if not has_public and has_pending and not self.is_pending():
+        if (not from_version and not has_public and has_pending and
+            not self.is_pending()):
             self.update(status=amo.STATUS_PENDING)
             _log('has pending but no public files')
             return
