@@ -151,7 +151,7 @@ class CollectionForm(ModelForm):
 
         if len(sanitized_description) < len(description):
             raise forms.ValidationError(
-                _('Please ensure the description does not contain any links'))
+                _('Please ensure the description does not contain any links.'))
 
         return description
 
