@@ -21,7 +21,7 @@ from mkt.api.authorization import (AnyOf, AllowOwner, AllowRelatedAppOwner,
                                    ByHttpMethod, GroupPermission)
 from mkt.api.base import CORSMixin, MarketplaceView
 from mkt.ratings.serializers import RatingFlagSerializer, RatingSerializer
-from mkt.regions import REGIONS_DICT, get_region_object
+from mkt.regions import REGIONS_DICT, get_region
 from mkt.webapps.models import Webapp
 
 
@@ -105,7 +105,7 @@ class RatingViewSet(CORSMixin, MarketplaceView, ModelViewSet):
             app = Webapp.objects.by_identifier(ident)
         except Webapp.DoesNotExist:
             raise Http404
-        current_region = get_region_object()
+        current_region = get_region()
         if ((not app.is_public()
              or not app.listed_in(region=current_region))
              and not check_addon_ownership(self.request, app)):
