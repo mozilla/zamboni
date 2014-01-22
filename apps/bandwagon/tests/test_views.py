@@ -1136,3 +1136,9 @@ class TestCollectionForm(amo.tests.TestCase):
         assert form.is_valid()
         form.save()
         assert update_mock.called
+
+    def test_link_in_description(self):
+        form = forms.CollectionForm(dict(
+            description="<a href='http://some-link.com'>Testing Link</a>"))
+
+        assert 'description' in form.errors

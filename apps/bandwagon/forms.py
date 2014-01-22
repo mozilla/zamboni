@@ -3,6 +3,7 @@ import os
 from django import forms
 from django.conf import settings
 from django.core.files.storage import default_storage as storage
+from django.template.defaultfilters import removetags
 
 import commonware.log
 from tower import ugettext as _, ugettext_lazy as _lazy
@@ -146,6 +147,12 @@ class CollectionForm(ModelForm):
 
     def clean_description(self):
         description = self.cleaned_data['description']
+        sanitized_description = removetags(description.lower(), 'a')
+
+        if len(sanitized_description) < len(description):
+            raise forms.ValidationError(
+                _('Please ensure the description does not contain any links'))
+
         return description
 
     def clean_slug(self):
