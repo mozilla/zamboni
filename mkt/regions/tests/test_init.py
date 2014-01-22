@@ -32,6 +32,13 @@ def test_set_region(local):
     eq_(get_region(), regions.SPAIN)
 
 
+def test_set_region_object():
+    set_region(regions.US)
+    eq_(get_region(), regions.US)
+    set_region(regions.SPAIN)
+    eq_(get_region(), regions.SPAIN)
+
+
 def test_set_region_bad_slug():
     set_region('foo')
     eq_(get_region(), regions.RESTOFWORLD)
