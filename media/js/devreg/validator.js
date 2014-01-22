@@ -462,7 +462,7 @@ function initValidator($doc) {
                     });
                     el.trigger('badresponse.validation');
                 },
-                complete: function (jqXHR, textStatus ) {
+                complete: function (jqXHR, textStatus) {
                     sections.removeClass('ajax-loading');
                 },
                 dataType: 'json'
