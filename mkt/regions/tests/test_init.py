@@ -20,9 +20,26 @@ def test_get_region_not_empty(local):
 
 
 @mock.patch('mkt.regions._local')
+def test_get_region_worldwide(local):
+    local.region = 'worldwide'
+    eq_(get_region(), regions.RESTOFWORLD.slug)
+
+
+@mock.patch('mkt.regions._local')
+def test_get_region_id_worldwide(local):
+    local.region = 'worldwide'
+    eq_(get_region_id(), regions.RESTOFWORLD.id)
+
+
+@mock.patch('mkt.regions._local')
 def test_set_region(local):
     local.region = 'us'
 
     eq_(get_region(), 'us')
     set_region('es')
     eq_(get_region(), 'es')
+
+
+def test_set_region_bad_slug():
+    set_region('foo')
+    eq_(get_region(), regions.RESTOFWORLD.slug)
