@@ -48,6 +48,11 @@ class TestRegionMiddleware(amo.tests.TestCase):
                             HTTP_ACCEPT_LANGUAGE='fr')
             set_region.assert_called_with(mkt.regions.RESTOFWORLD.slug)
 
+    @mock.patch('mkt.regions.set_region')
+    def test_handles_worldwide_as_restofworld(self, set_region):
+        self.client.get('/api/v1/apps/?region=worldwide')
+        set_region.assert_called_with(mkt.regions.RESTOFWORLD.slug)
+
     @mock.patch('mkt.regions.middleware.RegionMiddleware.region_from_request')
     @mock.patch('mkt.regions.set_region')
     def test_accept_language(self, set_region, mock_rfr):

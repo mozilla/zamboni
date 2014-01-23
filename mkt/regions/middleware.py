@@ -35,7 +35,7 @@ class RegionMiddleware(object):
         url_region = request.REQUEST.get('region')
         if url_region in regions:
             statsd.incr('z.regions.middleware.source.url')
-            reg = url_region
+            reg = regions[url_region].slug
         else:
             reg = self.region_from_request(request)
             # If the above fails, let's try `Accept-Language`.
