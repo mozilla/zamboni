@@ -34,26 +34,6 @@ def test_addons_form():
     eq_(f.is_valid(), True)
 
 
-def test_collections_form_bad_slug():
-    f = forms.CollectionForm(dict(slug=' ', listed=True, name='  '))
-    assert 'slug' in f.errors
-    assert 'name' in f.errors
-
-
-def test_collections_form_long_description():
-    f = forms.CollectionForm(dict(description='&*' * 200))
-    assert 'description' in f.errors
-
-
-def test_collections_form_unicode_slug():
-    u = Mock()
-    u.collections.filter.return_value.count.return_value = False
-    f = forms.CollectionForm(dict(slug=u'Ελλην', listed=True, name='  '),
-                             initial=dict(author=u))
-    assert 'name' in f.errors
-    assert 'slug' not in f.errors
-
-
 class HappyUnicodeClient(django.test.Client):
     """
     Django's test client runs urllib.unquote on the path you pass in.
@@ -1136,3 +1116,32 @@ class TestCollectionForm(amo.tests.TestCase):
         assert form.is_valid()
         form.save()
         assert update_mock.called
+
+    def test_valid_description(self):
+        form = forms.CollectionForm(dict(
+            description='This is a valid description!'))
+        assert 'description' not in form.errors
+
+    def test_link_in_description(self):
+        form = forms.CollectionForm(dict(
+            description='<a href="http://some-link.com">Testing Link</a>'))
+        assert 'description' in form.errors
+        eq_(form.errors['description'][0],
+            'Please ensure the description does not contain any links.')
+
+    def test_bad_slug(self):
+        form = forms.CollectionForm(dict(slug=' ', listed=True, name='  '))
+        assert 'slug' in form.errors
+        assert 'name' in form.errors
+
+    def test_long_description(self):
+        form = forms.CollectionForm(dict(description='&*' * 200))
+        assert 'description' in form.errors
+
+    def test_unicode_slug(self):
+        u = Mock()
+        u.collections.filter.return_value.count.return_value = False
+        form = forms.CollectionForm(dict(slug=u'Ελλην', listed=True, name='  '),
+                                    initial=dict(author=u))
+        assert 'name' in form.errors
+        assert 'slug' not in form.errors
