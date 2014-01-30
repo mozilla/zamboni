@@ -190,6 +190,16 @@ class TestViews(amo.tests.TestCase):
         assert '#p-mine' not in pq(r.content)('style').text(), (
             "'Collections I've Made' sidebar link shouldn't be highlighted.")
 
+    def test_description_no_link(self):
+        assert self.client.login(username='jbalogh@mozilla.com',
+                                 password='foo')
+        c = Collection.objects.get(slug='wut-slug')
+        c.description = '<a href="http://external/">link</a>'
+        c.save()
+        response = self.client.get('/en-US/firefox/collections/mine/')
+        self.assertContains(response,'&lt;a href=&#34;'
+                                     'http://external/&#34;&gt;link&lt;/a&gt;')
+
 
 class TestPrivacy(amo.tests.TestCase):
     fixtures = ['users/test_backends']

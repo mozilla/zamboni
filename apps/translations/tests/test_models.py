@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 from contextlib import nested
+import re
 
 import django
 from django.conf import settings
@@ -19,7 +20,8 @@ from testapp.models import TranslatedModel, UntranslatedModel, FancyModel
 from translations import widgets
 from translations.query import order_by_translation
 from translations.models import (LinkifiedTranslation, PurifiedTranslation,
-                                 Translation, TranslationSequence)
+                                 CleanedTranslation, Translation,
+                                 TranslationSequence)
 
 
 def ids(qs):
@@ -475,6 +477,53 @@ class TranslationMultiDbTests(TestCase):
                 eq_(len(connections['slave-2'].queries), 0)
 
 
+class CleanedTranslationTest(TestCase):
+
+    def test_output(self):
+        assert isinstance(CleanedTranslation().__html__(), unicode)
+
+    def test_raw_text(self):
+        s = u'   This is some text   '
+        x = CleanedTranslation(localized_string=s)
+        eq_(x.__html__(), 'This is some text')
+
+    def test_allowed_tags(self):
+        s = u'<b>bold text</b> or <code>code</code>'
+        x = CleanedTranslation(localized_string=s)
+        eq_(x.__html__(), '&lt;b&gt;bold text&lt;/b&gt; or '
+                          '&lt;code&gt;code&lt;/code&gt;')
+
+    def test_forbidden_tags(self):
+        s = u'<a href="http://somesite.out/page">link</a> out.'
+        x = CleanedTranslation(localized_string=s)
+        eq_(x.__html__(), '&lt;a href="http://somesite.out/page"&gt;'
+                          'link&lt;/a&gt; out.')
+
+
+class PurifiedTranslationTest(TestCase):
+
+    def test_allowed_tags(self):
+        s = u'<b>bold text</b> or <code>code</code>'
+        x = PurifiedTranslation(localized_string=s)
+        eq_(x.__html__(), '&lt;b&gt;bold text&lt;/b&gt; or '
+                          '&lt;code&gt;code&lt;/code&gt;')
+
+    def test_forbidden_tags(self):
+        s = u'<a href="http://somesite.out/page">link</a> out.'
+        x = PurifiedTranslation(localized_string=s)
+        eq_(x.__html__(), '&lt;a href="http://somesite.out/page"&gt;'
+                          'link&lt;/a&gt; out.')
+
+
+class LinkifiedTranslationTest(TestCase):
+
+    def test_allowed_tags(self):
+        s = u'<a href="http://somesite.out/page">link</a> out.'
+        x = LinkifiedTranslation(localized_string=s)
+        # TODO
+        assert re.match('<a href="http://outgoing\.mozilla\.org/v1/\w+http%3A//somesite\.out/page" rel="nofollow">link</a> out.', x.__html__())
+
+
 def test_translation_bool():
     t = lambda s: Translation(localized_string=s)
 
@@ -496,14 +545,6 @@ def test_widget_value_from_datadict():
     actual = widgets.TransMulti().value_from_datadict(data, [], 'f')
     expected = {'en-US': 'woo', 'de': 'herr', 'fr': None}
     eq_(actual, expected)
-
-
-def test_purified_translation_html():
-    """__html__() should return a string."""
-    s = u'<b>heyhey</b>'
-    x = PurifiedTranslation(localized_string=s)
-    assert isinstance(x.__html__(), unicode)
-    eq_(x.__html__(), s)
 
 
 def test_comparison_with_lazy():

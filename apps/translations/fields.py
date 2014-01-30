@@ -6,7 +6,8 @@ from django.utils import translation as translation_utils
 from django.utils.translation.trans_real import to_language
 
 from .hold import add_translation, make_key, save_translations
-from .models import Translation, PurifiedTranslation, LinkifiedTranslation
+from .models import (Translation, PurifiedTranslation, LinkifiedTranslation,
+                     CleanedTranslation)
 from .widgets import TransInput, TransTextarea
 
 
@@ -69,6 +70,10 @@ class TranslatedField(models.ForeignKey):
         # Skip ForeignKey.validate since that expects only one Translation when
         # doing .get(id=id)
         return models.Field.validate(self, value, model_instance)
+
+
+class CleanedField(TranslatedField):
+    to = CleanedTranslation
 
 
 class PurifiedField(TranslatedField):
