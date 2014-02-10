@@ -15,7 +15,7 @@ from mkt.api.tests.test_oauth import RestOAuth
 from mkt.fireplace.api import FireplaceAppSerializer
 from mkt.webapps.models import Webapp
 from mkt.site.fixtures import fixture
-from mkt.webapps.models import Installed
+from mkt.webapps.models import DetailsViewed, Installed
 
 
 # https://bugzilla.mozilla.org/show_bug.cgi?id=958608#c1 and #c2.
@@ -52,6 +52,26 @@ class TestAppDetail(BaseAPI):
         url = reverse('fireplace-app-list')
         self._allowed_verbs(self.url, ['get'])
         self._allowed_verbs(url, [])
+
+
+class TestTrackDetailsViewed(RestOAuth, BaseAPI):
+    fixtures = fixture('user_2519', 'webapp_337141')
+
+    def setUp(self):
+        super(TestTrackDetailsViewed, self).setUp()
+        self.url = reverse('fireplace-app-detail', kwargs={'pk': 337141})
+        self.user = UserProfile.objects.get(pk=2519)
+        self.webapp = Webapp.objects.get(pk=337141)
+
+    def test_adds_details_viewed(self):
+        previous_details_viewed_count = DetailsViewed.objects.count()
+        res = self.client.get(self.url)
+        eq_(DetailsViewed.objects.count(), previous_details_viewed_count + 1)
+
+    def test_details_viewed_proper_user_and_app(self):
+        res = self.client.get(self.url)
+        self.assertTrue(DetailsViewed.objects.filter(addon=self.webapp,
+                                                     user=self.user).exists())
 
 
 class TestFeaturedSearchView(ESTestCase):
