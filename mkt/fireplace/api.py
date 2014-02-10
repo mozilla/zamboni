@@ -1,8 +1,11 @@
 import json
 
 from django.http import HttpResponse
+from django.shortcuts import get_object_or_404
+from rest_framework import response, status
 from rest_framework.generics import RetrieveAPIView
 from rest_framework.permissions import AllowAny
+from rest_framework.views import APIView
 
 import amo
 
@@ -13,6 +16,7 @@ from mkt.api.authentication import (RestAnonymousAuthentication,
 from mkt.search.api import FeaturedSearchView as BaseFeaturedSearchView
 from mkt.search.serializers import SimpleESAppSerializer
 from mkt.webapps.api import SimpleAppSerializer, AppViewSet as BaseAppViewset
+from mkt.webapps.models import DetailsViewed, Webapp
 
 
 class FireplaceAppSerializer(SimpleAppSerializer):
@@ -65,3 +69,23 @@ class ConsumerInfoView(CORSMixin, RetrieveAPIView):
         # Return an HttpResponse directly to be as fast as possible.
         return HttpResponse(json.dumps(data),
                             content_type='application/json; charset=utf-8')
+
+
+class TrackAppDetailsView(CORSMixin, APIView):
+    authentication_classes = [RestOAuthAuthentication,
+                              RestSharedSecretAuthentication]
+    cors_allowed_methods = ('post',)
+    permission_classes = (AllowAny,)
+
+    def post(self, request, pk, *args, **kwargs):
+        app = get_object_or_404(Webapp, pk=pk)
+        user = getattr(self.request, 'amo_user', None)
+        status_code = status.HTTP_202_ACCEPTED
+
+        if user:
+            obj, created = DetailsViewed.objects.get_or_create(addon=app,
+                                                               user=user)
+            if created:
+                status_code = status.HTTP_201_CREATED
+
+        return response.Response(status=status_code)
