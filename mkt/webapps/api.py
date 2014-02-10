@@ -36,7 +36,7 @@ from mkt.submit.api import PreviewViewSet
 from mkt.submit.forms import mark_for_rereview
 from mkt.submit.serializers import PreviewSerializer, SimplePreviewSerializer
 from mkt.webapps.models import (AddonExcludedRegion, AppFeatures,
-                                get_excluded_in, Webapp)
+                                DetailsViewed, get_excluded_in, Webapp)
 from mkt.webapps.utils import filter_content_ratings_by_region
 
 
@@ -452,6 +452,11 @@ class AppViewSet(CORSMixin, SlugOrIdMixin, MarketplaceView,
             data['reason'] = 'Not available in your region.'
             raise HttpLegallyUnavailable(data)
         self.check_object_permissions(self.request, app)
+
+        user = getattr(self.request, 'amo_user', None)
+        if user:
+            DetailsViewed.objects.get_or_create(addon=app, user=user)
+
         return app
 
     def create(self, request, *args, **kwargs):
