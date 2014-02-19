@@ -359,7 +359,7 @@ class Webapp(Addon):
                 # Get latest version and return reviewer manifest URL.
                 version = self.latest_version
                 return absolutify(reverse('reviewers.mini_manifest',
-                                          args=[self.id, version.id]))
+                                          args=[self.app_slug, version.id]))
             elif self.current_version:
                 return absolutify(reverse('detail.manifest', args=[self.guid]))
             else:
@@ -598,6 +598,7 @@ class Webapp(Addon):
                               .exclude(id=self.id).distinct()
                               .filter(addonuser__listed=True,
                                       authors__in=self.listed_authors))
+
     def can_be_purchased(self):
         return self.is_premium() and self.status in amo.REVIEWED_STATUSES
 
