@@ -94,7 +94,7 @@ function initCharCount(parent) {
         }
     };
     $('.char-count', parent).each(function() {
-        var $this = $(this)
+        var $this = $(this);
         var $cc = $(this),
             $form = $(this).closest('form'),
             $el;
@@ -130,3 +130,46 @@ $(document).ajaxSuccess(function(event, xhr, ajaxSettings) {
         $(this).attr('target', '_blank');
     }
 });
+
+
+function baseurl(url) {
+    return url.split('?')[0];
+}
+
+
+function querystring(url) {
+    var qpos = url.indexOf('?');
+    if (qpos === -1) {
+        return {};
+    } else {
+        return z.getVars(url.substr(qpos + 1));
+    }
+}
+
+
+function urlencode(kwargs) {
+    if (typeof kwargs === 'string') {
+        return encodeURIComponent(kwargs);
+    }
+    var params = [];
+    if ('__keywords' in kwargs) {
+        delete kwargs.__keywords;
+    }
+    var keys = _.keys(kwargs).sort();
+    for (var i = 0; i < keys.length; i++) {
+        var key = keys[i];
+        var value = kwargs[key];
+        if (value === undefined) {
+            params.push(encodeURIComponent(key));
+        } else {
+            params.push(encodeURIComponent(key) + '=' +
+                        encodeURIComponent(value));
+        }
+    }
+    return params.join('&');
+}
+
+
+function urlparams(url, kwargs) {
+    return baseurl(url) + '?' + urlencode(_.defaults(kwargs, querystring(url)));
+}

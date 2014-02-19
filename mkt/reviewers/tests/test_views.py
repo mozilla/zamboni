@@ -1304,15 +1304,6 @@ class TestReviewApp(AppReviewerTest, AccessMixin, AttachmentManagementMixin,
         eq_(scores[0].score, amo.REVIEWED_SCORES[reviewed_type])
         eq_(scores[0].note_key, reviewed_type)
 
-    def test_xss(self):
-        data = {'action': 'comment',
-                'comments': '<script>alert("xss")</script>'}
-        data.update(self._attachment_management_form(num=0))
-        self.post(data)
-        res = self.client.get(self.url)
-        assert '<script>alert' not in res.content
-        assert '&lt;script&gt;alert' in res.content
-
     @mock.patch('mkt.webapps.models.Webapp.set_iarc_storefront_data')
     def test_pending_to_public_w_device_overrides(self, storefront_mock):
         AddonDeviceType.objects.create(addon=self.app,
@@ -2065,19 +2056,9 @@ class TestReviewApp(AppReviewerTest, AccessMixin, AttachmentManagementMixin,
     @override_settings(REVIEWER_ATTACHMENTS_PATH=ATTACHMENTS_DIR)
     @mock.patch('amo.utils.LocalFileStorage.save')
     def test_attachment(self, save_mock):
-        """ Test addition of 1 attachment """
+        """ Test addition of an attachment """
         self._attachment_post(1)
-        eq_(save_mock.call_args_list,
-            [mock.call(os.path.join(ATTACHMENTS_DIR, 'bacon.txt'), mock.ANY)])
-
-    @override_settings(REVIEWER_ATTACHMENTS_PATH=ATTACHMENTS_DIR)
-    @mock.patch('amo.utils.LocalFileStorage.save')
-    def test_multiple_attachments(self, save_mock):
-        """ Test addition of multiple attachments """
-        self._attachment_post(2)
-        eq_(save_mock.call_args_list,
-            [mock.call(os.path.join(ATTACHMENTS_DIR, 'bacon.txt'), mock.ANY),
-             mock.call(os.path.join(ATTACHMENTS_DIR, 'bacon.jpg'), mock.ANY)])
+        ok_(save_mock.called)
 
     @override_settings(REVIEWER_ATTACHMENTS_PATH=ATTACHMENTS_DIR)
     @mock.patch('amo.utils.LocalFileStorage.save')
@@ -2091,8 +2072,7 @@ class TestReviewApp(AppReviewerTest, AccessMixin, AttachmentManagementMixin,
             'Review attachment not added to email')
         for attachment in mail.outbox[0].attachments:
             self.assertNotEqual(len(attachment), 0, '0-length attachment')
-        eq_(save_mock.call_args_list,
-            [mock.call(os.path.join(ATTACHMENTS_DIR, 'bacon.txt'), mock.ANY)])
+        ok_(save_mock.called)
 
     @override_settings(REVIEWER_ATTACHMENTS_PATH=ATTACHMENTS_DIR)
     @mock.patch('amo.utils.LocalFileStorage.save')
@@ -2104,9 +2084,7 @@ class TestReviewApp(AppReviewerTest, AccessMixin, AttachmentManagementMixin,
         self.post(self._attachment_form_data(num=2, action='reject'))
         eq_(len(mail.outbox[0].attachments), 2,
             'Review attachments not added to email')
-        eq_(save_mock.call_args_list,
-            [mock.call(os.path.join(ATTACHMENTS_DIR, 'bacon.txt'), mock.ANY),
-             mock.call(os.path.join(ATTACHMENTS_DIR, 'bacon.jpg'), mock.ANY)])
+        ok_(save_mock.called)
 
     @override_settings(REVIEWER_ATTACHMENTS_PATH=ATTACHMENTS_DIR)
     @mock.patch('amo.utils.LocalFileStorage.save')
@@ -2119,8 +2097,7 @@ class TestReviewApp(AppReviewerTest, AccessMixin, AttachmentManagementMixin,
         self.post(self._attachment_form_data(num=1, action='escalate'))
         eq_(len(mail.outbox[0].attachments), 1,
             'Review attachment not added to email')
-        eq_(save_mock.call_args_list,
-            [mock.call(os.path.join(ATTACHMENTS_DIR, 'bacon.txt'), mock.ANY)])
+        ok_(save_mock.called)
 
     @override_settings(REVIEWER_ATTACHMENTS_PATH=ATTACHMENTS_DIR)
     @mock.patch('amo.utils.LocalFileStorage.save')
@@ -2132,8 +2109,7 @@ class TestReviewApp(AppReviewerTest, AccessMixin, AttachmentManagementMixin,
         self.post(self._attachment_form_data(num=1, action='info'))
         eq_(len(mail.outbox[0].attachments), 1,
             'Review attachment not added to email')
-        eq_(save_mock.call_args_list,
-            [mock.call(os.path.join(ATTACHMENTS_DIR, 'bacon.txt'), mock.ANY)])
+        ok_(save_mock.called)
 
     def test_idn_app_domain(self):
         response = self.client.get(self.url)
@@ -2591,6 +2567,16 @@ class TestReviewAppComm(AppReviewerTest, AttachmentManagementMixin):
 
         # Test emails.
         self._check_email_dev_and_contact()
+
+    def test_attachments(self):
+        data = {'action': 'comment', 'comments': 'huh'}
+        data.update(self._attachment_management_form(num=2))
+        data.update(self._attachments(num=2))
+        self._post(data)
+
+        # Test attachments.
+        note = self._get_note()
+        eq_(note.attachments.count(), 2)
 
 
 class TestAbuseReports(amo.tests.TestCase):
