@@ -686,6 +686,14 @@ class TestWebappContentRatings(amo.tests.TestCase):
                 rating=expected[1]).exists()
         eq_(app.reload().status, amo.STATUS_PENDING)
 
+        # Delete.
+        app.delete()
+        msg = 'Related IARC data should be deleted.'
+        ok_(not IARCInfo.objects.filter(addon=app).exists(), msg)
+        ok_(not ContentRating.objects.filter(addon=app).exists(), msg)
+        ok_(not RatingDescriptors.objects.filter(addon=app).exists(), msg)
+        ok_(not RatingInteractives.objects.filter(addon=app).exists(), msg)
+
     def test_set_content_ratings_usk_refused(self):
         app = app_factory()
         app.set_content_ratings({
