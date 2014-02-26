@@ -1918,6 +1918,19 @@ def add_uuid(sender, **kw):
             install.save()
 
 
+class DetailsViewed(amo.models.ModelBase):
+    """
+    Track WebApp details page views.
+    These act as an extra signal for the app recommendation engine.
+    """
+    addon = models.ForeignKey('addons.Addon', related_name='details_viewed')
+    user = models.ForeignKey('users.UserProfile')
+
+    class Meta:
+        db_table = 'users_details_view'
+        unique_together = ('addon', 'user')
+
+
 class AddonExcludedRegion(amo.models.ModelBase):
     """
     Apps are listed in all regions by default.
