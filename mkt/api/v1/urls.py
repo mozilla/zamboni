@@ -43,8 +43,6 @@ subapps.register('refresh-manifest', RefreshManifestViewSet,
                  base_name='app-refresh-manifest')
 subapps.register('privacy', PrivacyPolicyViewSet,
                  base_name='app-privacy-policy')
-subapps.register(r'in-app-products', InAppProductViewSet,
-                 base_name='in-app-products')
 
 services = SimpleRouter()
 
