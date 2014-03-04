@@ -14,7 +14,6 @@ from mkt.collections.views import CollectionImageViewSet, CollectionViewSet
 from mkt.comm.urls import api_patterns as comm_api_patterns
 from mkt.developers.urls import dev_api_patterns, payments_api_patterns
 from mkt.features.views import AppFeaturesList
-from mkt.inapp.views import InAppProductViewSet
 from mkt.receipts.urls import receipt_api_patterns
 from mkt.reviewers.urls import api_patterns as reviewer_api_patterns
 from mkt.search.api import (FeaturedSearchView, RocketbarView, SearchView,
