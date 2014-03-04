@@ -37,14 +37,14 @@ apps.register(r'validation', ValidationViewSet, base_name='app-validation')
 apps.register(r'category', CategoryViewSet, base_name='app-category')
 apps.register(r'status', StatusViewSet, base_name='app-status')
 apps.register(r'app', AppViewSet, base_name='app')
-apps.register(r'in-app-products', InAppProductViewSet,
-              base_name='in-app-products')
 
 subapps = SubRouter()
 subapps.register('refresh-manifest', RefreshManifestViewSet,
                  base_name='app-refresh-manifest')
 subapps.register('privacy', PrivacyPolicyViewSet,
                  base_name='app-privacy-policy')
+subapps.register(r'in-app-products', InAppProductViewSet,
+                 base_name='in-app-products')
 
 services = SimpleRouter()
 
