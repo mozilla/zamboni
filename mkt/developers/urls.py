@@ -187,7 +187,7 @@ api_payments.register(r'app', AddonPaymentAccountViewSet,
 
 in_app_payments = SimpleRouter()
 in_app_payments.register(r'in-app', InAppProductViewSet,
-                      base_name='in-app-products')
+                         base_name='in-app-products')
 
 app_payments = SubRouter()
 app_payments.register(r'payments', PaymentViewSet, base_name='app-payments')
