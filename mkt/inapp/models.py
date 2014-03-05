@@ -19,6 +19,10 @@ class InAppProduct(ModelBase):
     def __unicode__(self):
         return u'%s: %s' % (self.webapp.name, self.name)
 
+    @property
+    def user(self):
+        return self.webapp.user
+
 
 models.signals.pre_save.connect(save_signal, sender=InAppProduct,
                                 dispatch_uid='inapp_products_translations')

@@ -4,10 +4,12 @@ from mkt.inapp.models import InAppProduct
 
 
 class InAppProductSerializer(serializers.ModelSerializer):
-    app = serializers.SlugRelatedField(slug_field='app_slug', read_only=True,
+    id = serializers.IntegerField(read_only=True)
+    app = serializers.SlugRelatedField(read_only=True, slug_field='app_slug',
                                        source='webapp')
+    price_id = serializers.PrimaryKeyRelatedField(source='price')
     name = serializers.CharField()
 
     class Meta:
         model = InAppProduct
-        fields = ['app', 'price', 'name', 'logo_url']
+        fields = ['id', 'app', 'price_id', 'name', 'logo_url']

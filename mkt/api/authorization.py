@@ -111,6 +111,19 @@ class AllowReviewerReadOnly(BasePermission):
         return self.has_permission(request, view)
 
 
+class AllowAuthor(BasePermission):
+    """Allow any user that is included in the `view.get_authors()` queryset of
+    authors."""
+
+    def has_permission(self, request, view):
+        try:
+            return view.get_authors().filter(pk=request.amo_user.pk).exists()
+
+        # Appropriately handles AnonymousUsers when `amo_user` is None.
+        except AttributeError:
+            return False
+
+
 class AllowReadOnly(BasePermission):
     """
     The request does not modify the resource.
