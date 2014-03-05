@@ -1,12 +1,10 @@
 from rest_framework.viewsets import ModelViewSet
-from rest_framework.permissions import AllowAny, IsAuthenticated
-from rest_framework.response import Response
+from rest_framework.permissions import AllowAny
 
 from mkt.api.authorization import ByHttpMethod
 from mkt.api.base import CORSMixin, MarketplaceView
 from mkt.inapp.models import InAppProduct
 from mkt.inapp.serializers import InAppProductSerializer
-from mkt.webapps.models import Webapp
 
 class InAppProductViewSet(CORSMixin, MarketplaceView, ModelViewSet):
     serializer_class = InAppProductSerializer

@@ -1,7 +1,5 @@
 from rest_framework import serializers
-from rest_framework.exceptions import PermissionDenied
 
-from mkt.api.fields import SlugOrPrimaryKeyRelatedField, SplitField
 from mkt.inapp.models import InAppProduct
 
 
