@@ -236,9 +236,10 @@ class Reference(Provider):
         #
         # Until bug 948240 is fixed, we have to do this, again.
         try:
-            created = self.client.products.get(
-                external_id=generic['external_id'],
-                seller_id=uri_to_pk(account.uri))
+            created = self.client.products.get(data={
+                'external_id': generic['external_id'],
+                'seller_id': uri_to_pk(account.uri),
+            })
         except HttpClientError:
             created = []
 

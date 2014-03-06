@@ -232,7 +232,7 @@ class TestReference(Patcher, TestCase):
         app = app_factory()
         self.ref.product_create(account, app)
         self.ref_patcher.products.get.assert_called_with(
-            seller_id='1', external_id='ext')
+            data={'seller_id': '1', 'external_id': 'ext'})
         self.ref_patcher.products.post.assert_called_with(data={
             'seller_id': '1',
             'external_id': 'ext',
