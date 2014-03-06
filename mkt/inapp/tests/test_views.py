@@ -16,6 +16,20 @@ from mkt.webapps.models import Webapp
 
 
 class BaseInAppProductViewSetTests(amo.tests.TestCase):
+    def setUp(self):
+        self.webapp = Webapp.objects.get(pk=337141)
+        price = Price.objects.all()[0]
+        self.valid_in_app_product_data = {
+            'name': 'Purple Gems',
+            'logo_url': 'https://marketplace.firefox.com/rocket.png',
+            'price_id': price.id,
+        }
+
+    def setup_client(self, user):
+        access = Access.objects.create(key='test_oauth_key_owner',
+                                       secret=generate(), user=user)
+        return RestOAuthClient(access)
+
     def list_url(self):
         return reverse('in-app-products-list',
                        kwargs={'app_slug': self.webapp.app_slug})
@@ -35,17 +49,9 @@ class TestInAppProductViewSetAuthenticated(BaseInAppProductViewSetTests):
     fixtures = fixture('webapp_337141') + ['market/prices.json']
 
     def setUp(self):
-        self.webapp = Webapp.objects.get(pk=337141)
+        super(TestInAppProductViewSetAuthenticated, self).setUp()
         user = self.webapp.authors.all()[0].user
-        price = Price.objects.all()[0]
-        self.valid_in_app_product_data = {
-            'name': 'Purple Gems',
-            'logo_url': 'https://marketplace.firefox.com/rocket.png',
-            'price_id': price.id,
-        }
-        access = Access.objects.create(key='test_oauth_key_owner',
-                                       secret=generate(), user=user)
-        self.client = RestOAuthClient(access)
+        self.client = self.setup_client(user)
 
     def test_create(self):
         response = self.client.post(self.list_url(),
@@ -89,17 +95,9 @@ class TestInAppProductViewSetUnauthenticated(BaseInAppProductViewSetTests):
     fixtures = fixture('user_999', 'webapp_337141') + ['market/prices.json']
 
     def setUp(self):
-        self.webapp = Webapp.objects.get(pk=337141)
+        super(TestInAppProductViewSetUnauthenticated, self).setUp()
         user = User.objects.get(id=999)
-        price = Price.objects.all()[0]
-        self.valid_in_app_product_data = {
-            'name': 'Purple Gems',
-            'logo_url': 'https://marketplace.firefox.com/rocket.png',
-            'price_id': price.id,
-        }
-        access = Access.objects.create(key='test_oauth_key_owner',
-                                       secret=generate(), user=user)
-        self.client = RestOAuthClient(access)
+        self.client = self.setup_client(user)
 
     def test_create(self):
         response = self.client.post(self.list_url(),
