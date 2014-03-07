@@ -68,13 +68,14 @@ class TestInAppProductViewSetAuthorized(BaseInAppProductViewSetTests):
                                    content_type='application/json')
         eq_(response.status_code, status.HTTP_200_OK)
         eq_(response.json['name'], 'Orange Gems')
+        eq_(response.json['name'], product.reload().name)
 
     def test_list(self):
         product1 = self.create_product()
         product2 = self.create_product()
         response = self.client.get(self.list_url())
         eq_(response.status_code, status.HTTP_200_OK)
-        eq_([p['id'] for p in response.json['objects']],
+        eq_(sorted([p['id'] for p in response.json['objects']]),
             [product1.id, product2.id])
 
     def test_detail(self):

@@ -185,8 +185,8 @@ api_payments.register(r'upsell', UpsellViewSet, base_name='app-upsell')
 api_payments.register(r'app', AddonPaymentAccountViewSet,
                       base_name='app-payment-account')
 
-in_app_payments = SimpleRouter()
-in_app_payments.register(r'in-app', InAppProductViewSet,
+in_app_products = SimpleRouter()
+in_app_products.register(r'in-app', InAppProductViewSet,
                          base_name='in-app-products')
 
 app_payments = SubRouter()
@@ -198,7 +198,7 @@ app_payments.register(r'payments/debug', PaymentDebugViewSet,
 
 payments_api_patterns = patterns('',
     url(r'^payments/', include(api_payments.urls)),
-    url(r'^payments/(?P<app_slug>[^\/]+)/', include(in_app_payments.urls)),
+    url(r'^payments/(?P<app_slug>[^\/]+)/', include(in_app_products.urls)),
     url(r'^apps/app/', include(app_payments.urls)),
 )
 
