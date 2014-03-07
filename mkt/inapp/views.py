@@ -1,7 +1,7 @@
 from django.shortcuts import get_object_or_404
 
-from rest_framework.viewsets import ModelViewSet
 from rest_framework.permissions import AllowAny
+from rest_framework.viewsets import ModelViewSet
 
 from mkt.api.authentication import (RestAnonymousAuthentication,
                                     RestOAuthAuthentication,
@@ -21,11 +21,13 @@ class InAppProductViewSet(CORSMixin, MarketplaceView, ModelViewSet):
         'get': AllowAuthor,
         'post': AllowAuthor,
         'put': AllowAuthor,
-        'delete': AllowAuthor,
     })]
     authentication_classes = [RestOAuthAuthentication,
                               RestSharedSecretAuthentication,
                               RestAnonymousAuthentication]
+
+    def destroy(self):
+        raise NotImplemented('destroy is not allowed')
 
     def pre_save(self, in_app_product):
         in_app_product.webapp = self.get_app()

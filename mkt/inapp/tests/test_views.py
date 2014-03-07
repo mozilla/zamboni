@@ -45,11 +45,11 @@ class BaseInAppProductViewSetTests(amo.tests.TestCase):
         return InAppProduct.objects.create(**product_data)
 
 
-class TestInAppProductViewSetAuthenticated(BaseInAppProductViewSetTests):
-    fixtures = fixture('webapp_337141') + ['market/prices.json']
+class TestInAppProductViewSetAuthorized(BaseInAppProductViewSetTests):
+    fixtures = fixture('webapp_337141', 'prices')
 
     def setUp(self):
-        super(TestInAppProductViewSetAuthenticated, self).setUp()
+        super(TestInAppProductViewSetAuthorized, self).setUp()
         user = self.webapp.authors.all()[0].user
         self.client = self.setup_client(user)
 
@@ -86,16 +86,14 @@ class TestInAppProductViewSetAuthenticated(BaseInAppProductViewSetTests):
     def test_delete(self):
         product = self.create_product()
         delete_response = self.client.delete(self.detail_url(product.id))
-        eq_(delete_response.status_code, status.HTTP_204_NO_CONTENT)
-        detail_response = self.client.get(self.detail_url(product.id))
-        eq_(detail_response.status_code, status.HTTP_404_NOT_FOUND)
+        eq_(delete_response.status_code, status.HTTP_403_FORBIDDEN)
 
 
-class TestInAppProductViewSetUnauthenticated(BaseInAppProductViewSetTests):
-    fixtures = fixture('user_999', 'webapp_337141') + ['market/prices.json']
+class TestInAppProductViewSetUnauthorized(BaseInAppProductViewSetTests):
+    fixtures = fixture('user_999', 'webapp_337141', 'prices')
 
     def setUp(self):
-        super(TestInAppProductViewSetUnauthenticated, self).setUp()
+        super(TestInAppProductViewSetUnauthorized, self).setUp()
         user = User.objects.get(id=999)
         self.client = self.setup_client(user)
 
@@ -114,7 +112,6 @@ class TestInAppProductViewSetUnauthenticated(BaseInAppProductViewSetTests):
         eq_(response.status_code, status.HTTP_403_FORBIDDEN)
 
     def test_list(self):
-        self.create_product()
         self.create_product()
         response = self.client.get(self.list_url())
         eq_(response.status_code, status.HTTP_403_FORBIDDEN)
