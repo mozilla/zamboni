@@ -116,12 +116,8 @@ class AllowAuthor(BasePermission):
     authors."""
 
     def has_permission(self, request, view):
-        try:
-            return view.get_authors().filter(pk=request.amo_user.pk).exists()
-
-        # Appropriately handles AnonymousUsers when `amo_user` is None.
-        except AttributeError:
-            return False
+        user_pk = getattr(request.amo_user, 'pk', False)
+        return user_pk and view.get_authors().filter(pk=user_pk).exists()
 
 
 class AllowReadOnly(BasePermission):
