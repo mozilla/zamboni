@@ -13,7 +13,7 @@ from rest_framework.exceptions import ParseError, PermissionDenied
 import amo
 import mkt
 from access.middleware import ACLMiddleware
-from addons.models import AddonCategory, AddonDeviceType, AddonUpsell, Category
+from addons.models import AddonCategory, AddonUpsell, Category
 from amo.helpers import absolutify
 from amo.tests import app_factory, ESTestCase, TestCase
 from amo.urlresolvers import reverse
@@ -33,7 +33,6 @@ from mkt.constants.features import FeatureProfile
 from mkt.regions.middleware import RegionMiddleware
 from mkt.search.api import SearchView
 from mkt.search.serializers import SimpleESAppSerializer
-from mkt.search.forms import DEVICE_CHOICES_IDS
 from mkt.search.utils import S
 from mkt.search.views import DEFAULT_SORTING
 from mkt.site.fixtures import fixture
@@ -461,19 +460,17 @@ class TestApi(RestOAuth, ESTestCase):
         eq_(obj['slug'], self.webapp.app_slug)
         eq_(obj['name'], u'Algo Algo Steamcube!')
 
-    def test_device(self):
-        AddonDeviceType.objects.create(
-            addon=self.webapp, device_type=DEVICE_CHOICES_IDS['desktop'])
+    def test_platform(self):
+        self.webapp.platform_set.create(platform_id=mkt.PLATFORM_DESKTOP.id)
         self.webapp.save()
         self.refresh('webapp')
-        res = self.client.get(self.url, data={'device': 'desktop'})
+        res = self.client.get(self.url, data={'dev': 'desktop'})
         eq_(res.status_code, 200)
         obj = res.json['objects'][0]
         eq_(obj['slug'], self.webapp.app_slug)
 
     def test_no_flash_on_firefoxos(self):
-        AddonDeviceType.objects.create(
-            addon=self.webapp, device_type=DEVICE_CHOICES_IDS['firefoxos'])
+        self.webapp.platform_set.create(platform_id=mkt.PLATFORM_FXOS.id)
         f = self.webapp.get_latest_file()
         f.uses_flash = True
         f.save()
@@ -755,8 +752,7 @@ class BaseFeaturedTests(RestOAuth, ESTestCase):
         super(BaseFeaturedTests, self).setUp()
         self.cat = Category.objects.create(type=amo.ADDON_WEBAPP, slug='shiny')
         self.app = Webapp.objects.get(pk=337141)
-        AddonDeviceType.objects.create(
-            addon=self.app, device_type=DEVICE_CHOICES_IDS['firefoxos'])
+        self.app.platform_set.create(platform_id=mkt.PLATFORM_FXOS.id)
         AddonCategory.objects.get_or_create(addon=self.app, category=self.cat)
         self.profile = FeatureProfile(apps=True, audio=True, fullscreen=True,
                                       geolocation=True, indexeddb=True,
@@ -822,8 +818,7 @@ class TestFeaturedCollections(BaseFeaturedTests):
         """
         Test that the app list properly filters by supported device.
         """
-        AddonDeviceType.objects.filter(addon=self.app).update(
-            device_type=DEVICE_CHOICES_IDS['desktop'])
+        self.app.platform_set.update(platform_id=mkt.PLATFORM_DESKTOP.id)
         self.col.add_app(self.app)
         self.refresh('webapp')
 

@@ -12,7 +12,7 @@ from editors.models import RereviewQueue
 from files.models import FileUpload
 from users.models import UserProfile
 
-from mkt.constants.features import APP_FEATURES
+import mkt.constants
 from mkt.site.fixtures import fixture
 from mkt.submit import forms
 from mkt.webapps.models import AppFeatures, Webapp
@@ -54,20 +54,20 @@ class TestNewWebappForm(amo.tests.TestCase):
     def test_platform(self):
         self.create_flag('allow-b2g-paid-submission')
         mappings = (
-            ({'free_platforms': ['free-firefoxos']}, [amo.DEVICE_GAIA]),
-            ({'paid_platforms': ['paid-firefoxos']}, [amo.DEVICE_GAIA]),
-            ({'free_platforms': ['free-firefoxos',
-                                 'free-android-mobile']},
-             [amo.DEVICE_GAIA, amo.DEVICE_MOBILE]),
-            ({'free_platforms': ['free-android-mobile',
-                                 'free-android-tablet']},
-             [amo.DEVICE_MOBILE, amo.DEVICE_TABLET]),
+            ({'free_platforms': ['free-firefoxos']},
+             [mkt.constants.PLATFORM_FXOS]),
+            ({'paid_platforms': ['paid-firefoxos']},
+             [mkt.constants.PLATFORM_FXOS]),
+            ({'free_platforms': ['free-firefoxos', 'free-android']},
+             [mkt.constants.PLATFORM_FXOS, mkt.constants.PLATFORM_ANDROID]),
+            ({'free_platforms': ['free-android', 'free-desktop']},
+             [mkt.constants.PLATFORM_ANDROID, mkt.constants.PLATFORM_DESKTOP]),
         )
         for data, res in mappings:
             data['upload'] = self.file.uuid
             form = forms.NewWebappForm(data)
             assert form.is_valid(), form.errors
-            self.assertSetEqual(res, form.get_devices())
+            self.assertSetEqual(res, form.get_platforms())
 
     def test_both(self):
         self.create_flag('allow-b2g-paid-submission')
@@ -99,9 +99,7 @@ class TestNewWebappForm(amo.tests.TestCase):
     @mock.patch('mkt.submit.forms.parse_addon',
                 lambda *args: {'version': None})
     def test_packaged_disallowed_behind_flag(self):
-        for device in ('free-desktop',
-                       'free-android-mobile',
-                       'free-android-tablet'):
+        for device in ('free-desktop', 'free-android'):
             form = forms.NewWebappForm({'free_platforms': [device],
                                         'upload': self.file.uuid,
                                         'packaged': True})
@@ -115,8 +113,7 @@ class TestNewWebappForm(amo.tests.TestCase):
         self.create_flag('desktop-packaged')
         for device in ('free-firefoxos',
                        'free-desktop',
-                       'free-android-tablet',
-                       'free-android-mobile'):
+                       'free-android'):
             form = forms.NewWebappForm({'free_platforms': [device],
                                         'upload': self.file.uuid,
                                         'packaged': True},
@@ -220,13 +217,15 @@ class TestAppFeaturesForm(amo.tests.TestCase):
 
     def test_required_api_fields(self):
         fields = [f.help_text for f in self.form.required_api_fields()]
-        eq_(fields, sorted(f['name'] for f in APP_FEATURES.values()))
+        eq_(fields, sorted(f['name'] for f in
+                           mkt.constants.APP_FEATURES.values()))
 
     def test_required_api_fields_nonascii(self):
         forms.AppFeaturesForm.base_fields['has_apps'].help_text = _(
             u'H\xe9llo')
         fields = [f.help_text for f in self.form.required_api_fields()]
-        eq_(fields, sorted(f['name'] for f in APP_FEATURES.values()))
+        eq_(fields, sorted(f['name'] for f in
+                           mkt.constants.APP_FEATURES.values()))
 
     def test_changes_mark_for_rereview(self):
         self.features.update(has_sms=True)

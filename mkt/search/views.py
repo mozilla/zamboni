@@ -112,7 +112,7 @@ def _filter_search(request, qs, query, filters=None, sorting=None,
         elif query['price'] == 'free':
             qs = qs.filter(premium_type__in=amo.ADDON_FREES, price=0)
     if 'device' in show:
-        qs = qs.filter(device=forms.DEVICE_CHOICES_IDS[query['device']])
+        qs = qs.filter(device=forms.PLATFORM_CHOICES_IDS[query['device']])
     if 'premium_types' in show:
         if query.get('premium_types'):
             qs = qs.filter(premium_type__in=query['premium_types'])

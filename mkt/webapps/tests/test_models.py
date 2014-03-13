@@ -20,14 +20,13 @@ import mock
 from nose.tools import eq_, ok_, raises
 
 import amo
-from addons.models import (Addon, AddonCategory, AddonDeviceType,
-                           BlacklistedSlug, Category, Preview, version_changed)
+from addons.models import (Addon, AddonCategory, BlacklistedSlug, Category,
+                           Preview, version_changed)
 from addons.signals import version_changed as version_changed_signal
 from amo.helpers import absolutify
 from amo.tests import app_factory, version_factory
 from amo.urlresolvers import reverse
 from amo.utils import to_language
-from constants.applications import DEVICE_TYPES
 from editors.models import EscalationQueue, RereviewQueue
 from files.models import File
 from files.tests.test_models import UploadTest as BaseUploadTest
@@ -50,7 +49,8 @@ from mkt.submit.tests.test_views import BasePackagedAppTest, BaseWebAppTest
 from mkt.webapps.models import (AddonExcludedRegion, AppFeatures, AppManifest,
                                 ContentRating, Geodata, get_excluded_in,
                                 IARCInfo, Installed, RatingDescriptors,
-                                RatingInteractives, Webapp, WebappIndexer)
+                                RatingInteractives, Webapp, WebappIndexer,
+                                WebappPlatform)
 
 
 class TestWebapp(amo.tests.TestCase):
@@ -635,6 +635,11 @@ class TestWebapp(amo.tests.TestCase):
 
         pay_mock.return_value = True
         assert app.payments_complete()
+
+    def test_platforms(self):
+        app = Webapp.objects.create(app_slug='slug')
+        app.platform_set.create(platform_id=mkt.PLATFORM_ANDROID.id)
+        eq_(app.platforms, [mkt.PLATFORM_ANDROID])
 
 
 class TestWebappContentRatings(amo.tests.TestCase):
@@ -1364,7 +1369,7 @@ class TestTransformer(amo.tests.TestCase):
     fixtures = fixture('webapp_337141')
 
     def setUp(self):
-        self.device = DEVICE_TYPES.keys()[0]
+        self.platform = mkt.PLATFORM_TYPES.keys()[0]
 
     @mock.patch('mkt.webapps.models.Addon.transformer')
     def test_addon_transformer_not_called(self, transformer):
@@ -1406,27 +1411,27 @@ class TestTransformer(amo.tests.TestCase):
                 eq_(webapp.premium, None)
                 eq_(webapp.get_tier(), None)
 
-    def test_device_types(self):
-        AddonDeviceType.objects.create(addon_id=337141,
-                                       device_type=self.device)
+    def test_platforms(self):
+        WebappPlatform.objects.create(addon_id=337141,
+                                      platform_id=self.platform)
         webapps = list(Webapp.objects.filter(id=337141))
 
         with self.assertNumQueries(0):
             for webapp in webapps:
-                assert webapp._device_types
-                eq_(webapp.device_types, [DEVICE_TYPES[self.device]])
+                assert webapp._platforms
+                eq_(webapp.platforms, [mkt.PLATFORM_TYPES[self.platform]])
 
-    def test_device_type_cache(self):
+    def test_platform_cache(self):
         webapp = Webapp.objects.get(id=337141)
-        webapp._device_types = []
+        webapp._platforms = []
         with self.assertNumQueries(0):
-            eq_(webapp.device_types, [])
+            eq_(webapp.platforms, [])
 
 
 class TestDetailsComplete(amo.tests.TestCase):
 
     def setUp(self):
-        self.device = DEVICE_TYPES.keys()[0]
+        self.platform = mkt.PLATFORM_TYPES.keys()[0]
         self.cat = Category.objects.create(name='c', type=amo.ADDON_WEBAPP)
         self.webapp = Webapp.objects.create(type=amo.ADDON_WEBAPP,
                                             status=amo.STATUS_NULL)
@@ -1445,9 +1450,9 @@ class TestDetailsComplete(amo.tests.TestCase):
 
         self.webapp.name = 'name'
         self.webapp.save()
-        self.fail('device')
+        self.fail('platform')
 
-        self.webapp.addondevicetype_set.create(device_type=self.device)
+        self.webapp.platform_set.create(platform_id=self.platform)
         self.webapp.save()
         self.fail('category')
 
@@ -1845,11 +1850,18 @@ class TestWebappIndexer(amo.tests.TestCase):
         eq_(doc['category'], [cat.slug])
 
     def test_extract_device(self):
-        device = DEVICE_TYPES.keys()[0]
-        AddonDeviceType.objects.create(addon=self.app, device_type=device)
+        device = amo.DEVICE_TYPES.keys()[0]
+        self.app.addondevicetype_set.create(device_type=device)
 
         obj, doc = self._get_doc()
         eq_(doc['device'], [device])
+
+    def test_extract_platform(self):
+        platform = mkt.PLATFORM_TYPES.keys()[0]
+        self.app.platform_set.create(platform_id=platform)
+
+        obj, doc = self._get_doc()
+        eq_(doc['platforms'], [platform])
 
     def test_extract_features(self):
         enabled = ('has_apps', 'has_sms', 'has_geolocation')

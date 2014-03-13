@@ -266,23 +266,23 @@ class AppSerializer(serializers.ModelSerializer):
 
     def get_device_types(self, app):
         with no_translation():
-            return [n.api_name for n in app.device_types]
+            return [n.api_name for n in app.platforms]
 
     def save_device_types(self, obj, new_types):
-        new_types = [amo.DEVICE_LOOKUP[d].id for d in new_types]
-        old_types = [x.id for x in obj.device_types]
+        new_types = [mkt.PLATFORM_LOOKUP[p].id for p in new_types]
+        old_types = [x.id for x in obj.platforms]
 
-        added_devices = set(new_types) - set(old_types)
-        removed_devices = set(old_types) - set(new_types)
+        added_platforms = set(new_types) - set(old_types)
+        removed_platforms = set(old_types) - set(new_types)
 
-        for d in added_devices:
-            obj.addondevicetype_set.create(device_type=d)
-        for d in removed_devices:
-            obj.addondevicetype_set.filter(device_type=d).delete()
+        for p in added_platforms:
+            obj.platform_set.create(platform_id=p)
+        for p in removed_platforms:
+            obj.platform_set.filter(platform_id=p).delete()
 
-        # Send app to re-review queue if public and new devices are added.
-        if added_devices and obj.status in amo.WEBAPPS_APPROVED_STATUSES:
-            mark_for_rereview(obj, added_devices, removed_devices)
+        # Send app to re-review queue if public and new platforms are added.
+        if added_platforms and obj.status in amo.WEBAPPS_APPROVED_STATUSES:
+            mark_for_rereview(obj, added_platforms, removed_platforms)
 
     def save_categories(self, obj, categories):
         before = set(obj.categories.values_list('id', flat=True))
@@ -322,7 +322,7 @@ class AppSerializer(serializers.ModelSerializer):
         if attrs.get('device_types') is None:
             raise serializers.ValidationError('This field is required.')
         for v in attrs['device_types']:
-            if v not in amo.DEVICE_LOOKUP.keys():
+            if v not in mkt.PLATFORM_LOOKUP.keys():
                 raise serializers.ValidationError(
                     str(v) + ' is not one of the available choices.')
         return attrs

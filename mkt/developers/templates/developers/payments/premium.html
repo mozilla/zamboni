@@ -16,15 +16,15 @@
      {{ {'href': '#',
          'id': item[0],
          'class': 'island choice' +
-                  (' selected' if form.device_data[item[0]] else '') +
+                  (' selected' if form.platform_data[item[0]] else '') +
                   (' unclickable' if not can_change else ''),
          'data-value': item[0],
-         'title': DEVICE_LOOKUP[item[0]]
+         'title': PLATFORM_SUMMARIES[item[0]]
         }|xmlattr }}>
       <h3>{{ item[1] }}</h3>
       {%- if can_change -%}
         <div class="listing-footer">
-          <input type="checkbox" {{ 'checked' if form.device_data[item[0]] }}>
+          <input type="checkbox" {{ 'checked' if form.platform_data[item[0]] }}>
         </div>
       {%- endif -%}
     </{{ tag }}>
