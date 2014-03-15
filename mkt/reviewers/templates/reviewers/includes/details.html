@@ -119,6 +119,16 @@
         </dd>
       {% endif %}
     {% endwith %}
+    {% with form_factors = product.form_factors %}
+      {% if form_factors %}
+        <dt>{{ _('Form factors') }}</dt>
+        <dd>
+          {% for ff in form_factors %}
+            {{ ff.name }}{% if not loop.last %}, {% endif %}
+          {% endfor %}
+        </dd>
+      {% endif %}
+    {% endwith %}
     {% if product.privacy_policy %}
       <dt>{{ _('Privacy Policy') }}</dt>
       <dd>

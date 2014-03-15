@@ -1,3 +1,5 @@
+from itertools import chain, combinations
+
 from django.forms.fields import BooleanField
 from django.utils.translation import ugettext_lazy as _
 
@@ -263,3 +265,57 @@ class TestAppFeaturesForm(amo.tests.TestCase):
         action_id = amo.LOG.REREVIEW_FEATURES_CHANGED.id
         assert not AppLog.objects.filter(addon=self.app,
              activity_log__action=action_id).exists()
+
+
+class TestFormFactorForm(amo.tests.TestCase):
+    fixtures = fixture('user_999', 'webapp_337141')
+
+    def setUp(self):
+        amo.set_user(UserProfile.objects.all()[0])
+        self.app = Webapp.objects.get(pk=337141)
+        self.form = forms.FormFactorForm
+
+    def test_required(self):
+        # Test None selected.
+        form = self.form({})
+        eq_(form.is_valid(), False)
+
+        # Test all combinations of choices selected.
+        for ff in chain(combinations(mkt.FORM_FACTOR_CHOICES.keys(), 1),
+                        combinations(mkt.FORM_FACTOR_CHOICES.keys(), 2),
+                        combinations(mkt.FORM_FACTOR_CHOICES.keys(), 3)):
+            form = self.form({'form_factors': ff})
+            eq_(form.is_valid(), True, form.errors)
+
+    def test_save(self):
+        # Test all combinations of choices selected.
+        for ff in chain(combinations(mkt.FORM_FACTOR_CHOICES.keys(), 1),
+                        combinations(mkt.FORM_FACTOR_CHOICES.keys(), 2),
+                        combinations(mkt.FORM_FACTOR_CHOICES.keys(), 3)):
+            form = self.form({'form_factors': ff})
+            form.is_valid()
+            form.save(addon=self.app)
+            eq_([f.id for f in self.app.form_factors], list(ff))
+
+    def test_new_form_factors_rereview(self):
+        form = self.form({'form_factors': [mkt.FORM_TABLET.id]})
+        assert form.is_valid(), form.errors
+        form.save(addon=self.app)
+
+        assert AppLog.objects.filter(
+            addon=self.app,
+            activity_log__action=
+                amo.LOG.REREVIEW_FORM_FACTORS_ADDED.id).exists()
+        eq_(RereviewQueue.objects.count(), 1)
+
+    def test_no_change_no_rereview(self):
+        self.app.form_factor_set.create(form_factor_id=mkt.FORM_TABLET.id)
+        form = self.form({'form_factors': [mkt.FORM_TABLET.id]})
+        assert form.is_valid(), form.errors
+        form.save(addon=self.app)
+
+        assert not AppLog.objects.filter(
+            addon=self.app,
+            activity_log__action=
+                amo.LOG.REREVIEW_FORM_FACTORS_ADDED.id).exists()
+        eq_(RereviewQueue.objects.count(), 0)

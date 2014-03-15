@@ -46,6 +46,22 @@
         {%- endfor %}
       </div>
     {% endif %}
+
+    <div id="submit-form-factor" class="c">
+      <h2>{{ _('Select the form factor(s) your app supports') }}</h2>
+      <div class="error">{{ form_factor_form.errors.form_factors }}</div>
+      <div class="form-factor-choices">
+        <a href="#" class="form_factor_choice" id="form-factor-responsive" data-value="responsive">
+          <h3>{{ _('Responsive') }}</h3>
+          <div>({{ _('all form factors') }})</div>
+        </a>
+        {%- for id, ff in form_factor_form.fields['form_factors'].choices -%}
+          <a href="#" class="form_factor_choice form-fields" id="form-factor-{{ ff.slug }}" data-value="{{ id }}">
+            <h3>{{ ff.name }}</h3>
+          </a>
+        {%- endfor %}
+      </div>
+    </div>
   </section>
 
   <section id="upload-file" class="island tabbable spacer"
@@ -100,6 +116,7 @@
         {{ form.free_platforms }}
         {{ form.paid_platforms }}
         {{ form.packaged }}
+        {{ form_factor_form.form_factors }}
       </div>
 
       <div id="upload-webapp-features">

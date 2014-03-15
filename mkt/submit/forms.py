@@ -8,6 +8,7 @@ from django.conf import settings
 import basket
 import happyforms
 import waffle
+from jinja2.filters import do_dictsort
 from tower import ugettext as _, ugettext_lazy as _lazy
 
 import amo
@@ -25,9 +26,9 @@ from translations.widgets import TransInput, TransTextarea
 
 import mkt
 from mkt.constants import APP_FEATURES
+from mkt.developers.forms import verify_app_domain
 from mkt.site.forms import AddonChoiceField, APP_PUBLIC_CHOICES
 from mkt.webapps.models import AppFeatures
-from mkt.developers.forms import verify_app_domain
 
 
 def mark_for_rereview(addon, added_platforms, removed_platforms):
@@ -37,6 +38,15 @@ def mark_for_rereview(addon, added_platforms, removed_platforms):
         [_(u'Removed {0}').format(unicode(mkt.PLATFORM_TYPES[p].name))
          for p in removed_platforms]))
     RereviewQueue.flag(addon, amo.LOG.REREVIEW_PLATFORMS_ADDED, msg)
+
+
+def mark_for_rereview_form_factors(addon, added, removed):
+    msg = _(u'Form Factor(s) changed: {0}').format(', '.join(
+        [_(u'Added {0}').format(unicode(mkt.FORM_FACTOR_CHOICES[f].name))
+         for f in added] +
+        [_(u'Removed {0}').format(unicode(mkt.FORM_FACTOR_CHOICES[f].name))
+         for f in removed]))
+    RereviewQueue.flag(addon, amo.LOG.REREVIEW_FORM_FACTORS_ADDED, msg)
 
 
 def mark_for_rereview_features_change(addon, added_features, removed_features):
@@ -140,6 +150,29 @@ class DeviceTypeForm(happyforms.Form):
 
         """
         return amo.ADDON_PREMIUM if self.is_paid() else amo.ADDON_FREE
+
+
+class FormFactorForm(happyforms.Form):
+    form_factors = forms.MultipleChoiceField(
+        choices=do_dictsort(mkt.FORM_FACTOR_CHOICES))
+
+    def save(self, addon):
+        form_factors = self.cleaned_data['form_factors']
+
+        new = set(map(int, form_factors))
+        old = set(f.id for f in addon.form_factors)
+
+        added = new - old
+        removed = old - new
+
+        for f in added:
+            addon.form_factor_set.create(form_factor_id=f)
+        for f in removed:
+            addon.form_factor_set.filter(form_factor_id=f).delete()
+
+        # Send app to re-review queue if public and new form factors are added.
+        if added and addon.status in amo.WEBAPPS_APPROVED_STATUSES:
+            mark_for_rereview_form_factors(addon, added, removed)
 
 
 class DevAgreementForm(happyforms.Form):

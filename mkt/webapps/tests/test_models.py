@@ -49,8 +49,8 @@ from mkt.submit.tests.test_views import BasePackagedAppTest, BaseWebAppTest
 from mkt.webapps.models import (AddonExcludedRegion, AppFeatures, AppManifest,
                                 ContentRating, Geodata, get_excluded_in,
                                 IARCInfo, Installed, RatingDescriptors,
-                                RatingInteractives, Webapp, WebappIndexer,
-                                WebappPlatform)
+                                RatingInteractives, Webapp, WebappFormFactor,
+                                WebappIndexer, WebappPlatform)
 
 
 class TestWebapp(amo.tests.TestCase):
@@ -640,6 +640,11 @@ class TestWebapp(amo.tests.TestCase):
         app = Webapp.objects.create(app_slug='slug')
         app.platform_set.create(platform_id=mkt.PLATFORM_ANDROID.id)
         eq_(app.platforms, [mkt.PLATFORM_ANDROID])
+
+    def test_form_factors(self):
+        app = Webapp.objects.create(app_slug='slug')
+        app.form_factor_set.create(form_factor_id=mkt.FORM_TABLET.id)
+        eq_(app.form_factors, [mkt.FORM_TABLET])
 
 
 class TestWebappContentRatings(amo.tests.TestCase):
@@ -1427,6 +1432,22 @@ class TestTransformer(amo.tests.TestCase):
         with self.assertNumQueries(0):
             eq_(webapp.platforms, [])
 
+    def test_form_factors(self):
+        WebappFormFactor.objects.create(addon_id=337141,
+                                        form_factor_id=mkt.FORM_DESKTOP.id)
+        webapps = list(Webapp.objects.filter(id=337141))
+
+        with self.assertNumQueries(0):
+            for webapp in webapps:
+                assert webapp._form_factors
+                eq_(webapp.form_factors, [mkt.FORM_DESKTOP])
+
+    def test_form_factor_cache(self):
+        webapp = Webapp.objects.get(id=337141)
+        webapp._form_factors = []
+        with self.assertNumQueries(0):
+            eq_(webapp.form_factors, [])
+
 
 class TestDetailsComplete(amo.tests.TestCase):
 
@@ -1862,6 +1883,13 @@ class TestWebappIndexer(amo.tests.TestCase):
 
         obj, doc = self._get_doc()
         eq_(doc['platforms'], [platform])
+
+    def test_extract_form_factor(self):
+        ff = mkt.FORM_DESKTOP.id
+        self.app.form_factor_set.create(form_factor_id=ff)
+
+        obj, doc = self._get_doc()
+        eq_(doc['form_factors'], [ff])
 
     def test_extract_features(self):
         enabled = ('has_apps', 'has_sms', 'has_geolocation')

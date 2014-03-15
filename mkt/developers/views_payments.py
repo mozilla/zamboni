@@ -23,14 +23,17 @@ from constants.payments import (PAYMENT_METHOD_ALL, PAYMENT_METHOD_CARD,
                                 PAYMENT_METHOD_OPERATOR, PROVIDER_BANGO)
 from lib.crypto import generate_key
 from lib.pay_server import client
-
 from market.models import Price
+
+import mkt
 from mkt.constants import PAID_PLATFORMS, PLATFORM_SUMMARIES
 from mkt.developers import forms, forms_payments
 from mkt.developers.decorators import dev_required
 from mkt.developers.models import CantCancel, PaymentAccount, UserInappKey
 from mkt.developers.providers import get_provider
 from mkt.developers.utils import uri_to_pk
+from mkt.submit.forms import FormFactorForm
+
 
 log = commonware.log.getLogger('z.devhub')
 
@@ -57,14 +60,19 @@ def payments(request, addon_id, addon, webapp=False):
     account_list_form = forms_payments.AccountListForm(
         request.POST or None, addon=addon, user=request.amo_user)
 
+    form_factor_ids = [ff.id for ff in addon.form_factors]
+    form_factor_form = FormFactorForm(
+        request.POST or None, initial={'form_factors': form_factor_ids})
+
     if request.method == 'POST':
 
         success = all(form.is_valid() for form in
                       [premium_form, region_form, upsell_form,
-                       account_list_form])
+                       account_list_form, form_factor_form])
 
         if success:
             region_form.save()
+            form_factor_form.save(addon)
 
             try:
                 premium_form.save()
@@ -150,6 +158,10 @@ def payments(request, addon_id, addon, webapp=False):
     return render(request, 'developers/payments/premium.html',
                   {'addon': addon, 'webapp': webapp, 'premium': addon.premium,
                    'form': premium_form, 'upsell_form': upsell_form,
+                   'form_factor_form': form_factor_form,
+                   'form_factor_ids': form_factor_ids,
+                   'is_responsive': (len(form_factor_ids) ==
+                                     len(mkt.FORM_FACTORS)),
                    'tier_zero_id': tier_zero_id, 'region_form': region_form,
                    'PLATFORM_SUMMARIES': PLATFORM_SUMMARIES,
                    'is_paid': (addon.premium_type in amo.ADDON_PREMIUMS or

@@ -325,6 +325,7 @@ class TestMarketplace(amo.tests.TestCase):
 
     def get_data(self, **kw):
         data = {
+            'form_factors': [1],
             'price': self.price.pk,
             'upsell_of': self.other_addon.pk,
             'regions': mkt.regions.REGION_IDS,
@@ -387,6 +388,13 @@ class TestMarketplace(amo.tests.TestCase):
         upsell = self.addon._upsell_to.all()
         eq_(len(upsell), 1)
         eq_(upsell[0].free, new)
+
+    def test_change_form_factor(self):
+        self.setup_premium()
+        res = self.client.post(self.url,
+                               data=self.get_data(form_factors=[1,2]))
+        eq_(res.status_code, 302)
+        eq_(self.addon.form_factors, [mkt.FORM_DESKTOP, mkt.FORM_MOBILE])
 
 
 class TestPublicise(amo.tests.TestCase):

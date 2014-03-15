@@ -78,12 +78,11 @@ def terms(request):
 def manifest(request):
 
     form = forms.NewWebappForm(request.POST or None, request=request)
-
+    form_factor_form = forms.FormFactorForm(request.POST or None)
     features_form = forms.AppFeaturesForm(request.POST or None)
-    features_form_valid = features_form.is_valid()
 
-    if (request.method == 'POST' and form.is_valid()
-        and features_form_valid):
+    if (request.method == 'POST' and form.is_valid() and
+        form_factor_form.is_valid() and features_form.is_valid()):
 
         with transaction.commit_on_success():
 
@@ -101,6 +100,9 @@ def manifest(request):
             premium = form.get_paid()
             if premium:
                 addon.update(premium_type=premium)
+
+            # Save form factors.
+            form_factor_form.save(addon)
 
             if addon.has_icon_in_manifest():
                 # Fetch the icon, do polling.
@@ -123,9 +125,13 @@ def manifest(request):
 
         return redirect('submit.app.details', addon.app_slug)
 
-    return render(request, 'submit/manifest.html',
-                  {'step': 'manifest', 'features_form': features_form,
-                   'form': form, 'PLATFORM_SUMMARIES': mkt.PLATFORM_SUMMARIES})
+    return render(request, 'submit/manifest.html', {
+        'step': 'manifest',
+        'form': form,
+        'form_factor_form': form_factor_form,
+        'features_form': features_form,
+        'PLATFORM_SUMMARIES': mkt.PLATFORM_SUMMARIES,
+    })
 
 
 @dev_required

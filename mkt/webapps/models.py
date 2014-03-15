@@ -209,6 +209,9 @@ class Webapp(Addon):
         # Attach platforms.
         Webapp.attach_platforms(apps, apps_dict)
 
+        # Attach form factors.
+        Webapp.attach_form_factors(apps, apps_dict)
+
         # FIXME: attach geodata and content ratings. Maybe in a different
         # transformer that would then be called automatically for the API ?
 
@@ -335,6 +338,15 @@ class Webapp(Addon):
         return [
             mkt.PLATFORM_TYPES[p] for p in
             self.platform_set.values_list('platform_id', flat=True)]
+
+    @property
+    def form_factors(self):
+        # If the transformer attached something, use it.
+        if hasattr(self, '_form_factors'):
+            return self._form_factors
+        return [
+            mkt.FORM_FACTOR_CHOICES[f] for f in
+            self.form_factor_set.values_list('form_factor_id', flat=True)]
 
     @property
     def origin(self):
@@ -1340,6 +1352,18 @@ class Webapp(Addon):
             addon_dict[addon]._platforms = [mkt.PLATFORM_TYPES[p[1]]
                                             for p in platforms]
 
+    @staticmethod
+    def attach_form_factors(addons, addon_dict=None):
+        if addon_dict is None:
+            addon_dict = dict((a.id, a) for a in addons)
+
+        form_factors = (WebappFormFactor.objects.no_cache()
+                        .filter(addon__in=addon_dict)
+                        .values_list('addon', 'form_factor_id'))
+        for addon, factors in sorted_groupby(form_factors, lambda x: x[0]):
+            addon_dict[addon]._form_factors = [mkt.FORM_FACTOR_CHOICES[ff[1]]
+                                               for ff in factors]
+
 
 class Trending(amo.models.ModelBase):
     addon = models.ForeignKey(Addon, related_name='trending')
@@ -1525,6 +1549,7 @@ class WebappIndexer(MappingType, Indexable):
                             ('has_%s' % f.lower(), {'type': 'boolean'})
                             for f in APP_FEATURES)
                     },
+                    'form_factors': {'type': 'byte'},
                     'has_public_stats': {'type': 'boolean'},
                     'icons': {
                         'type': 'object',
@@ -1695,6 +1720,7 @@ class WebappIndexer(MappingType, Indexable):
         d['description'] = list(
             set(string for _, string in obj.translations[obj.description_id]))
         d['features'] = features
+        d['form_factors'] = [ff.id for ff in obj.form_factors]
         d['has_public_stats'] = obj.public_stats
         d['icons'] = [{'size': icon_size} for icon_size in (16, 48, 64, 128)]
         d['interactive_elements'] = obj.get_interactives(es=True)
@@ -2379,3 +2405,21 @@ class WebappPlatform(amo.models.ModelBase):
     @property
     def platform(self):
         return mkt.constants.PLATFORM_TYPES[self.platform_id]
+
+
+class WebappFormFactor(amo.models.ModelBase):
+    addon = models.ForeignKey(Addon, related_name='form_factor_set')
+    form_factor_id = models.PositiveIntegerField(
+        default=mkt.constants.FORM_MOBILE,
+        choices=do_dictsort(mkt.constants.FORM_FACTOR_CHOICES), db_index=True)
+
+    class Meta:
+        db_table = 'webapps_form_factors'
+        unique_together = ('addon', 'form_factor_id')
+
+    def __unicode__(self):
+        return u'%s: %s' % (self.addon.name, self.form_factor.name)
+
+    @property
+    def form_factors(self):
+        return mkt.constants.FORM_FACTOR_CHOICES[self.form_factor_id]

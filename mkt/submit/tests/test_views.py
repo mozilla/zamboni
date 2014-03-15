@@ -235,15 +235,23 @@ class TestManifest(TestSubmit):
 class UploadAddon(object):
 
     def post(self, expect_errors=False, data=None):
-        if data is None:
-            data = {'free_platforms': ['free-desktop']}
-        data.update(upload=self.upload.pk)
-        r = self.client.post(self.url, data, follow=True)
+        defaults = {'free_platforms': ['free-desktop'],
+                    'form_factors': [mkt.FORM_DESKTOP.id]}
+        if data is not None:
+            defaults.update(data)
+        if 'paid_platforms' in defaults:
+            # We can only have free or paid, not both. If paid exists it was
+            # passed in so use that instead.
+            defaults.pop('free_platforms')
+        defaults.update(upload=self.upload.pk)
+        r = self.client.post(self.url, defaults, follow=True)
         eq_(r.status_code, 200)
         if not expect_errors:
             # Show any unexpected form errors.
             if r.context and 'form' in r.context:
                 eq_(r.context['form'].errors, {})
+            if r.context and 'form_factor_form' in r.context:
+                eq_(r.context['form_factor_form'].errors, {})
         return r
 
 
@@ -380,6 +388,11 @@ class TestCreateWebApp(BaseWebAppTest):
         app = self.post_addon({'paid_platforms': ['paid-firefoxos']})
         self.assertSetEqual(app.platforms, [mkt.PLATFORM_FXOS])
         eq_(app.premium_type, amo.ADDON_PREMIUM)
+
+    def test_form_factors(self):
+        form_factors = [mkt.FORM_TABLET, mkt.FORM_MOBILE]
+        app = self.post_addon({'form_factors': [f.id for f in form_factors]})
+        self.assertSetEqual(app.form_factors, form_factors)
 
     def test_supported_locales(self):
         addon = self.post_addon()

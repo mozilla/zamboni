@@ -536,6 +536,14 @@ class ESCALATION_VIP_APP(_LOG):
     review_queue = True
 
 
+class REREVIEW_FORM_FACTORS_ADDED(_LOG):
+    id = 79
+    format = _(u'{addon} re-review because of new form factor(s) added.')
+    short = _(u'Form Factor(s) Added')
+    keep = True
+    review_queue = True
+
+
 class CUSTOM_TEXT(_LOG):
     id = 98
     format = '{0}'

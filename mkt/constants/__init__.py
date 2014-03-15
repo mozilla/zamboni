@@ -2,6 +2,8 @@ from .bango import (BANGO_COUNTRIES, BANGO_CURRENCIES,
                     BANGO_OUTPAYMENT_CURRENCIES)
 from .carriers import CARRIER_CHOICES, CARRIER_SLUGS
 from .features import APP_FEATURES
+from .form_factors import (FORM_DESKTOP, FORM_FACTOR_CHOICES, FORM_FACTORS,
+                           FORM_MOBILE, FORM_TABLET)
 from .platforms import (FREE_PLATFORMS, PAID_PLATFORMS, PLATFORM_ANDROID,
                         PLATFORM_DESKTOP, PLATFORM_FXOS, PLATFORM_LIST,
                         PLATFORM_LOOKUP, PLATFORM_SUMMARIES, PLATFORM_TYPES,

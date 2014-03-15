@@ -85,6 +85,56 @@
         })
     );
 
+    $('#submit-form-factor a.form_factor_choice').on('click',
+        _pd(function() {
+            var $this = $(this),
+                $input = $('#id_form_factors'),
+                vals = $input.val() || [],
+                val = $this.attr('data-value'),
+                selected = $this.toggleClass('selected').hasClass('selected'),
+                $responsive = $('#form-factor-responsive');
+
+            function update_vals(vals, selected, val) {
+                if (selected) {
+                    vals.push(val);
+                } else {
+                    delete vals[vals.indexOf(val)];
+                }
+            }
+
+            if (val === 'responsive') {
+                // Handle responsive option.
+                $('.form-factor-choices a.form-fields').each(function(i, e) {
+                    $(e).toggleClass('selected', selected);
+                    update_vals(vals, selected, $(e).attr('data-value'));
+                });
+            } else {
+                // Handle other options, single item selected.
+                update_vals(vals, selected, val);
+
+                // Handle cases where we need to turn on/off responsive button.
+                if (!selected && $responsive.hasClass('selected')) {
+                    // If deselected but responsive is still selected.
+                    $responsive.removeClass('selected');
+                } else if (selected && !$responsive.hasClass('selected')) {
+                    // If selected but responsive is not selected, check others.
+                    var enable = true;
+                    $('.form-factor-choices a.form-fields').each(function(i, e) {
+                        if (!$(e).hasClass('selected')) {
+                            enable = false;
+                        }
+                    });
+                    if (enable) {
+                        $responsive.addClass('selected');
+                    }
+                }
+            }
+
+            $input.val(vals).trigger('change');
+            $compat_save_button.removeClass('hidden');
+        })
+    );
+
     function nullifySelections() {
         $('#submit-payment-type a.choice').removeClass('selected')
             .find('input').removeAttr('checked');
