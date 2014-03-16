@@ -72,6 +72,13 @@ def test_short_users_list():
     eq_(shortlist, ', '.join((user_link(u1), user_link(u2))) + ', others')
 
 
+def test_users_list_truncate_display_name():
+    u = UserProfile(username='oscar',
+                     display_name='Some Very Long Display Name', pk=1)
+    truncated_list = users_list([u], None, 10)
+    eq_(truncated_list, u'<a href="%s">Some Very ...</a>' % u.get_url_path())
+
+
 def test_user_link_unicode():
     """make sure helper won't choke on unicode input"""
     u = UserProfile(username=u'jmüller', display_name=u'Jürgen Müller', pk=1)
