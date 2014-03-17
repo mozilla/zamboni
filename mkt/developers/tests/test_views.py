@@ -18,10 +18,9 @@ from pyquery import PyQuery as pq
 
 import amo
 import amo.tests
-from addons.models import Addon, AddonDeviceType, AddonUpsell, AddonUser
+from addons.models import Addon, AddonUpsell, AddonUser
 from amo.helpers import absolutify
-from amo.tests import (app_factory, assert_no_validation_errors,
-                       version_factory)
+from amo.tests import app_factory, assert_no_validation_errors, version_factory
 from amo.tests.test_helpers import get_image_path
 from amo.urlresolvers import reverse
 from amo.utils import urlparams
@@ -334,8 +333,7 @@ class TestMarketplace(amo.tests.TestCase):
         return data
 
     def test_initial_free(self):
-        AddonDeviceType.objects.create(
-            addon=self.addon, device_type=amo.DEVICE_GAIA.id)
+        self.addon.platform_set.create(platform_id=mkt.PLATFORM_FXOS.id)
         res = self.client.get(self.url)
         eq_(res.status_code, 200)
         assert 'Change to Paid' in res.content

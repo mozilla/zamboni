@@ -65,18 +65,6 @@ class CollectionMembershipField(serializers.RelatedField):
         ser = CollectionESAppSerializer(value, context=self.context, many=True)
         return ser.data
 
-    def _get_device(self, request):
-        # Fireplace sends `dev` and `device`. See the API docs. When
-        # `dev` is 'android' we also need to check `device` to pick a device
-        # object.
-        dev = request.GET.get('dev')
-        device = request.GET.get('device')
-
-        if dev == 'android' and device:
-            dev = '%s-%s' % (dev, device)
-
-        return amo.DEVICE_LOOKUP.get(dev)
-
     def field_to_native(self, obj, field_name):
         if not hasattr(self, 'context') or not 'request' in self.context:
             raise ImproperlyConfigured('Pass request in self.context when'
@@ -95,10 +83,10 @@ class CollectionMembershipField(serializers.RelatedField):
         qs = get_component(obj, self.source)
 
         # Filter apps based on device and feature profiles.
-        device = self._get_device(request)
+        platform = mkt.PLATFORM_LOOKUP.get(request.GET.get('dev'))
         profile = get_feature_profile(request)
-        if device and device != amo.DEVICE_DESKTOP:
-            qs = qs.filter(addondevicetype__device_type=device.id)
+        if platform and platform != mkt.PLATFORM_DESKTOP:
+            qs = qs.filter(platform_set__platform_id=platform.id)
         if profile:
             qs = qs.filter(**profile.to_kwargs(
                 prefix='_current_version__features__has_'))
@@ -115,14 +103,14 @@ class CollectionMembershipField(serializers.RelatedField):
         """
         profile = get_feature_profile(request)
         region = self.context['view'].get_region(request)
-        device = self._get_device(request)
+        platform = mkt.PLATFORM_LOOKUP.get(request.GET.get('dev'))
 
         _rget = lambda d: getattr(request, d, False)
         qs = Webapp.from_search(request, region=region, gaia=_rget('GAIA'),
                                 mobile=_rget('MOBILE'), tablet=_rget('TABLET'))
         filters = {'collection.id': obj.pk}
-        if device and device != amo.DEVICE_DESKTOP:
-            filters['device'] = device.id
+        if platform and platform != mkt.PLATFORM_DESKTOP:
+            filters['device'] = platform.id
         if profile:
             filters.update(**profile.to_kwargs(prefix='features.has_'))
         qs = qs.filter(**filters).order_by({

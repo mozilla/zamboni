@@ -1983,17 +1983,17 @@ class TestEmailDevs(amo.tests.TestCase):
         eq_(len(mail.outbox), 0)
 
     def test_only_desktop_apps(self):
-        from addons.models import AddonDeviceType
+        import mkt.constants
         self.addon.update(type=amo.ADDON_WEBAPP)
-        AddonDeviceType.objects.create(addon=self.addon,
-            device_type=amo.DEVICE_MOBILE.id)
+        self.addon.platform_set.create(
+            platform_id=mkt.constants.PLATFORM_ANDROID.id)
         res = self.post(recipients='desktop_apps')
         self.assertNoFormErrors(res)
         eq_(len(mail.outbox), 0)
 
         mail.outbox = []
-        AddonDeviceType.objects.create(addon=self.addon,
-            device_type=amo.DEVICE_DESKTOP.id)
+        self.addon.platform_set.create(
+            platform_id=mkt.constants.PLATFORM_DESKTOP.id)
         res = self.post(recipients='desktop_apps')
         self.assertNoFormErrors(res)
         eq_(len(mail.outbox), 1)
