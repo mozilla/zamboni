@@ -56,7 +56,7 @@
         $qhd = $('#id_has_qhd');
     z.body.on('change', '#upload-webapp select', function() {
         // IT'S FINE. IT'S FINE.
-        if (!$upload_form.find('option[value$="-desktop"]:selected, option[value$="-tablet"]:selected').length) {
+        if (!$upload_form.find('option[value$="-desktop"]:selected').length) {
             $qhd.prop('checked', true).trigger('change');
         } else if ($upload_form.find('option:selected').length) {
             $qhd.prop('checked', false).trigger('change');
@@ -85,6 +85,56 @@
         })
     );
 
+    $('#submit-form-factor a.form_factor_choice').on('click',
+        _pd(function() {
+            var $this = $(this),
+                $input = $('#id_form_factors'),
+                vals = $input.val() || [],
+                val = $this.attr('data-value'),
+                selected = $this.toggleClass('selected').hasClass('selected'),
+                $responsive = $('#form-factor-responsive');
+
+            function update_vals(vals, selected, val) {
+                if (selected) {
+                    vals.push(val);
+                } else {
+                    delete vals[vals.indexOf(val)];
+                }
+            }
+
+            if (val === 'responsive') {
+                // Handle responsive option.
+                $('.form-factor-choices a.form-fields').each(function(i, e) {
+                    $(e).toggleClass('selected', selected);
+                    update_vals(vals, selected, $(e).attr('data-value'));
+                });
+            } else {
+                // Handle other options, single item selected.
+                update_vals(vals, selected, val);
+
+                // Handle cases where we need to turn on/off responsive button.
+                if (!selected && $responsive.hasClass('selected')) {
+                    // If deselected but responsive is still selected.
+                    $responsive.removeClass('selected');
+                } else if (selected && !$responsive.hasClass('selected')) {
+                    // If selected but responsive is not selected, check others.
+                    var enable = true;
+                    $('.form-factor-choices a.form-fields').each(function(i, e) {
+                        if (!$(e).hasClass('selected')) {
+                            enable = false;
+                        }
+                    });
+                    if (enable) {
+                        $responsive.addClass('selected');
+                    }
+                }
+            }
+
+            $input.val(vals).trigger('change');
+            $compat_save_button.removeClass('hidden');
+        })
+    );
+
     function nullifySelections() {
         $('#submit-payment-type a.choice').removeClass('selected')
             .find('input').removeAttr('checked');
@@ -103,12 +153,12 @@
     // Condition to show packaged tab...ugly but works.
     function showPackagedTab() {
         // If the Android flag is disabled, and you tried to select
-        // Android Mobile or Tablet... no packaged apps for you.
+        // Android... no packaged apps for you.
         // (This lets us prevent you from marking your app as compatible
         // with both Firefox OS *and* Android when Android support
         // hasn't landed yet.)
         if (!$('[data-packaged-platforms~="android"]').length &&
-            $('option[value*="-android-"]:selected').length) {
+            $('option[value*="-android"]:selected').length) {
             return false;
         }
 
@@ -122,7 +172,7 @@
         return ($('#id_free_platforms option[value="free-firefoxos"]:selected').length &&
             $('#id_free_platforms option:selected').length == 1) ||
             $('#id_paid_platforms option[value="paid-firefoxos"]:selected').length ||
-            $('[data-packaged-platforms~="android"] option[value*="-android-"]:selected').length ||
+            $('[data-packaged-platforms~="android"] option[value*="-android"]:selected').length ||
             $('[data-packaged-platforms~="desktop"] option[value$="-desktop"]:selected').length ||
             allTabsDeselected();
     }

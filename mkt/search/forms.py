@@ -2,9 +2,10 @@ from django import forms
 
 from tower import ugettext_lazy as _lazy
 
-from addons.models import Category
 import amo
+from addons.models import Category
 
+import mkt
 from mkt.api.forms import SluggableModelChoiceField
 
 
@@ -44,19 +45,17 @@ PREMIUM_CHOICES = [
     ('other', _lazy(u'Other System for In-App')),
 ]
 
-DEVICE_CHOICES = [
-    ('', _lazy(u'Any Device Type')),
+PLATFORM_CHOICES = [
+    ('', _lazy(u'Any Platform')),
     ('desktop', _lazy(u'Desktop')),
-    ('mobile', _lazy(u'Mobile')),
-    ('tablet', _lazy(u'Tablet')),
+    ('android', _lazy(u'Android')),
     ('firefoxos', _lazy(u'Firefox OS')),
 ]
 
-DEVICE_CHOICES_IDS = {
-    'desktop': amo.DEVICE_DESKTOP.id,
-    'mobile': amo.DEVICE_MOBILE.id,
-    'tablet': amo.DEVICE_TABLET.id,
-    'firefoxos': amo.DEVICE_GAIA.id,
+PLATFORM_CHOICES_IDS = {
+    'desktop': mkt.PLATFORM_DESKTOP.id,
+    'android': mkt.PLATFORM_ANDROID.id,
+    'firefoxos': mkt.PLATFORM_FXOS.id,
 }
 
 # "Relevance" doesn't make sense for Category listing pages.
@@ -91,7 +90,7 @@ class ApiSearchForm(forms.Form):
         queryset=Category.objects.filter(type=amo.ADDON_WEBAPP),
         sluggable_to_field_name='slug', required=False)
     device = forms.ChoiceField(
-        required=False, choices=DEVICE_CHOICES, label=_lazy(u'Device type'))
+        required=False, choices=PLATFORM_CHOICES, label=_lazy(u'Platform'))
     premium_types = forms.MultipleChoiceField(
         widget=forms.CheckboxSelectMultiple(), required=False,
         label=_lazy(u'Premium types'), choices=PREMIUM_CHOICES)

@@ -51,8 +51,8 @@
             {% endif %}
           </li>
           <li class="item-devices">
-            {{ device_list(addon) }}
-            <a href="{{ addon.get_dev_url('payments') }}#edit-app-basic">{{ _('Change Devices') }}</a>
+            {{ platform_list(addon) }}
+            <a href="{{ addon.get_dev_url('payments') }}#edit-app-basic">{{ _('Change Platforms &amp; Form Factors') }}</a>
           </li>
 
           {# Content ratings disable message. #}
