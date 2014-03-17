@@ -13,8 +13,7 @@ from test_utils import RequestFactory
 
 import amo
 from access.models import Group, GroupUser
-from addons.models import (Addon, AddonDeviceType, AddonUpsell,
-                           AddonUser, Category, Preview)
+from addons.models import Addon, AddonUpsell, AddonUser, Category, Preview
 from amo.tests import AMOPaths, app_factory, TestCase
 from files.models import FileUpload
 from market.models import Price, PriceCurrency
@@ -182,10 +181,9 @@ class TestAppCreateHandler(CreateHandler, AMOPaths):
     def test_list_anon(self):
         eq_(self.anon.get(self.list_url).status_code, 403)
 
-    def test_get_device(self):
+    def test_get_platform(self):
         app = self.create_app()
-        AddonDeviceType.objects.create(addon=app,
-                                       device_type=amo.DEVICE_DESKTOP.id)
+        app.platform_set.create(platform_id=mkt.PLATFORM_DESKTOP.id)
         res = self.client.get(self.get_url)
         eq_(res.status_code, 200)
         content = json.loads(res.content)
@@ -261,7 +259,7 @@ class TestAppCreateHandler(CreateHandler, AMOPaths):
             'description': 'wat...',
             'premium_type': 'free',
             'regions': ['us'],
-            'device_types': amo.DEVICE_LOOKUP.keys()
+            'device_types': mkt.PLATFORM_LOOKUP.keys()
         }
 
     def test_put(self):
@@ -326,7 +324,7 @@ class TestAppCreateHandler(CreateHandler, AMOPaths):
                             [c.slug for c in app.categories.all()])
         eq_(data['current_version'], app.current_version.version)
         self.assertSetEqual(data['device_types'],
-                            [n.api_name for n in amo.DEVICE_TYPES.values()])
+                            [n.slug for n in mkt.PLATFORM_TYPES.values()])
         eq_(data['homepage'], u'http://www.whatever.com')
         eq_(data['is_packaged'], False)
         eq_(data['author'], 'Mozilla Labs')
@@ -379,12 +377,12 @@ class TestAppCreateHandler(CreateHandler, AMOPaths):
     def test_put_devices_worked(self):
         app = self.create_app()
         data = self.base_data()
-        data['device_types'] = [a.api_name for a in amo.DEVICE_TYPES.values()]
+        data['device_types'] = [a.slug for a in mkt.PLATFORM_TYPES.values()]
         res = self.client.put(self.get_url, data=json.dumps(data))
         eq_(res.status_code, 202)
         app = Webapp.objects.get(pk=app.pk)
-        eq_(set(d for d in app.device_types),
-            set(amo.DEVICE_TYPES[d] for d in amo.DEVICE_TYPES.keys()))
+        eq_(set(p for p in app.platforms),
+            set(mkt.PLATFORM_TYPES[p] for p in mkt.PLATFORM_TYPES.keys()))
 
     def test_put_desktop_error_nice(self):
         self.create_app()

@@ -11,7 +11,7 @@ from test_utils import RequestFactory
 
 import amo
 import amo.tests
-from addons.models import AddonCategory, AddonDeviceType, Category, Preview
+from addons.models import AddonCategory, Category, Preview
 from market.models import PriceCurrency
 
 import mkt
@@ -22,9 +22,8 @@ from mkt.search.serializers import ESAppSerializer
 from mkt.site.fixtures import fixture
 from mkt.webapps.api import AppSerializer
 from mkt.webapps.models import Installed, Webapp, WebappIndexer
-from mkt.webapps.utils import (dehydrate_content_rating,
-                               _filter_iarc_obj_by_region,
-                               get_supported_locales)
+from mkt.webapps.utils import (_filter_iarc_obj_by_region,
+                               dehydrate_content_rating, get_supported_locales)
 from users.models import UserProfile
 from versions.models import Version
 
@@ -584,8 +583,7 @@ class TestESAppToDict(amo.tests.ESTestCase):
         eq_(res['weekly_downloads'], 9999)
 
     def test_devices(self):
-        AddonDeviceType.objects.create(addon=self.app,
-                                       device_type=amo.DEVICE_GAIA.id)
+        self.app.platform_set.create(platform_id=mkt.PLATFORM_FXOS.id)
         self.app.save()
         self.refresh('webapp')
 
