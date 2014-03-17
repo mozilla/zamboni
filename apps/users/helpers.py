@@ -42,7 +42,7 @@ def user_link(user):
 
 
 @register.function
-def users_list(users, size=None):
+def users_list(users, size=None, max_text_length=None):
     if not users:
         return ''
 
@@ -50,6 +50,10 @@ def users_list(users, size=None):
     if size and size < len(users):
         users = users[:size]
         tail = [_('others', 'user_list_others')]
+
+    if max_text_length:
+        return jinja2.Markup(','.join(
+            [_user_link(user, max_text_length) for user in users] + tail))
 
     return jinja2.Markup(', '.join(map(_user_link, users) + tail))
 
@@ -62,12 +66,18 @@ def addon_users_list(context, addon):
     return ctx
 
 
-def _user_link(user):
+def _user_link(user, max_text_length=None):
     if isinstance(user, basestring):
         return user
     # Marketplace doesn't have user profile pages.
     if settings.MARKETPLACE:
         return jinja2.escape(smart_unicode(user.name))
+
+    if max_text_length:
+        username = jinja2.escape(smart_unicode(
+            jinja2.filters.do_truncate(user.name, max_text_length, True)))
+        return u'<a href="%s">%s</a>' % (user.get_url_path(), username)
+
     return u'<a href="%s">%s</a>' % (
         user.get_url_path(), jinja2.escape(smart_unicode(user.name)))
 
