@@ -30,10 +30,10 @@
       <table>
         <thead>
           <tr>
-            <th>Icon</th>
-            <th>Name</th>
-            <th>Price Point</th>
-            <th>Buy URL</th>
+            <th>{{ _('Icon') }}</th>
+            <th>{{ _('Name') }}</th>
+            <th>{{ _('Price Point') }}</th>
+            <th>{{ _('Buy URL') }}</th>
             <th></th>
           </tr>
         </thead>
@@ -43,7 +43,7 @@
           {% endfor %}
         </tbody>
       </table>
-      <button id="add-in-app-product">+ Add a product</button>
+      <button id="add-in-app-product">{{ _('+ Add a product') }}</button>
     </div>
     <script id="in-app-product-row-template" type="x-template">
       {% with product=new_product %}
