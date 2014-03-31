@@ -323,8 +323,9 @@ def require_in_app_payments(render_view):
     def inner(request, addon_id, addon, *args, **kwargs):
         inapp = addon.premium_type in amo.ADDON_INAPPS
         if not inapp:
-            messages.error(request,
-                        _('Your app is not configured for in-app payments.'))
+            messages.error(
+                    request,
+                    _('Your app is not configured for in-app payments.'))
             return redirect(reverse('mkt.developers.apps.payments',
                                     args=[addon.app_slug]))
         else:
@@ -342,8 +343,8 @@ def in_app_products(request, addon_id, addon, webapp=True, account=None):
     new_product = InAppProduct(webapp=addon)
     form = InAppProductForm()
     return render(request, 'developers/payments/in-app-products.html',
-                {'addon': addon, 'form': form, 'new_product': new_product,
-                 'owner': owner, 'products': products, 'form': form})
+                  {'addon': addon, 'form': form, 'new_product': new_product,
+                   'owner': owner, 'products': products, 'form': form})
 
 
 @login_required
