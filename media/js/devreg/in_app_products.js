@@ -16,8 +16,10 @@
 
         this.format = function (id) {
             if (!pricePoints.hasOwnProperty(id)) {
+                // This uses `then` because it returns a modified promise. Do
+                // not change it to `done`, it will stop working.
                 pricePoints[id] = $.get(pricePointUrl(id))
-                                   .done(function (pricePoint) {
+                                   .then(function (pricePoint) {
                     return priceForCurrencyCode(pricePoint.prices, 'USD');
                 });
             }
