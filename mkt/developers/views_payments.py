@@ -335,7 +335,7 @@ def require_in_app_payments(render_view):
 
 @waffle_switch('in-app-products')
 @login_required
-@dev_required(owner_for_post=True, webapp=True)
+@dev_required(webapp=True)
 @require_in_app_payments
 def in_app_products(request, addon_id, addon, webapp=True, account=None):
     owner = acl.check_addon_ownership(request, addon)

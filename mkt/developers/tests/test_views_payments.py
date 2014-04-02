@@ -7,6 +7,7 @@ from curling.lib import HttpClientError
 from mock import ANY
 from nose.tools import eq_, ok_, raises
 from pyquery import PyQuery as pq
+from waffle.models import Switch
 
 import amo
 import amo.tests
@@ -133,6 +134,32 @@ class TestRequireInAppPayments(amo.tests.TestCase):
         addon = mock.Mock(premium_type=amo.ADDON_FREE, app_slug='foo')
         response = render_in_app_view(addon=addon, request=None, addon_id=None)
         eq_(response.status_code, 302)
+
+
+class TestInAppProductsView(InappTest):
+    fixtures = fixture('webapp_337141', 'user_999')
+
+    def setUp(self):
+        super(TestInAppProductsView, self).setUp()
+        self.waffle = Switch.objects.create(name='in-app-products',
+                                            active=True)
+        self.url = reverse('mkt.developers.apps.in_app_products',
+                           args=[self.app.app_slug])
+
+    def get(self):
+        return self.client.get(self.url)
+
+    def test_finds_products(self):
+        eq_(self.get().status_code, 200)
+
+    def test_requires_author(self):
+        self.login(self.other)
+        eq_(self.get().status_code, 403)
+
+    def test_without_waffle(self):
+        self.waffle.active = False
+        self.waffle.save()
+        eq_(self.get().status_code, 404)
 
 
 @mock.patch('mkt.developers.views_payments.client')
