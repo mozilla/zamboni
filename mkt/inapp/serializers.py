@@ -22,9 +22,7 @@ class InAppProductSerializer(serializers.ModelSerializer):
 
 
 class InAppProductForm(forms.ModelForm):
-    logo_url = forms.URLField(
-            validators=[URLValidator(schemes=['http', 'https'])])
 
     class Meta:
         model = InAppProduct
-        fields = ['webapp', 'price', 'name', 'logo_url']
+        fields = ['price',]
