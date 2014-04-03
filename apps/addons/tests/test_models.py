@@ -615,7 +615,7 @@ class TestAddonModels(amo.tests.TestCase):
                                    int(time.mktime(a.modified.timetuple())))
 
         a.type = amo.ADDON_WEBAPP  # a is now a Webapp, with no icon_hash.
-        assert a.icon_url.endswith('?modified=never')
+        assert a.icon_url.endswith('?modified=0')
 
         a.icon_hash = 'fakehash'  # a is now a Webapp, with an icon_hash.
         assert a.icon_url.endswith('?modified=fakehash')

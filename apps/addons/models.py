@@ -1009,7 +1009,7 @@ class Addon(amo.models.OnChangeMixin, amo.models.ModelBase):
             # eventually changed, icon_hash will be updated. For regular Addons
             # we rely on the modified instead like we always have.
             if self.type == amo.ADDON_WEBAPP:
-                suffix = getattr(self, 'icon_hash', None) or 'never'
+                suffix = getattr(self, 'icon_hash', None) or 0
             else:
                 suffix = int(time.mktime(self.modified.timetuple()))
             return settings.ADDON_ICON_URL % (
