@@ -2140,6 +2140,22 @@ class TestReviewApp(AppReviewerTest, AccessMixin, AttachmentManagementMixin,
         response = self.client.get(self.url)
         assert 'IDN domain!' in response.content
 
+    def test_priority_flag_cleared_for_public(self):
+        self.get_app().update(priority_review = True)
+        data = {'action': 'public', 'device_types': '', 'browsers': '',
+                'comments': 'something'}
+        data.update(self._attachment_management_form(num=0))
+        self.post(data)
+        eq_(self.get_app().priority_review, False)
+
+    def test_priority_flag_uncleared_for_reject(self):
+        self.get_app().update(priority_review = True)
+        data = {'action': 'reject', 'device_types': '', 'browsers': '',
+                'comments': 'something'}
+        data.update(self._attachment_management_form(num=0))
+        self.post(data)
+        eq_(self.get_app().priority_review, True)
+
 
 class TestCannedResponses(AppReviewerTest):
 
@@ -3057,6 +3073,10 @@ class TestQueueSort(AppReviewerTest):
         request = rf.get(url, {'sort': 'name', 'order': 'desc'})
         apps = _do_sort(request, RereviewQueue.objects.all())
         eq_([earlier_rrq.addon, later_rrq.addon], list(apps))
+
+    def test_sort_with_priority_review(self):
+        """Tests the sorts are correct with a priority review flagged app."""
+        #do some testing here
 
 
 class TestAppsReviewing(AppReviewerTest, AccessMixin):
