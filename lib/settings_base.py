@@ -432,7 +432,6 @@ INSTALLED_APPS = (
     'jingo_minify',
     'market',
     'lib.es',
-    'pages',
     'perf',
     'product_details',
     'reviews',

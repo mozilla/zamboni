@@ -57,9 +57,6 @@ urlpatterns = patterns('',
     # Performance wall of shame.
     ('^performance/', include('perf.urls')),
 
-    # Localizable pages.
-    ('', include('pages.urls')),
-
     # App versions.
     ('pages/appversions/', include('applications.urls')),
 
@@ -103,15 +100,6 @@ urlpatterns = patterns('',
 
     ('^users/info/(\d+)',
      lambda r, id: redirect('users.profile', id, permanent=True)),
-
-    ('^pages/about$',
-     lambda r: redirect('pages.about', permanent=True)),
-
-    ('^pages/credits$',
-     lambda r: redirect('pages.credits', permanent=True)),
-
-    ('^pages/faq$',
-     lambda r: redirect('pages.faq', permanent=True)),
 
     # Redirect persona/xxx
     ('^getpersonas$',
