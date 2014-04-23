@@ -288,6 +288,7 @@ class AdminSettingsForm(PreviewForm):
     mozilla_contact = SeparatedValuesField(forms.EmailField, separator=',',
                                            required=False)
     vip_app = forms.BooleanField(required=False)
+    priority_review = forms.BooleanField(required=False)
     tags = forms.CharField(required=False)
     banner_regions = JSONMultipleChoiceField(
         required=False, choices=mkt.regions.REGIONS_CHOICES_NAME)
@@ -311,6 +312,7 @@ class AdminSettingsForm(PreviewForm):
         super(AdminSettingsForm, self).__init__(*args, **kw)
 
         self.initial['vip_app'] = addon.vip_app
+        self.initial['priority_review'] = addon.priority_review
 
         if self.instance:
             self.initial['mozilla_contact'] = addon.mozilla_contact
@@ -366,6 +368,8 @@ class AdminSettingsForm(PreviewForm):
 
         vip = self.cleaned_data.get('vip_app')
         addon.update(vip_app=bool(vip))
+        priority = self.cleaned_data.get('priority_review')
+        addon.update(priority_review=bool(priority))
 
         tags = self.cleaned_data.get('tags')
         if tags:

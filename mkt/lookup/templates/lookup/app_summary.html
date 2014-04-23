@@ -63,7 +63,14 @@
         <dt>{{ _('Submitted') }}</dt>
         <dd>{{ app.created|babel_datetime }}</dd>
         <dt>{{ _('Status') }}</dt>
-        <dd>{{ amo.MKT_STATUS_CHOICES[app.status] }}</dd>
+        <dd>
+            {{ amo.MKT_STATUS_CHOICES[app.status] }} -
+            {% if app.priority_review %}
+              <a href="" class="button disabled">{{ _('Review Prioritized') }}</a>
+            {% else %}
+              <a href="?prioritize" class="button">{{ _('Prioritize Review?') }}</a>
+            {% endif %}
+        </dd>
         <dt>{{ _('Abuse Reports') }}</dt>
         <dd>{{ abuse_reports }}</dd>
         <dt>{{ _('Permissions') }}</dt>

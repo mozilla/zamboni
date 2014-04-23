@@ -813,6 +813,27 @@ class TestAppSummary(AppSummaryTest):
         res = self.client.get(self.url)
         eq_(res.status_code, 200)
 
+    def test_priority_button_available(self):
+        res = self.summary()
+        eq_(pq(res.content)('section.column-b a.button').attr('href'),
+            '?prioritize')
+        eq_(pq(res.content)('section.column-b a.button').text(),
+            'Prioritize Review?')
+
+    def test_priority_button_already_prioritized(self):
+        self.app.update(priority_review=True)
+        res = self.summary()
+        eq_(pq(res.content)('section.column-b a.button,disabled').attr('href'),
+            '')
+        eq_(pq(res.content)('section.column-b a.button,disabled').text(),
+            'Review Prioritized')
+
+    def test_priority_button_works(self):
+        self.url += '?prioritize'
+        print self.url
+        res = self.summary()
+        self.app.reload()
+        eq_(self.app.priority_review, True);
 
 class TestAppSummaryPurchases(AppSummaryTest):
 
