@@ -21,12 +21,7 @@ def addon_to_dict(addon, disco=False, src='api'):
     v = addon.current_version
     url = lambda u, **kwargs: settings.SITE_URL + urlparams(u, **kwargs)
 
-    if disco:
-        learnmore = settings.SERVICES_URL + reverse('discovery.addons.detail',
-                                                    args=[addon.slug])
-        learnmore = urlparams(learnmore, src='discovery-personalrec')
-    else:
-        learnmore = url(addon.get_url_path(), src=src)
+    learnmore = url(addon.get_url_path(), src=src)
 
     d = {
         'id': addon.id,
