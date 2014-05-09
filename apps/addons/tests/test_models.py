@@ -31,7 +31,7 @@ from amo.helpers import absolutify
 from amo.signals import _connect, _disconnect
 from applications.models import Application, AppVersion
 from constants.applications import DEVICE_TYPES
-from devhub.models import ActivityLog, RssKey, SubmitStep
+from devhub.models import ActivityLog
 from editors.models import EscalationQueue
 from files.models import File, Platform
 from files.tests.test_models import UploadTest
@@ -1409,9 +1409,6 @@ class TestAddonDelete(amo.tests.TestCase):
         FrozenAddon.objects.create(addon=addon)
         Preview.objects.create(addon=addon)
 
-        RssKey.objects.create(addon=addon)
-        SubmitStep.objects.create(addon=addon, step=0)
-
         AddonPremium.objects.create(addon=addon)
         AddonPaymentData.objects.create(addon=addon)
 
@@ -1652,7 +1649,7 @@ class TestAddonFromUpload(UploadTest):
         self.addCleanup(translation.deactivate)
 
     def manifest(self, basename):
-        return os.path.join(settings.ROOT, 'apps', 'devhub', 'tests',
+        return os.path.join(settings.ROOT, 'mkt', 'developers', 'tests',
                             'addons', basename)
 
     def test_blacklisted_guid(self):
