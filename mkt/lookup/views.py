@@ -400,8 +400,14 @@ def app_search(request):
             app['name'] = app['name__localized_string']
             results.append(app)
         else:
-            # This is a result from elasticsearch which returns name as a list.
-            app['url'] = reverse('lookup.app_summary', args=[app['id']])
+            # This is a result from elasticsearch which returns lists.
+            ids = [i for i in app['id']]
+            app_id = ids.pop(0)
+            if len(ids):
+                raise ValueError('App {app} unexpectedly had multiple '
+                                 'IDs'.format(app=app))
+            app['url'] = reverse('lookup.app_summary', args=[app_id])
+            app['id'] = app_id
             for field in ('id', 'app_slug'):
                 app[field] = app.get(field)
             for name in app['name']:
