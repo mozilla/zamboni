@@ -167,8 +167,7 @@
         };
 
         this.after('initialize', function () {
-            this.baseUrl = format('/api/v1/payments/{app_slug}/in-app/',
-                {app_slug: 'carrier-info-2'});
+            this.baseUrl = $('#in-app-products').data('api-url');
             this.name = this.select('nameSelector');
             this.price = this.select('priceSelector');
             this.logoUrl = this.select('logoUrlSelector');
