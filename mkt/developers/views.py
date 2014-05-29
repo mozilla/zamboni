@@ -1109,13 +1109,10 @@ def debug(request, addon):
         'pay_request': ''
     }
     if addon.is_premium():
-        data['pay_request'] = get_product_jwt(
-            WebAppProduct(addon),
-            user=request.amo_user,
-            region=request.REGION,
-            source=request.REQUEST.get('src', ''),
-            lang=request.LANG
-        )['webpayJWT']
+        # Minimum needed to trigger a payment.
+        cont = Contribution(addon=addon)
+        data['pay_request'] = get_product_jwt(WebAppProduct(addon),
+                                              cont)['webpayJWT']
 
     return render(request, 'developers/debug.html',
                   {'app': addon, 'data': data})
