@@ -12,7 +12,9 @@ ALTER TABLE `stats_contributions` DROP COLUMN `client_data_id`;
 ALTER TABLE `reviews`
   DROP FOREIGN KEY `client_data_id_refs_id_d160c5ba`;
 ALTER TABLE `reviews` DROP COLUMN `client_data_id`;
+
+ALTER TABLE users_install DROP INDEX addon_id;
 ALTER TABLE `users_install`
   DROP FOREIGN KEY `client_data_id_refs_id_15062d7f`;
-ALTER TABLE `users_install` DROP COLUMN `client_data_id`;
+ALTER IGNORE TABLE `users_install` DROP COLUMN `client_data_id`;
 DROP TABLE IF EXISTS `client_data`;
