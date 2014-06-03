@@ -164,18 +164,24 @@ class Collection(amo.models.ModelBase):
         return bool(self.image_hash)
 
 
-class CollectionMembership(amo.models.ModelBase):
-    collection = models.ForeignKey(Collection)
+class BaseMembership(amo.models.ModelBase):
     app = models.ForeignKey(Webapp)
     order = models.SmallIntegerField(null=True)
+
+    class Meta:
+        abstract = True
+        ordering = ('order',)
+
+
+class CollectionMembership(BaseMembership):
+    collection = models.ForeignKey(Collection)
 
     def __unicode__(self):
         return u'"%s" in "%s"' % (self.app.name, self.collection.name)
 
-    class Meta:
+    class Meta(BaseMembership.Meta):
         db_table = 'app_collection_membership'
         unique_together = ('collection', 'app',)
-        ordering = ('order',)
 
 
 def remove_deleted_apps(*args, **kwargs):

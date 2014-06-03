@@ -4,6 +4,7 @@ from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
 
+import amo
 import amo.models
 from amo.models import SlugField
 from addons.models import Category, Preview
@@ -12,10 +13,12 @@ from translations.fields import PurifiedField, save_signal
 import mkt.carriers
 import mkt.regions
 from mkt.collections.fields import ColorField
-from mkt.collections.models import Collection
+from mkt.collections.models import BaseMembership, Collection
 from mkt.constants.feed import FEEDAPP_TYPES
 from mkt.ratings.validators import validate_rating
 from mkt.webapps.models import Webapp
+
+from .constants import BRAND_LAYOUT_CHOICES, BRAND_TYPE_CHOICES
 
 
 class FeedApp(amo.models.ModelBase):
@@ -34,7 +37,7 @@ class FeedApp(amo.models.ModelBase):
 
     # Optionally linked to a pull quote.
     pullquote_rating = models.PositiveSmallIntegerField(null=True, blank=True,
-        validators=[validate_rating])
+        validators=[validate_rating])  # noqa
     pullquote_text = PurifiedField(null=True)
     pullquote_attribution = PurifiedField(null=True)
 
@@ -65,6 +68,36 @@ class FeedApp(amo.models.ModelBase):
         return bool(self.image_hash)
 
 
+class FeedBrand(amo.models.ModelBase):
+    _apps = models.ManyToManyField(Webapp, through='feedbrandmembership',
+                                   related_name='app_brands')
+    brand_type = models.PositiveIntegerField(choices=BRAND_TYPE_CHOICES)
+    layout = models.PositiveIntegerField(choices=BRAND_LAYOUT_CHOICES)
+    slug = SlugField(max_length=30, unique=True)
+
+    class Meta:
+        db_table = 'mkt_feed_brand'
+
+    def apps(self):
+        """
+        Public apps in the brand, ordered by their position in the
+        FeedBrandMembership model.
+        """
+        return self._apps.filter(disabled_by_user=False,
+            status=amo.STATUS_PUBLIC).order_by('feedbrandmembership')
+
+
+class FeedBrandMembership(BaseMembership):
+    brand = models.ForeignKey(FeedBrand)
+
+    def __unicode__(self):
+        return u'"%s" in "%s"' % (self.app.name, self.brand.name)
+
+    class Meta(BaseMembership.Meta):
+        db_table = 'mkt_feed_brand_membership'
+        unique_together = ('brand', 'app',)
+
+
 class FeedItem(amo.models.ModelBase):
     """
     Allows objects from multiple models to be hung off the feed.
@@ -79,6 +112,7 @@ class FeedItem(amo.models.ModelBase):
 
     # Types of objects that may be contained by a feed item.
     app = models.ForeignKey(FeedApp, null=True)
+    editorial_brand = models.ForeignKey(FeedBrand, null=True)
     collection = models.ForeignKey(Collection, null=True)
 
     class Meta:
