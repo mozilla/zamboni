@@ -277,6 +277,9 @@ NOBODY_EMAIL = 'Firefox Marketplace <nobody@mozilla.org>'
 SENIOR_EDITORS_EMAIL = 'amo-admin-reviews@mozilla.org'
 THEMES_EMAIL = 'theme-reviews@mozilla.org'
 
+# TODO: Remove me when ADDON_ICON_URL goes away.
+DEFAULT_APP = 'firefox'
+
 ###########################################
 # Paths
 #
