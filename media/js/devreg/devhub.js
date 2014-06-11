@@ -130,7 +130,6 @@ $(document).ready(function() {
             $error_message = $("<strong>", {'text': message});
             $error_message.html($error_message.html().replace(/\n/g, "<br>"));
             $error_box.append($error_message);
-            $error_box.append();
             $error_box.append($eb_messages);
 
             $.each(messages, function(i, m) {
