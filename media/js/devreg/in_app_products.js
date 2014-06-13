@@ -36,7 +36,6 @@
         });
 
         this.setValue = function (value) {
-            this.value = value;
             $.when(this.attr.outputFormatter(value))
              .done((function (newValue) {
                 this.$node.text(newValue);
@@ -44,12 +43,9 @@
         };
 
         this.after('initialize', function () {
-            var self = this;
-            this.dataSource = this.attr.dataSource;
-            this.name = this.attr.name;
-            this.dataSource.on('dataChange', function (e, data) {
-                self.setValue(data[self.name]);
-            });
+            this.attr.dataSource.on('dataChange', (function (e, data) {
+                this.setValue(data[this.attr.name])
+            }).bind(this));
         });
     });
 
@@ -64,20 +60,15 @@
         });
 
         this.setValue = function (value) {
-            this.value = value;
-            $.when(this.attr.outputFormatter(value))
-             .done((function (newValue) {
-                this.output.text(newValue);
-            }).bind(this));
-            this.input.val(value);
-        };
-
-        this.valueChanged = function (value) {
             if (this.value != value) {
+                this.value = value;
+                this.data[this.name] = this.value;
+                this.input.val(value);
                 this.trigger('dataInlineEditChanged', {
                     name: this.name,
                     value: value,
                 });
+                this.trigger('dataChange', this.data);
             }
         };
 
@@ -85,6 +76,12 @@
             this.name = this.attr.name;
             this.output = this.select('outputSelector');
             this.input = this.select('inputSelector');
+            this.displayComponent = InlineTextComponent.attachTo(this.output, {
+                name: this.name,
+                outputFormatter: this.attr.outputFormatter,
+                dataSource: this,
+            });
+            this.data = {};
 
             if (typeof this.attr.value === 'undefined') {
                 this.attr.value = this.input.val() || this.output.text();
@@ -106,13 +103,13 @@
             switch (this.input.prop('tagName')) {
                 case 'INPUT':
                     this.on(this.input, 'keyup', function (e) {
-                        this.valueChanged(e.target.value);
+                        this.setValue(e.target.value);
 
                     });
                     break;
                 case 'SELECT':
                     this.on(this.input, 'change', function (e) {
-                        this.valueChanged(e.target.value);
+                        this.setValue(e.target.value);
                     });
                     break;
             }
@@ -121,7 +118,7 @@
                 this.trigger('uiStartInlineEdit');
             }
 
-            this.valueChanged(this.attr.value);
+            this.setValue(this.attr.value);
         });
     });
 
