@@ -1069,3 +1069,39 @@ class TestActivity(amo.tests.TestCase):
         doc = pq(res.content)
         assert 'purchased' in doc('li.item').eq(0).text()
         assert 'edited' in doc('li.item').eq(1).text()
+
+
+class TestAppActivity(amo.tests.TestCase):
+    fixtures = ['base/users'] + fixture('webapp_337141')
+
+    def setUp(self):
+        self.app = Webapp.objects.get(pk=337141)
+        self.reviewer = UserProfile.objects.get(username='admin')
+        self.user = UserProfile.objects.get(username='regularuser')
+        self.url = reverse('lookup.app_activity', args=[self.app.pk])
+
+    def test_not_allowed(self):
+        self.client.logout()
+        self.assertLoginRequired(self.client.get(self.url))
+
+    def test_not_even_mine(self):
+        self.client.login(username=self.user.email, password='password')
+        eq_(self.client.get(self.url).status_code, 403)
+
+    def test_access(self):
+        self.client.login(username=self.reviewer.email, password='password')
+        res = self.client.get(self.url)
+        eq_(res.status_code, 200)
+
+    def test_logs(self):
+        # Admin log.
+        amo.log(amo.LOG.COMMENT_VERSION, self.app, self.app.current_version,
+                user=self.user)
+        # Regular log.
+        amo.log(amo.LOG.MANIFEST_UPDATED, self.app, user=self.user)
+
+        self.client.login(username=self.reviewer.email, password='password')
+        res = self.client.get(self.url)
+        doc = pq(res.content)
+        assert 'manifest updated' in doc('li.item').eq(0).text()
+        assert 'Comment on' in doc('li.item').eq(1).text()
