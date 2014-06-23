@@ -174,37 +174,38 @@
         };
 
         this.save = function () {
-            this.error.text('');
-            this.saveButton.attr('disabled', true);
-            var method = this.product.id ? 'put' : 'post';
-            console.log('saving product', method.toUpperCase(), this.url(),
-                        this.product);
+            var self = this;
+            self.error.text('');
+            self.saveButton.attr('disabled', true);
+            var method = self.product.id ? 'put' : 'post';
+            console.log('saving product', method.toUpperCase(), self.url(),
+                        self.product);
             $.ajax({
                 method: method,
-                url: this.url(),
-                data: this.product,
+                url: self.url(),
+                data: self.product,
                 headers: {
                     Authorization: 'mkt-shared-secret ' + login.userToken(),
                 },
-            }).always((function () {
-                this.saveButton.attr('disabled', false);
-            }).bind(this)).done((function (product) {
-                this.product = product;
-                this.trigger('uiDoneInlineEdit');
-                console.log('product saved', this.product);
-            }).bind(this)).fail((function (response) {
-                console.log('failed to save product', this.product);
+            }).always(function () {
+                self.saveButton.attr('disabled', false);
+            }).done(function (product) {
+                self.product = product;
+                self.trigger('uiDoneInlineEdit');
+                console.log('product saved', self.product);
+            }).fail(function (response) {
+                console.log('failed to save product', self.product);
                 var fieldErrors = response.responseJSON;
                 if (fieldErrors) {
-                    for (var field in fieldErrors) {
-                        this.components[field].trigger(
+                    Object.keys(fieldErrors).forEach(function (field) {
+                        self.components[field].trigger(
                             'dataErrors', {errors: fieldErrors[field]});
-                    }
+                    });
                 } else {
-                    this.trigger('dataErrors',
-                                 {errors: [response.responseText]});
+                    self.trigger('dataErrors',
+                        {errors: [response.responseText]});
                 }
-            }).bind(this));
+            });
         };
 
         this.after('initialize', function () {
