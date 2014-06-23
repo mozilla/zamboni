@@ -276,7 +276,7 @@
             this.on(this.logoUrl, 'click', function (e) {
                 if (this.$node.hasClass('editing')) {
                     var url = prompt('Please enter your logo\'s URL.');
-                    this.logoUrl.parent().find('.field-error').text('');
+                    this.logoUrl.siblings('.field-error').text('');
                     this.trigger('dataInlineEditChanged', {
                         name: 'logo_url',
                         value: url,
@@ -287,7 +287,7 @@
 
             this.on(this.logoUrl, 'dataErrors', function (e, payload) {
                 e.stopPropagation();
-                this.logoUrl.parent().find('.field-error').text(payload.errors[0]);
+                this.logoUrl.siblings('.field-error').text(payload.errors[0]);
             });
 
             if (this.attr.startEditing) {
