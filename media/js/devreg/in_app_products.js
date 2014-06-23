@@ -105,7 +105,7 @@
 
             this.on('dataErrors', function (e, payload) {
                 e.stopPropagation();
-                this.input.after(this.error.text(payload.errors[0]));
+                this.error.text(payload.errors[0]);
             });
 
             switch (this.input.prop('tagName')) {
