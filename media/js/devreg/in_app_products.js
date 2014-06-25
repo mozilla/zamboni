@@ -177,7 +177,7 @@
             var self = this;
             self.error.text('');
             self.saveButton.attr('disabled', true);
-            var method = self.product.id ? 'put' : 'post';
+            var method = self.product.id ? 'patch' : 'post';
             console.log('saving product', method.toUpperCase(), self.url(),
                         self.product);
             $.ajax({
