@@ -297,12 +297,12 @@ msgstr ""
 
 #: media/js/devreg/payments-enroll.js:33
 msgid "Iraqi Bank Code"
-msgstr ""
+msgstr "Іракський банківський код"
 
 #. L10n: {0} is the name of a bank detected from the bank account code.
 #: media/js/devreg/payments-enroll.js:136
 msgid "Detected: {0}"
-msgstr ""
+msgstr "Виявлено: {0}"
 
 #. L10n: This sentence introduces a list of applications.
 #: media/js/devreg/payments-manage.js:31
@@ -357,11 +357,11 @@ msgstr "Всі тести пройшли успішно."
 
 #: media/js/devreg/validator.js:74 media/js/devreg/validator.js:356
 msgid "These tests were not run."
-msgstr ""
+msgstr "Ці тести не проводились."
 
 #: media/js/devreg/validator.js:117 media/js/devreg/validator.js:130
 msgid "Tests"
-msgstr "Тест"
+msgstr "Тести"
 
 #: media/js/devreg/validator.js:192
 msgid "Warning"
