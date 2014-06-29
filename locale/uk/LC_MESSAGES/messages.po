@@ -38,7 +38,7 @@ msgstr "Експериментальний"
 
 #: apps/addons/forms.py:39
 msgid "This name is already in use. Please choose another."
-msgstr ""
+msgstr "Це ім'я вже використовується. Виберіть будь ласка інше."
 
 #: apps/addons/forms.py:51 mkt/developers/forms.py:568 mkt/submit/forms.py:406
 msgid "This slug is already in use. Please choose another."
@@ -94,9 +94,9 @@ msgstr ""
 #: apps/addons/forms.py:245 mkt/developers/forms.py:873 mkt/webapps/serializers.py:244
 msgid "You can have only {0} category."
 msgid_plural "You can have only {0} categories."
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "Ви можете мати тільки {0} категорію."
+msgstr[1] "Ви можете мати тільки {0} категорій."
+msgstr[2] "Ви можете мати тільки {0} категорій."
 
 #: apps/addons/forms.py:253
 msgid "The miscellaneous category cannot be combined with additional categories."
@@ -129,15 +129,15 @@ msgstr "У списку"
 
 #: apps/addons/views.py:241
 msgid "Popular"
-msgstr ""
+msgstr "Популярні"
 
 #: apps/addons/views.py:242
 msgid "Recently Added"
-msgstr "Додані недавно"
+msgstr "Нещодавно додані"
 
 #: apps/addons/views.py:243
 msgid "Recently Updated"
-msgstr ""
+msgstr "Нещодавно оновлені"
 
 #: apps/addons/views.py:322
 msgid "Abuse reported."
@@ -145,7 +145,7 @@ msgstr ""
 
 #: apps/addons/widgets.py:48
 msgid "My add-on doesn't fit into any of the categories"
-msgstr ""
+msgstr "Мій додаток не підходить жодній з категорій"
 
 #: apps/addons/templates/addons/author_other_addons.html:4 apps/addons/templates/addons/impala/details-more.html:57
 msgid "Other add-ons by %(author)s"
@@ -161,15 +161,15 @@ msgstr "Заслати"
 
 #: apps/addons/templates/addons/button.html:15 apps/addons/templates/addons/impala/button.html:11 apps/addons/templates/addons/mobile/button.html:11
 msgid "No compatible versions"
-msgstr ""
+msgstr "Немає сумісних версій"
 
 #: apps/addons/templates/addons/button.html:20 apps/addons/templates/addons/impala/button.html:16
 msgid "Added to Mobile"
-msgstr ""
+msgstr "Додано до мобільного"
 
 #: apps/addons/templates/addons/button.html:22 apps/addons/templates/addons/impala/button.html:18
 msgid "Add to Mobile"
-msgstr ""
+msgstr "Додати до мобільного"
 
 #. {0} is a platform name like Windows or Mac OS X.
 #: apps/addons/templates/addons/button.html:53 apps/addons/templates/addons/includes/install_button.html:29
@@ -178,7 +178,7 @@ msgstr "для {0}"
 
 #: apps/addons/templates/addons/button.html:69 apps/addons/templates/addons/mobile/button.html:23
 msgid "View privacy policy"
-msgstr "Ознайомитися з політикою конфіденційності"
+msgstr "Ознайомитися з політикою приватності"
 
 #: apps/addons/templates/addons/button.html:74 apps/addons/templates/addons/details_box.html:98 apps/addons/templates/addons/mobile/button.html:28
 msgid "View End-User License Agreement"
@@ -187,7 +187,7 @@ msgstr ""
 #. This is a caption for a table. {0} is an add-on name.
 #: apps/addons/templates/addons/details_box.html:19
 msgid "Add-on Information for {0}"
-msgstr ""
+msgstr "Інформація додатку для {0}"
 
 #: apps/addons/templates/addons/details_box.html:23 apps/addons/templates/addons/mobile/details.html:61 mkt/developers/views.py:81 mkt/reviewers/templates/reviewers/includes/details.html:75
 #: mkt/reviewers/templates/reviewers/includes/mobile_details.html:96
@@ -206,11 +206,11 @@ msgstr "Працює з"
 
 #: apps/addons/templates/addons/details_box.html:49
 msgid "Required Apps"
-msgstr ""
+msgstr "Необхідні програми"
 
 #: apps/addons/templates/addons/details_box.html:51
 msgid "Required Add-ons"
-msgstr ""
+msgstr "Необхідні додатки"
 
 #: apps/addons/templates/addons/details_box.html:66
 msgctxt "list_sortby_downloads"
@@ -219,18 +219,18 @@ msgstr "Завантажень"
 
 #: apps/addons/templates/addons/details_box.html:74
 msgid "Average Daily Users"
-msgstr ""
+msgstr "Середня кількість щоденних користувачів"
 
 #. The Privacy Policy for this add-on.
 #: apps/addons/templates/addons/details_box.html:86 apps/addons/templates/addons/privacy.html:19 apps/addons/templates/addons/privacy.html:23 apps/addons/templates/addons/impala/button.html:40
 #: apps/addons/templates/addons/impala/details.html:270 mkt/developers/templates/developers/apps/edit/details.html:55 mkt/reviewers/templates/reviewers/includes/details.html:124
 #: mkt/reviewers/templates/reviewers/includes/mobile_details.html:145 mkt/templates/mkt/footer.html:15 templates/mobile/base_addons.html:79 templates/mobile/base_apps.html:68
 msgid "Privacy Policy"
-msgstr "Політика конфіденційності"
+msgstr "Політика приватності"
 
 #: apps/addons/templates/addons/details_box.html:89 mkt/reviewers/templates/reviewers/includes/details.html:127 mkt/reviewers/templates/reviewers/includes/mobile_details.html:148
 msgid "View Privacy Policy"
-msgstr ""
+msgstr "Ознайомитися з Політикою приватності"
 
 #: apps/addons/templates/addons/details_box.html:95
 msgid "EULA"
@@ -251,27 +251,31 @@ msgstr "Коментарі Розробника"
 
 #: apps/addons/templates/addons/details_box.html:157 apps/addons/templates/addons/impala/details.html:227
 msgid "Development Channel"
-msgstr ""
+msgstr "Канал розробника"
 
 #: apps/addons/templates/addons/details_box.html:160 apps/addons/templates/addons/mobile/details.html:121
 msgid ""
 "The Development Channel lets you test an experimental new version of this add-on before it's released to the general public. Once you install the development version, you will continue to get "
 "updates from this channel."
 msgstr ""
+"Канал розробника дозволяє вам тестувати експериментальну нову версію цього додатку перед його фінальним випуском. Як тільки ви встановите версію для розробників, ви будете отримувати "
+"оновлення з цього каналу."
 
 #: apps/addons/templates/addons/details_box.html:165 apps/addons/templates/addons/impala/details.html:237
 msgid "Install development version"
-msgstr ""
+msgstr "Встановити версію для розробників"
 
 #: apps/addons/templates/addons/details_box.html:169
 msgid ""
 "<strong>Caution:</strong> Development versions of this add-on have not been reviewed by Mozilla. Once you install a development version you will continue to receive development updates from this "
 "developer. To stop receiving development updates, reinstall the default version from the link above."
 msgstr ""
+"<strong>Застереження:</strong> Версії для розробників цього додатку не були перевірені Mozilla. Як тільки ви встановите версію для розробників, то будете надалі отримувати оновлення для цієї версії від цього "
+"розробника. Щоб зупинити отримання оновлень для розробників, перевстановіть типову версію за посиланням вгорі."
 
 #: apps/addons/templates/addons/details_box.html:178 apps/addons/templates/addons/impala/details.html:246
 msgid "Version {0}:"
-msgstr ""
+msgstr "Версія {0}:"
 
 #: apps/addons/templates/addons/details_box.html:192 mkt/reviewers/templates/reviewers/includes/details.html:172
 msgid "Nothing to see here! The developer did not include any details."
@@ -280,7 +284,7 @@ msgstr ""
 #: apps/addons/templates/addons/details_box.html:198
 msgctxt "addons_display_release_notes"
 msgid "Version Notes"
-msgstr ""
+msgstr "Примітки до версії"
 
 #: apps/addons/templates/addons/disabled.html:17 apps/addons/templates/addons/impala/details.html:78 apps/addons/templates/addons/mobile/details.html:23
 #: mkt/reviewers/templates/reviewers/review.html:20
@@ -289,20 +293,20 @@ msgstr "автор"
 
 #: apps/addons/templates/addons/disabled.html:23 apps/addons/templates/addons/impala/disabled.html:26
 msgid "This add-on has been removed by its author."
-msgstr ""
+msgstr "Цей додаток було вилучено його автором."
 
 #: apps/addons/templates/addons/disabled.html:25 apps/addons/templates/addons/impala/disabled.html:28
 msgid "This add-on has been disabled by an administrator."
-msgstr ""
+msgstr "Цей додаток було деактивовано адміністратором."
 
 #: apps/addons/templates/addons/disabled.html:27
 msgid "This add-on is not ready for sale yet."
-msgstr ""
+msgstr "Цей додаток ще не готовий до продажу."
 
 #. {0} is the name of the add-on.
 #: apps/addons/templates/addons/eula.html:6
 msgid "End-User License Agreement for {0}"
-msgstr ""
+msgstr "Ліцензійна угода з кінцевим користувачем для {0}"
 
 #: apps/addons/templates/addons/eula.html:17 apps/addons/templates/addons/eula.html:21 apps/addons/templates/addons/impala/button.html:45 apps/addons/templates/addons/impala/details.html:279
 msgid "End-User License Agreement"
@@ -314,7 +318,7 @@ msgstr ""
 
 #: apps/addons/templates/addons/eula.html:34 apps/addons/templates/addons/privacy.html:26
 msgid "Back to {0}…"
-msgstr ""
+msgstr "Повернутись до {0}..."
 
 #: apps/addons/templates/addons/listing_header.html:3 apps/addons/templates/addons/impala/listing/sorter.html:2 apps/amo/templates/amo/mobile/sort_by.html:2
 msgid "Sort by:"
@@ -324,7 +328,7 @@ msgstr "Сортувати за:"
 #. {0} is a date
 #: apps/addons/templates/addons/macros.html:7 apps/addons/templates/addons/macros.html:70 apps/addons/templates/addons/listing/items_mobile.html:48 apps/addons/templates/addons/listing/macros.html:38
 msgid "Updated {0}"
-msgstr ""
+msgstr "Оновлено {0}"
 
 #. {0} is a date.
 #: apps/addons/templates/addons/macros.html:10 apps/addons/templates/addons/macros.html:67 apps/addons/templates/addons/listing/items_mobile.html:44
@@ -335,16 +339,16 @@ msgstr "Додано {0}"
 #: apps/addons/templates/addons/macros.html:16
 msgid "%(num)s weekly download"
 msgid_plural "%(num)s weekly downloads"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "%(num)s завантаження за тиждень"
+msgstr[1] "%(num)s завантажень за тиждень"
+msgstr[2] "%(num)s завантажень за тиждень"
 
 #: apps/addons/templates/addons/macros.html:26
 msgid "%(num)s user"
 msgid_plural "%(num)s users"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "%(num)s користувач"
+msgstr[1] "%(num)s користувачів"
+msgstr[2] "%(num)s користувачів"
 
 #. {0} is the number of downloads.
 #: apps/addons/templates/addons/macros.html:51 apps/addons/templates/addons/impala/details.html:47 mkt/detail/helpers.py:23
