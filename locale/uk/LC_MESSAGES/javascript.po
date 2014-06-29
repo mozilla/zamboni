@@ -201,7 +201,7 @@ msgstr "Flash Player</a>."
 
 #: media/js/devreg/init.js:35 media/js/zamboni/init.js:32
 msgid "This feature is temporarily disabled while we perform website maintenance. Please check back a little later."
-msgstr "Дану функцію тимчасово вимкнуто, поки ми проводимо технічне обслуговування веб-сайту. Спробуйте трохи пізніше."
+msgstr "Дану функцію тимчасово вимкнено, поки ми проводимо технічне обслуговування веб-сайту. Спробуйте трохи пізніше."
 
 #: media/js/devreg/l10n.js:45 media/js/zamboni/l10n.js:45
 msgid "Remove this localization"
