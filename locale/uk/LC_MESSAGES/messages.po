@@ -1648,11 +1648,11 @@ msgstr "Бета"
 
 #: apps/constants/base.py:33
 msgid "Preliminarily Reviewed"
-msgstr ""
+msgstr "Попередньо розглянуто"
 
 #: apps/constants/base.py:34
 msgid "Preliminarily Reviewed and Awaiting Full Review"
-msgstr ""
+msgstr "Попередньо розглянуто і в очікуванні повного розгляду"
 
 #: apps/constants/base.py:36
 msgid "Pending a review choice"
@@ -1660,7 +1660,7 @@ msgstr ""
 
 #: apps/constants/base.py:37
 msgid "Deleted"
-msgstr ""
+msgstr "Вилучено"
 
 #: apps/constants/base.py:42
 msgid "Flagged for further review"
@@ -1668,15 +1668,15 @@ msgstr ""
 
 #: apps/constants/base.py:43
 msgid "Blocked"
-msgstr ""
+msgstr "Заблоковано"
 
 #: apps/constants/base.py:49
 msgid "Published"
-msgstr ""
+msgstr "Опубліковано"
 
 #: apps/constants/base.py:50
 msgid "Approved but unpublished"
-msgstr ""
+msgstr "Схвалено, але не опубліковано"
 
 #: apps/constants/base.py:54
 msgid "Obsolete"
@@ -1706,7 +1706,7 @@ msgstr "Оглядач"
 #: apps/constants/base.py:157 mkt/developers/templates/developers/skeleton_impala.html:69 mkt/developers/templates/developers/apps/owner.html:90 mkt/ecosystem/templates/ecosystem/support.html:5
 #: mkt/ecosystem/templates/ecosystem/support.html:13 templates/mobile/header.html:7
 msgid "Support"
-msgstr ""
+msgstr "Підтримка"
 
 #: apps/constants/base.py:181 apps/constants/base.py:194 apps/constants/platforms.py:11
 msgid "Any"
@@ -1772,7 +1772,7 @@ msgstr "Пакети перекладу (Програма)"
 
 #: apps/constants/base.py:201
 msgid "Themes"
-msgstr ""
+msgstr "Теми"
 
 #: apps/constants/base.py:202 mkt/reviewers/helpers.py:33 mkt/reviewers/templates/reviewers/performance.html:27 mkt/site/helpers.py:192 templates/mobile/base_apps.html:35
 msgid "Apps"
@@ -1781,11 +1781,11 @@ msgstr ""
 #: apps/constants/base.py:287 mkt/detail/templates/detail/includes/price.html:6 mkt/developers/templates/developers/payments/premium.html:56 mkt/search/forms.py:28 mkt/search/forms.py:40
 #: mkt/submit/templates/submit/manifest.html:32
 msgid "Free"
-msgstr ""
+msgstr "Безплатні"
 
 #: apps/constants/base.py:288 mkt/search/forms.py:42
 msgid "Premium"
-msgstr ""
+msgstr "Преміум"
 
 #: apps/constants/base.py:289
 msgid "Premium with in-app payments"
@@ -1969,11 +1969,11 @@ msgstr "Інше"
 
 #: apps/constants/payments.py:42 apps/constants/payments.py:49
 msgid "Purchase"
-msgstr ""
+msgstr "Придбати"
 
 #: apps/constants/payments.py:43 apps/constants/payments.py:50
 msgid "Refund"
-msgstr ""
+msgstr "Повернути гроші"
 
 #: apps/constants/payments.py:44
 msgid "Voluntary"
@@ -1981,7 +1981,7 @@ msgstr ""
 
 #: apps/constants/payments.py:63 mkt/constants/payments.py:7
 msgid "Pending"
-msgstr ""
+msgstr "Очікується"
 
 #: apps/constants/payments.py:69
 msgid "Approved Instantly"
@@ -2013,11 +2013,11 @@ msgstr ""
 
 #: apps/constants/platforms.py:19
 msgid "All Platforms"
-msgstr ""
+msgstr "Всі платформи"
 
 #: apps/constants/platforms.py:26
 msgid "All Mobile Platforms"
-msgstr ""
+msgstr "Всі мобільні платформи"
 
 #: apps/constants/platforms.py:33
 msgid "Linux"
@@ -2041,11 +2041,11 @@ msgstr "Solaris"
 
 #: apps/constants/platforms.py:68
 msgid "Android"
-msgstr ""
+msgstr "Android"
 
 #: apps/constants/platforms.py:75
 msgid "Maemo"
-msgstr ""
+msgstr "Maemo"
 
 #: apps/devhub/models.py:296
 msgid "Review"
@@ -2053,15 +2053,15 @@ msgstr "Відгук"
 
 #: apps/editors/forms.py:16
 msgid "View entries between"
-msgstr ""
+msgstr "Переглянути записи між"
 
 #: apps/editors/forms.py:17 mkt/developers/tasks.py:483 mkt/developers/tasks.py:489
 msgid "and"
-msgstr ""
+msgstr "та"
 
 #: apps/editors/forms.py:18
 msgid "containing"
-msgstr ""
+msgstr "які містять"
 
 #. L10n: start, as in "start date"
 #: apps/editors/forms.py:24
@@ -2233,11 +2233,11 @@ msgstr ""
 
 #: apps/translations/templates/translations/trans-menu.html:20
 msgid "Existing Locales"
-msgstr ""
+msgstr "Існуючі локалі"
 
 #: apps/translations/templates/translations/trans-menu.html:23
 msgid "New Locales"
-msgstr ""
+msgstr "Нові локалі"
 
 #: apps/translations/templates/translations/trans-menu.html:42
 msgid "You have unsaved changes in the <b>{0}</b> locale. Would you like to save your changes before switching locales?"
@@ -2250,44 +2250,44 @@ msgstr ""
 #: mkt/developers/templates/developers/payments/premium.html:157 mkt/developers/templates/developers/payments/premium.html:256 mkt/developers/templates/developers/payments/premium.html:270
 #: mkt/developers/templates/developers/payments/premium.html:309
 msgid "Save Changes"
-msgstr ""
+msgstr "Зберегти зміни"
 
 #: apps/translations/templates/translations/trans-menu.html:49
 msgid "Discard Changes"
-msgstr ""
+msgstr "Відхилити зміни"
 
 #: apps/translations/templates/translations/trans-menu.html:56
 msgid "Are you sure you want to remove all <b>{0}</b> translations? This cannot be undone."
-msgstr ""
+msgstr "Ви впевнені, що хочете прибрати всі <b>{0}</b> переклади? Цю дію неможливо відмінити."
 
 #: apps/translations/templates/translations/trans-menu.html:61
 msgid "Delete Locale"
-msgstr ""
+msgstr "Вилучити локаль"
 
 #: apps/users/helpers.py:56
 msgctxt "user_list_others"
 msgid "others"
-msgstr ""
+msgstr "інші"
 
 #: apps/users/models.py:58
 msgid "No user with that email."
-msgstr ""
+msgstr "Немає користувача з цією адресою ел. пошти."
 
 #: apps/users/notifications.py:15
 msgid "an add-on developer thanks me for a contribution"
-msgstr ""
+msgstr "розробник додатку дякує мені за внесок"
 
 #: apps/users/notifications.py:24
 msgid "an add-on developer replies to my review"
-msgstr ""
+msgstr "розробник додатку відповідає на мій відгук"
 
 #: apps/users/notifications.py:32
 msgid "an app developer replies to my review"
-msgstr ""
+msgstr "розробник програми відповідає на мій відгук"
 
 #: apps/users/notifications.py:39
 msgid "new add-ons or Firefox features are available"
-msgstr ""
+msgstr "доступні нові додатки чи можливості Firefox"
 
 #: apps/users/notifications.py:48
 msgid "my add-on's compatibility is upgraded successfully"
@@ -2299,11 +2299,11 @@ msgstr ""
 
 #: apps/users/notifications.py:66
 msgid "someone writes a review of my add-on"
-msgstr ""
+msgstr "хтось пише відгук до мого додатку"
 
 #: apps/users/notifications.py:74
 msgid "someone writes a review of my app"
-msgstr ""
+msgstr "хтось пише відгук до моєї програми"
 
 #: apps/users/notifications.py:81
 msgid "add-on contests or events are announced"
@@ -2343,15 +2343,15 @@ msgstr ""
 
 #: apps/users/notifications.py:158
 msgid "User Notifications"
-msgstr ""
+msgstr "Повідомлення користувача"
 
 #: apps/users/views.py:72
 msgid "An email address is required."
-msgstr ""
+msgstr "Адреса ел. пошти обов'язкова."
 
 #: apps/users/views.py:79
 msgid "A user with that email address does not exist."
-msgstr ""
+msgstr "Користувача з такою адресою ел. пошти не існує."
 
 #: apps/users/views.py:80
 msgid "A user with that email address does not exist, or the user has not yet accepted the developer agreement."
@@ -2371,7 +2371,7 @@ msgstr "Неправильна адреса електронної пошти ч
 
 #: mkt/account/utils.py:16
 msgid "Purchase Date"
-msgstr ""
+msgstr "Дата придбання"
 
 #: mkt/account/utils.py:17 mkt/developers/templates/developers/payments/premium.html:171 mkt/purchase/templates/purchase/receipt.html:39 mkt/reviewers/templates/reviewers/includes/details.html:57
 #: mkt/reviewers/templates/reviewers/includes/mobile_details.html:78 mkt/reviewers/templates/reviewers/includes/search_results.html:9 mkt/search/forms.py:18
