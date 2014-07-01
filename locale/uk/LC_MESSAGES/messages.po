@@ -356,23 +356,23 @@ msgid "{0} weekly download"
 msgid_plural "{0} weekly downloads"
 msgstr[0] "{0} завантаження щотижня"
 msgstr[1] "{0} завантаження щотижня"
-msgstr[2] "{0} завантаженнь щотижня"
+msgstr[2] "{0} завантажень щотижня"
 
 #. {0} is the number of users.
 #: apps/addons/templates/addons/macros.html:59 apps/addons/templates/addons/impala/details.html:40
 msgid "{0} user"
 msgid_plural "{0} users"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "{0} користувач"
+msgstr[1] "{0} користувача"
+msgstr[2] "{0} користувачів"
 
 #: apps/addons/templates/addons/popups.html:17
 msgid "To install this add-on and thousands more, <b>get Firefox</b>, a free and open web browser from Mozilla."
-msgstr ""
+msgstr "Щоб встановити цей додаток та тисячі інших, <b>отримайте Firefox</b>, безплатний та відкритий веб-браузер від Mozilla."
 
 #: apps/addons/templates/addons/popups.html:21
 msgid "Learn more about Firefox"
-msgstr ""
+msgstr "Дізнатись більше про Firefox"
 
 #: apps/addons/templates/addons/popups.html:22
 msgid "or <b><a class=\"installer\" href=\"{url}\">download anyway</a></b>"
@@ -386,7 +386,7 @@ msgstr ""
 
 #: apps/addons/templates/addons/popups.html:41
 msgid "This add-on has not been updated to work with your version of %(app)s."
-msgstr ""
+msgstr "Цей додаток не було оновлено для роботи з вашою версією %(app)s."
 
 #: apps/addons/templates/addons/popups.html:44 apps/addons/templates/addons/popups.html:102 apps/addons/templates/addons/popups.html:112
 msgid "Install Anyway"
@@ -394,11 +394,11 @@ msgstr "Встановити попри все"
 
 #: apps/addons/templates/addons/popups.html:52
 msgid "This add-on requires a version of Firefox that has not been released yet."
-msgstr ""
+msgstr "Цей додаток потребує версію Firefox, яку ще не випущено."
 
 #: apps/addons/templates/addons/popups.html:55
 msgid "Help test new Firefox Versions"
-msgstr ""
+msgstr "Допомогти в тестуванні нових версій Firefox"
 
 #: apps/addons/templates/addons/popups.html:58
 msgid "This add-on requires %(app)s {new_version}. You are currently using %(app)s {old_version}."
@@ -563,7 +563,7 @@ msgstr "Дізнатися, чому був створений {0} та які �
 
 #: apps/addons/templates/addons/impala/details.html:155
 msgid "Add-on home page"
-msgstr ""
+msgstr "Домашня сторінка додатка"
 
 #: apps/addons/templates/addons/impala/details.html:158
 msgid "Support site"
@@ -575,7 +575,7 @@ msgstr ""
 
 #: apps/addons/templates/addons/impala/details.html:167 apps/devhub/models.py:299 mkt/developers/templates/developers/apps/version_edit.html:4
 msgid "Version {0}"
-msgstr ""
+msgstr " Версія {0}"
 
 #: apps/addons/templates/addons/impala/details.html:167
 msgid "Info"
