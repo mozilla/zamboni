@@ -419,28 +419,28 @@ msgstr "<strong>Будь ласка, зауважте:</strong> Цей дода�
 
 #: apps/addons/templates/addons/popups.html:98
 msgid "This add-on is not compatible with your version of %(app)s because of the following:"
-msgstr ""
+msgstr "Цей додаток несумісний з вашою версією %(app)s по слідуючим причинам:"
 
 #: apps/addons/templates/addons/popups.html:103 apps/addons/templates/addons/popups.html:113
 msgid "View other versions"
-msgstr ""
+msgstr "Переглянути інші версії"
 
 #: apps/addons/templates/addons/popups.html:110
 msgid "This add-on is not compatible with your version of %(app)s."
-msgstr ""
+msgstr "Цей додаток несумісний з вашою версією %(app)s."
 
 #. {0} is the name of the add-on.
 #: apps/addons/templates/addons/privacy.html:6
 msgid "Privacy Policy for {0}"
-msgstr ""
+msgstr "Політика приватності для {0}"
 
 #: apps/addons/templates/addons/qr_code.html:5
 msgid "QR code for add-on"
-msgstr ""
+msgstr "QR код для додатку"
 
 #: apps/addons/templates/addons/qr_code.html:6
 msgid "Want {0} on your mobile Firefox? Scan this QR code to install directly to your phone. (You'll need a QR reader. Search your phone's marketplace if don't have one.)"
-msgstr ""
+msgstr "Хочете {0} на ваш мобільний Firefox? Зіскануйте цей QR код щоб встановити безпосередньо у ваш телефон. (Вам знадобиться програма зчитування QR кодів. Якщо ви її не маєте, здійсніть пошук у магазині програм вашого телефону."
 
 #: apps/addons/templates/addons/report_abuse.html:6 apps/addons/templates/addons/report_abuse_full.html:11 apps/addons/templates/addons/impala/details-more.html:11
 #: apps/addons/templates/addons/impala/details.html:291
@@ -455,7 +455,7 @@ msgstr ""
 
 #: apps/addons/templates/addons/report_abuse.html:33
 msgid "Send Report"
-msgstr ""
+msgstr "Надіслати звіт"
 
 #. This 'or' goes between two choices in a dialog.
 #: apps/addons/templates/addons/report_abuse.html:35 apps/translations/templates/translations/trans-menu.html:50 apps/translations/templates/translations/trans-menu.html:62
@@ -492,7 +492,7 @@ msgstr "Що скажете?"
 
 #: apps/addons/templates/addons/review_add_box.html:8 apps/addons/templates/addons/impala/review_add_box.html:10
 msgid "Please <a href=\"%(login)s\">log in</a> to submit a review"
-msgstr ""
+msgstr "<a href=\"%(login)s\">увійдіть</a> щоб залишити відгук"
 
 #: apps/addons/templates/addons/review_add_box.html:16 apps/addons/templates/addons/impala/review_add_box.html:23
 msgid "Please do not post bug reports in reviews. We do not make your email address available to add-on developers and they may need to contact you to help resolve your issue."
@@ -512,7 +512,7 @@ msgstr ""
 
 #: apps/addons/templates/addons/review_list_box.html:19
 msgid "Show the developer's reply to this review"
-msgstr ""
+msgstr "Показати відповідь розробника до цього відгуку"
 
 #: apps/addons/templates/addons/tags_box.html:3
 msgctxt "tags_header_tags_title"
@@ -525,11 +525,11 @@ msgstr "%(users)s"
 
 #: apps/addons/templates/addons/impala/dependencies_note.html:5
 msgid "This app requires the following apps to work properly:"
-msgstr ""
+msgstr "Ця програма потребує слідуючі програми для належної роботи:"
 
 #: apps/addons/templates/addons/impala/dependencies_note.html:7
 msgid "This add-on requires the following add-ons to work properly:"
-msgstr ""
+msgstr "Цей додаток потребує слідуючі додатки для належної роботи:"
 
 #: apps/addons/templates/addons/impala/details-more.html:21
 msgid "Related Categories"
@@ -542,9 +542,9 @@ msgstr "Часто використовується з…"
 #: apps/addons/templates/addons/impala/details-more.html:51
 msgid "Other apps by %(author)s"
 msgid_plural "Other apps by these authors"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "Інші програми цього автора"
+msgstr[1] "Інші програми цих авторів"
+msgstr[2] "Інші програми цих авторів"
 
 #: apps/addons/templates/addons/impala/details.html:60
 msgid "Manage"
