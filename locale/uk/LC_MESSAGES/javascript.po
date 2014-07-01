@@ -147,7 +147,7 @@ msgstr "Встановлення невдале. Спробуйте ще раз 
 msgid "Your app failed validation with {0} error and {1} message(s)."
 msgid_plural "Your app failed validation with {0} errors and {1} message(s)."
 msgstr[0] "Ваша програма не пройшла перевірку з {0} помилкою і {1} повідомленням(и)."
-msgstr[1] "Ваша програма не пройшла перевірку з {0} помилкою і {1} повідомленням(и)."
+msgstr[1] "Ваша програма не пройшла перевірку з {0} помилками і {1} повідомленням(и)."
 
 #: media/js/devreg/devhub.js:200
 msgid "Your app passed validation with no errors and {0} message."
@@ -349,7 +349,8 @@ msgstr "Шукати додатки для <b>{0}</b>"
 msgid "{0} character left."
 msgid_plural "{0} characters left."
 msgstr[0] "{0} символ залишився"
-msgstr[1] "{0} символів залишилось"
+msgstr[1] "{0} символи залишилось"
+msgstr[2] "{0} символів залишилось"
 
 #: media/js/devreg/validator.js:71
 msgid "All tests passed successfully."
@@ -384,12 +385,14 @@ msgid "{0} error"
 msgid_plural "{0} errors"
 msgstr[0] "{0} помилка"
 msgstr[1] "{0} помилки"
+msgstr[2] "{0} помилок"
 
 #: media/js/devreg/validator.js:361
 msgid "{0} warning"
 msgid_plural "{0} warnings"
 msgstr[0] "{0} попередження"
-msgstr[1] "{0} попереджень"
+msgstr[1] "{0} попередження"
+msgstr[2] "{0} попереджень"
 
 #: media/js/devreg/validator.js:439
 msgid "Validation task could not complete or completed with errors"
