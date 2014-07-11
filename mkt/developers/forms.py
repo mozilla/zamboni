@@ -745,12 +745,11 @@ class PublishForm(happyforms.Form):
     # submission flow because the app may have already been published.
     PUBLISH_CHOICES = (
         (amo.PUBLISH_IMMEDIATE,
-         _lazy(u'Public: Visible to everyone and included in search '
-               u'results and listing pages.')),
+         _lazy(u'Published and visible to everyone in the Marketplace')),
         (amo.PUBLISH_HIDDEN,
-         _lazy(u'Unpublished: Visible only to those who know the URL.')),
+         _lazy(u'Hidden and visible only to users who know the URL')),
         (amo.PUBLISH_PRIVATE,
-         _lazy(u'Private: Only visible to team members.')),
+         _lazy(u'Hidden and visible only to team members')),
     )
     PUBLISH_MAPPING = {
         amo.STATUS_PUBLIC: amo.PUBLISH_IMMEDIATE,
@@ -775,14 +774,6 @@ class PublishForm(happyforms.Form):
         publish = self.cleaned_data['publish_type']
         status = self.STATUS_MAPPING[publish]
         self.addon.update(status=status)
-
-        # Update the file's status to match.
-        # If UNPUBLISHED, we set to PUBLIC so there are only 2 states for Files
-        # to be in.
-        file_status = (amo.STATUS_PUBLIC if status == amo.STATUS_UNPUBLISHED
-                       else status)
-        File.objects.filter(
-            version__addon=self.addon).update(status=file_status)
 
         amo.log(amo.LOG.CHANGE_STATUS, self.addon.get_status_display(),
                 self.addon)

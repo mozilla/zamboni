@@ -679,6 +679,18 @@ class TestStatus(amo.tests.TestCase):
         eq_(doc('#delete-addon').length, 1)
         eq_(doc('#blocklist-app').length, 0)
 
+    def test_xss(self):
+        version = self.webapp.versions.latest()
+        self.webapp.update(is_packaged=True, _current_version=version,
+                           _latest_version=version)
+        self.file.update(status=amo.STATUS_PUBLIC)
+        version.update(version='<script>alert("xss")</script>')
+        res = self.client.get(self.status_url)
+        eq_(res.status_code, 200)
+        doc = pq(res.content)('#version-status')
+        assert '&lt;script&gt;' in doc.html()
+        assert '<script>' not in doc.html()
+
 
 class TestDelete(amo.tests.TestCase):
     fixtures = fixture('webapp_337141')

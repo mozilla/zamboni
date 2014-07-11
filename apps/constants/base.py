@@ -51,6 +51,8 @@ STATUS_CHOICES = {
 # Marketplace file status terms.
 MKT_STATUS_FILE_CHOICES = STATUS_CHOICES.copy()
 MKT_STATUS_FILE_CHOICES[STATUS_DISABLED] = _(u'Obsolete')
+MKT_STATUS_FILE_CHOICES[STATUS_APPROVED] = _(u'Approved')
+MKT_STATUS_FILE_CHOICES[STATUS_PUBLIC] = _(u'Active')
 
 # We need to expose nice values that aren't localisable.
 STATUS_CHOICES_API = {

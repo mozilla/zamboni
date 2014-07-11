@@ -453,14 +453,8 @@ class Addon(amo.models.OnChangeMixin, amo.models.ModelBase):
         """
         Returns a list of valid file statuses depending on the app status.
         """
-        if self.status in (amo.STATUS_PUBLIC, amo.STATUS_UNPUBLISHED):
+        if self.status in amo.WEBAPPS_APPROVED_STATUSES:
             return [amo.STATUS_PUBLIC]
-
-        if self.status == amo.STATUS_APPROVED:
-            # For approved apps, accept both public and approved statuses,
-            # because the file status might be changed from APPROVED to PUBLIC
-            # just before the app's is.
-            return [amo.STATUS_PUBLIC, amo.STATUS_APPROVED]
 
         return [amo.STATUS_PENDING, amo.STATUS_PUBLIC, amo.STATUS_APPROVED]
 

@@ -36,7 +36,7 @@ NOTE_TYPES = {
     ESCALATION: _('Escalated'),
     REVIEWER_COMMENT: _('Comment'),
     RESUBMISSION: _('App resubmission'),
-    APPROVE_VERSION_WAITING: _('Approved but waiting to be made public'),
+    APPROVE_VERSION_WAITING: _('Approved but private'),
     ESCALATION_CLEARED: _('Escalation cleared'),
     ESCALATION_HIGH_ABUSE: _('Escalated due to High Abuse Reports'),
     ESCALATION_HIGH_REFUNDS: _('Escalated due to High Refund Requests'),
