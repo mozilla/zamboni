@@ -1,5 +1,4 @@
 import re
-from datetime import datetime
 
 from tower import ugettext_lazy as _
 
@@ -107,11 +106,6 @@ WEBAPPS_APPROVED_STATUSES = (STATUS_PUBLIC, STATUS_APPROVED)
 # An app with this status makes its detail page "invisible".
 WEBAPPS_UNLISTED_STATUSES = (STATUS_DISABLED, STATUS_PENDING,
                              STATUS_APPROVED, STATUS_REJECTED)
-
-# The only statuses we use in the marketplace.
-MARKET_STATUSES = (STATUS_NULL, STATUS_PENDING, STATUS_PUBLIC, STATUS_DISABLED,
-                   STATUS_DELETED, STATUS_REJECTED, STATUS_APPROVED,
-                   STATUS_BLOCKED)
 
 # These apps shouldn't be considered anymore in mass-emailing etc.
 WEBAPPS_EXCLUDED_STATUSES = (STATUS_DISABLED, STATUS_DELETED, STATUS_REJECTED)
