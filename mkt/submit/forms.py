@@ -269,12 +269,13 @@ class AppDetailsBasicForm(TranslationFormMixin, happyforms.ModelForm):
 
     PUBLISH_CHOICES = (
         (amo.PUBLISH_IMMEDIATE,
-         _lazy(u'Published immediately and visible to everyone and included '
-               u'in search results and listing pages.')),
+         _lazy(u'Publish my app and make it visible to everyone in the '
+               u'Marketplace')),
         (amo.PUBLISH_HIDDEN,
-         _lazy(u'Unpublished and visible only to those who know the URL.')),
+         _lazy(u'Hide my app and make it visible only to users who know the '
+               u'URL')),
         (amo.PUBLISH_PRIVATE,
-         _lazy(u'Private and only visible to team members.')),
+         _lazy(u'Hide my app and make it visible only to team members')),
     )
 
     app_slug = forms.CharField(max_length=30,
