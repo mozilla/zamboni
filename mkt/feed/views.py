@@ -1,3 +1,6 @@
+import string
+
+from django.conf import settings
 from django.db.models import Q
 
 from elasticutils.contrib.django import S
@@ -17,6 +20,7 @@ from mkt.api.base import (CORSMixin, MarketplaceView,
 from mkt.collections.views import CollectionImageViewSet
 from mkt.feed.indexers import (FeedAppIndexer, FeedBrandIndexer,
                                FeedCollectionIndexer, FeedShelfIndexer)
+from mkt.webapps.indexers import WebappIndexer
 from mkt.webapps.models import Webapp
 
 from .authorization import FeedAuthorization
@@ -25,8 +29,9 @@ from .models import FeedApp, FeedBrand, FeedCollection, FeedItem, FeedShelf
 from .serializers import (FeedAppSerializer, FeedAppSearchSerializer,
                           FeedBrandSerializer, FeedBrandSearchSerializer,
                           FeedCollectionSerializer,
-                          FeedCollectionSearchSerializer, FeedItemSerializer,
-                          FeedShelfSerializer, FeedShelfSearchSerializer)
+                          FeedCollectionSearchSerializer, FeedItemESSerializer,
+                          FeedItemSerializer, FeedShelfSerializer,
+                          FeedShelfSearchSerializer)
 
 
 class BaseFeedCollectionViewSet(CORSMixin, SlugOrIdMixin, MarketplaceView,
@@ -310,13 +315,6 @@ class FeedElementSearchView(CORSMixin, APIView):
             'slop': 4,
         }
 
-    def _fuzzy(self, q):
-        return {
-            'query': q,
-            'type': 'fuzzy',
-            'fuzziness': 4,
-        }
-
     def get(self, request, *args, **kwargs):
         q = request.GET.get('q')
 
@@ -327,13 +325,13 @@ class FeedElementSearchView(CORSMixin, APIView):
             'should': True
         }
         feed_app_ids = ([pk[0] for pk in S(FeedAppIndexer).query(
-            name__match=self._fuzzy(q), **query).values_list('id')])
+            name__fuzzy=q, **query).values_list('id')])
         feed_brand_ids = [pk[0] for pk in S(FeedBrandIndexer).query(
             **query).values_list('id')]
         feed_collection_ids = ([pk[0] for pk in S(FeedCollectionIndexer).query(
-            name__match=self._fuzzy(q), **query).values_list('id')])
+            name__fuzzy=q, **query).values_list('id')])
         feed_shelf_ids = ([pk[0] for pk in S(FeedShelfIndexer).query(
-            name__match=self._fuzzy(q), slug__match=self._fuzzy(q),
+            name__fuzzy=q, slug__fuzzy=q,
             carrier__prefix=q, region=q, should=True).values_list('id')])
 
         # Dehydrate.
@@ -370,16 +368,169 @@ class FeedView(CORSMixin, APIView):
     permission_classes = []
     cors_allowed_methods = ('get',)
 
-    def get(self, request, *args, **kwargs):
-        filterer = RegionCarrierFilter()
-        data = {
-            'feed': [],
-            'shelf': None
+    def get_es_feed_query(self, region=None, carrier=None):
+        """
+        Build ES query for feed.
+        Weights on region and carrier if passed in.
+        Operator shelf on top if region and carrier passed in.
+
+        region -- region ID (integer)
+        carrier -- carrier ID (integer)
+        """
+        query = {
+            'function_score': {
+                'functions': []
+            }
         }
-        feed = filterer.filter_queryset(request, FeedItem.objects.all(), self)
-        data['feed'] = FeedItemSerializer(feed).data
-        for index, item in enumerate(data['feed']):
-            if item['item_type'] == FEED_TYPE_SHELF:
-                data['shelf'] = data['feed'].pop(index)
-                break
-        return response.Response(data, status=status.HTTP_200_OK)
+
+        if region:
+            # Filter by region.
+            query['function_score']['filter'] = {
+                'bool': {
+                    'must': [
+                        {'term': {'region': region}}
+                    ],
+                    'must_not': []
+                }
+            }
+
+        if region and carrier:
+            # Boost shelf to top.
+            query['function_score']['functions'].append({
+                'boost_factor': 10000.0,
+                'filter': {
+                    'term': {'item_type': feed.FEED_TYPE_SHELF},
+                }
+            })
+
+            # Exclude shelves that do not match region + carrier.
+            query['function_score']['filter']['bool']['must_not'].append({
+                'and': [
+                    {'term': {'item_type': feed.FEED_TYPE_SHELF}},
+                    {'not': {'term': {'carrier': carrier}}}
+                ]
+            })
+
+        return {
+            'query': query
+        }
+
+    def get_es_feed_element_query(self, feed_items):
+        """
+        From a list of FeedItems with normalized feed element IDs,
+        return an ES query that fetches the feed elements for each feed item.
+        """
+        or_filters = []
+        for feed_item in feed_items:
+            or_filters.append({
+                'term': {
+                    'id': feed_item[feed_item['item_type']],
+                    'item_type': feed_item['item_type']
+                }
+            })
+
+        return {
+            'query': {
+                'filtered': {
+                    'query': {
+                        'match_all': {},
+                    },
+                    'filter': {
+                        'or': or_filters
+                    }
+                }
+            }
+        }
+
+    def get_es_apps_query(self, apps):
+        """
+        From a list of app IDs, fetch apps from ES.
+        """
+        or_filters = []
+        for app in apps:
+            or_filters.append({
+                'term': {
+                    'id': app,
+                }
+            })
+
+        return {
+            'query': {
+                'filtered': {
+                    'query': {
+                        'match_all': {},
+                    },
+                    'filter': {
+                        'or': or_filters
+                    }
+                }
+            }
+        }
+
+    def get(self, request, *args, **kwargs):
+        indexer = FeedItem.get_indexer()
+        es = indexer.get_es(urls=settings.ES_URLS)
+
+        # Parse carrier and region.
+        q = request.QUERY_PARAMS
+        region = None
+        carrier = None
+        if q.get('region'):
+            region = mkt.regions.REGIONS_DICT[q['region']].id
+        if q.get('carrier'):
+            carrier = mkt.carriers.CARRIER_MAP[q['carrier']].id
+
+        # Fetch FeedItems.
+        feed_items = [
+            feed_item['_source'] for feed_item in
+            es.search(self.get_es_feed_query(region=region, carrier=carrier),
+                      index=indexer.get_index())['hits']['hits']]
+
+        if not feed_items:
+            return response.Response({'objects': []},
+                                     status=status.HTTP_200_OK)
+
+        # Fetch feed elements to attach to FeedItems later.
+        apps = []
+        feed_element_map = {
+            feed.FEED_TYPE_APP: {},
+            feed.FEED_TYPE_BRAND: {},
+            feed.FEED_TYPE_COLL: {},
+            feed.FEED_TYPE_SHELF: {},
+        }
+        index = string.join(
+            [settings.ES_INDEXES['mkt_feed_app'],
+             settings.ES_INDEXES['mkt_feed_brand'],
+             settings.ES_INDEXES['mkt_feed_collection'],
+             settings.ES_INDEXES['mkt_feed_shelf']], ',')
+        feed_elms = es.search(self.get_es_feed_element_query(feed_items),
+                              index=index)['hits']['hits']
+        for feed_elm in feed_elms:
+            feed_elm = feed_elm['_source']
+            # Store the feed elements to attach to FeedItems later.
+            feed_element_map[feed_elm['item_type']][feed_elm['id']] = feed_elm
+            # Store the apps to retrieve later.
+            if feed_elm.get('app'):
+                apps.append(feed_elm['app'])
+            elif feed_elm.get('apps'):
+                apps += feed_elm['apps']
+
+        # Fetch apps to attach to feed elements later.
+        app_map = {}
+        apps = (
+            es.search(self.get_es_apps_query(apps),
+                      index=WebappIndexer.get_index())['hits']['hits'])
+        for app in apps:
+            # Store the apps to attach to feed elements later.
+            app = app['_source']
+            app_map[app['id']] = app
+
+        # Super serialize.
+        feed_items = FeedItemESSerializer(feed_items, many=True, context={
+            'app_map': app_map,
+            'feed_element_map': feed_element_map,
+            'request': request
+        }).data
+
+        return response.Response({'objects': feed_items},
+                                 status=status.HTTP_200_OK)
