@@ -8,10 +8,11 @@ from jinja2 import Environment, FileSystemLoader
 from rest_framework.parsers import JSONParser, XMLParser
 
 import amo.utils
-from amo.helpers import strip_controls
-
 import mkt.constants.iarc_mappings as mappings
+from amo.helpers import strip_controls
 from mkt.constants import ratingsbodies
+
+
 
 log = commonware.log.getLogger('z.iarc')
 
@@ -200,3 +201,54 @@ class IARC_JSON_Parser(JSONParser, IARC_Parser):
 
         # Return a list to match the parsed XML.
         return [d]
+
+
+def process_set_storefront_data_responses(responses):
+    """
+    Given an list of (ratings body, XML response) from SET_STOREFRONT_DATA,
+    this processes the responses and returns a dict of any changes we need to
+    handle. E.g. an updated ratings or new descriptors added.
+
+    Returns a dict of the format::
+
+        {
+            'ratings': {ratingsbodies.ESRB: ratingsbodies.ESRB_A},
+            'descriptors': ['has_esrb_lang', 'has_generic_online',
+                            'has_esrb_lyrics'],
+            'interactive_elements': ['has_digital_purchases'],
+        }
+
+    """
+    ratings = {}
+    descriptors = []
+    interactives = set()
+
+    for ratings_body, resp in responses:
+        data = IARC_XML_Parser().parse_string(resp)
+        log.info(
+            '[IARC] Processing SET_STOREFRONT_DATA response: {0}'.format(data))
+
+        for row in data.get('rows', []):
+            if row.get('rating'):
+                ratings[ratings_body] = mappings.RATINGS[ratings_body.id].get(
+                    row['rating'])
+
+            if row.get('descriptors'):
+                for desc in [s.strip()
+                             for s in row['descriptors'].split(',') if s]:
+                    key = mappings.DESCS[ratings_body.id].get(desc)
+                    if key:
+                        descriptors.append(key)
+                    else:
+                        log.error('Rating descriptor %s DNE' % desc)
+
+            if row.get('interactives'):
+                # Interactive elements are already parsed from the
+                # IARC_XML_Parser.
+                interactives = interactives.union(set(row['interactives']))
+
+    return {
+        'ratings': ratings,
+        'descriptors': descriptors,
+        'interactives': list(interactives),
+    }
