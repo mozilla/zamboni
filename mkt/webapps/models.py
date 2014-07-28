@@ -41,7 +41,8 @@ from constants.applications import DEVICE_TYPES
 from constants.payments import PROVIDER_CHOICES
 from lib.crypto import packaged
 from lib.iarc.client import get_iarc_client
-from lib.iarc.utils import get_iarc_app_title, render_xml
+from lib.iarc.utils import (get_iarc_app_title,
+                            process_set_storefront_data_responses, render_xml)
 from lib.utils import static_url
 from mkt.access import acl
 from mkt.access.acl import action_allowed, check_reviewer
@@ -2451,8 +2452,20 @@ class Webapp(Addon):
         if not created:
             ri.update(**create_kwargs)
 
-    def set_iarc_storefront_data(self, disable=False):
-        """Send app data to IARC for them to verify."""
+    def set_iarc_storefront_data(self, disable=False, process_response=True):
+        """
+        Send app data to IARC for them to verify.
+
+        A response is returned that may contain updates to our ratings made
+        since receiving the certificate. If `process_response` is True, we
+        process these. We must call SET_STOREFRONT_DATA again to acknowledge
+        the updates -- we set `process_response` to False when doing so to
+        avoid infinite loops.
+
+        """
+        # Avoid circular import.
+        from mkt.reviewers.models import RereviewQueue
+
         try:
             iarc_info = self.iarc_info
         except IARCInfo.DoesNotExist:
@@ -2480,25 +2493,36 @@ class Webapp(Addon):
 
         xmls = []
         for cr in self.content_ratings.all():
+            ratings_body = cr.get_body()
             xmls.append(render_xml('set_storefront_data.xml', {
                 'app_url': self.get_url_path(),
                 'submission_id': iarc_info.submission_id,
                 'security_code': iarc_info.security_code,
-                'rating_system': cr.get_body().iarc_name,
+                'rating_system': ratings_body.iarc_name,
                 'release_date': '' if disable else release_date,
                 'title': get_iarc_app_title(self),
                 'company': version.developer_name if version else '',
                 'rating': cr.get_rating().iarc_name,
                 'descriptors': self.rating_descriptors.iarc_deserialize(
-                    body=cr.get_body()),
+                    body=ratings_body),
                 'interactive_elements':
                     self.rating_interactives.iarc_deserialize(),
             }))
 
+        responses = []
         for xml in xmls:
-            r = get_iarc_client('services').Set_Storefront_Data(XMLString=xml)
-            log.debug('IARC result app:%s, rating_body:%s: %s' % (
-                self.id, cr.get_body().iarc_name, r))
+            resp = get_iarc_client('services').Set_Storefront_Data(
+                XMLString=xml)
+
+            responses.append((ratings_body, resp))
+
+            if not process_response:
+                continue
+
+        # Process the IARC response and look for changes.
+        resp_data = process_set_storefront_data_responses(responses)
+        # TODO: Finish this.
+
 
     def last_rated_time(self):
         """Most recent content rating modified time or None if not rated."""

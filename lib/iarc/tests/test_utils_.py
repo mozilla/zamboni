@@ -4,12 +4,13 @@ import datetime
 
 from django.test.utils import override_settings
 
-from nose.tools import eq_
+from nose.tools import eq_, ok_
 
 import amo.tests
 
 from lib.iarc.client import get_iarc_client
-from lib.iarc.utils import IARC_XML_Parser, render_xml
+from lib.iarc.utils import (IARC_XML_Parser,
+                            process_set_storefront_data_responses, render_xml)
 
 from mkt.constants import ratingsbodies
 
@@ -165,3 +166,21 @@ class TestXMLParser(amo.tests.TestCase):
         eq_(row['rating_system'], ratingsbodies.USK)
         eq_(row['change_reason'],
             'Discrimination found to be within German law.')
+
+
+class TestSetStorefrontResponses(amo.tests.TestCase):
+
+    def setUp(self):
+        self.client = get_iarc_client('service')
+
+    def test_dict(self):
+        xml = self.client.Set_Storefront_Data(XMLString='foo')
+        data = process_set_storefront_data_responses(
+            [(ratingsbodies.ESRB, xml)])
+        self.assertSetEqual(data.keys(),
+                            ['ratings', 'descriptors', 'interactives'])
+        eq_(data['ratings'][ratingsbodies.ESRB], ratingsbodies.ESRB_A)
+        self.assertSetEqual(
+            data['descriptors'],
+            ['has_esrb_lang', 'has_esrb_blood', 'has_esrb_violence'])
+        self.assertSetEqual(data['interactives'], ['has_digital_purchases'])

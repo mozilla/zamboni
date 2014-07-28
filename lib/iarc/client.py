@@ -73,7 +73,7 @@ class MockClient(Client):
     def call(self, name, **data):
         responses = {
             'Get_App_Info': MOCK_GET_APP_INFO,
-            'Set_Storefront_Data': MOCK_SET_STOREFRONT_DATA,
+            'Set_Storefront_Data': MOCK_SET_STOREFRONT_DATA_RESPONSE_ESRB,
             'Get_Rating_Changes': MOCK_GET_RATING_CHANGES,
         }
 
@@ -114,17 +114,17 @@ MOCK_GET_APP_INFO = '''<?xml version="1.0" encoding="utf-16"?>
 '''
 
 
-MOCK_SET_STOREFRONT_DATA = '''<?xml version="1.0" encoding="utf-16"?>
-<WEBSERVICE xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" SERVICE_NAME="SET_STOREFRONT_DATA" TYPE="RESPONSE">
+MOCK_SET_STOREFRONT_DATA_RESPONSE_ESRB = '''<?xml version="1.0" encoding="utf-16"?>
+<WEBSERVICE xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" SERVICE_NAME="SET_STOREFRONT_DATA" TYPE="RESPONSE">
   <ROW>
-    <FIELD NAME="action_status" TYPE="string" VALUE="OK - Storefront data Updated" />
-    <FIELD NAME="submission_id" TYPE="string" VALUE="52" />
+    <FIELD NAME="action_status" TYPE="string" VALUE="Storefront data added" />
+    <FIELD NAME="submission_id" TYPE="int" VALUE="52" />
     <FIELD NAME="security_code" TYPE="string" VALUE="FZ32CU8" />
     <FIELD NAME="title" TYPE="string" VALUE="Twitter" />
     <FIELD NAME="company" TYPE="string" VALUE="Mozilla" />
-    <FIELD NAME="rating" TYPE="string" VALUE="16+" />
-    <FIELD NAME="descriptors" TYPE="string" VALUE="Language, Online" />
-    <FIELD NAME="interactive_elements" TYPE="string" VALUE="Shares Info, Shares Location, Digital Purchases, Users Interact, " />
+    <FIELD NAME="rating" TYPE="string" VALUE="Adults Only" />
+    <FIELD NAME="descriptors" TYPE="string" VALUE="Language, Blood, Violence" />
+    <FIELD NAME="interactive_elements" TYPE="string" VALUE="Digital Purchases" />
   </ROW>
 </WEBSERVICE>
 '''
