@@ -99,6 +99,16 @@ class TestFeedBrandSerializer(FeedTestMixin, amo.tests.TestCase):
         eq_(data['type'], self.brand.type)
         self.assertSetEqual([app['id'] for app in data['apps']], self.app_ids)
 
+    def test_color_consistency(self):
+        """
+        Ensure that 5 different serializations of a FeedBrand object all have
+        the same color.
+        """
+        serializations = [serializers.FeedBrandSerializer(self.brand).data for i
+                          in xrange(5)]
+        colors = [s['color'] for s in serializations]
+        assert all(colors[0] == color for color in colors)
+
 
 class TestFeedBrandESSerializer(FeedTestMixin, amo.tests.TestCase):
 

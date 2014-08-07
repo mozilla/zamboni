@@ -553,6 +553,7 @@ Feed brands are represented thusly:
                 'id': 2
             }
         ],
+        'color': 'topaz',
         'id': 1,
         'layout': 'grid',
         'slug': 'potato',
@@ -562,6 +563,10 @@ Feed brands are represented thusly:
 
 ``apps``
     *array* - a list of serializations of the member :ref:`apps <app>`.
+``color``
+    *string* - the name of a color to be used when displaying the brand. One
+    of: ``amber``, ``amethyst``, ``emerald``, ``garnet``, ``ruby``,
+    ``sapphire``, ``topaz``.
 ``id``
     *int* - the ID of this feed brand.
 ``layout``
