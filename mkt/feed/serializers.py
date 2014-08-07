@@ -1,3 +1,5 @@
+import random
+
 from django.conf import settings
 from django.utils.text import slugify
 
@@ -143,15 +145,21 @@ class FeedBrandSerializer(BaseFeedCollectionSerializer):
     A serializer for the FeedBrand class, a type of collection that allows
     editors to quickly create content without involving localizers.
     """
+    color = serializers.SerializerMethodField('get_color')
     layout = serializers.ChoiceField(choices=constants.BRAND_LAYOUT_CHOICES,
                                      required=True)
     type = serializers.ChoiceField(choices=constants.BRAND_TYPE_CHOICES,
                                    required=True)
 
     class Meta:
-        fields = ('apps', 'id', 'layout', 'slug', 'type', 'url')
+        fields = ('apps', 'color', 'id', 'layout', 'slug', 'type', 'url')
         model = FeedBrand
         url_basename = 'feedbrands'
+
+    def get_color(self, obj):
+        if obj.id:
+            random.seed(obj.id)
+        return random.choice(constants.BRAND_COLORS)
 
 
 class FeedBrandESSerializer(FeedBrandSerializer,

@@ -73,6 +73,18 @@ BRAND_TYPES = (
 BRAND_TYPE_CHOICES = [(c, c) for c in BRAND_TYPES]
 
 
+# Editorial Brand colors
+BRAND_COLORS = (
+    'ruby',
+    'topaz',
+    'amber',
+    'emerald',
+    'sapphire',
+    'amethyst',
+    'garnet'
+)
+
+
 # Editorial Brand layouts
 BRAND_GRID = 'grid'
 BRAND_LIST = 'list'
