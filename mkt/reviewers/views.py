@@ -787,9 +787,9 @@ PRIVILEGED_PERMISSIONS = set([
     'tcp-socket', 'contacts', 'device-storage:pictures',
     'device-storage:videos', 'device-storage:music', 'device-storage:sdcard',
     'browser', 'systemXHR', 'audio-channel-notification',
-    'audio-channel-alarm'])
+    'audio-channel-alarm', 'camera'])
 CERTIFIED_PERMISSIONS = set([
-    'camera', 'tcp-socket', 'network-events', 'contacts',
+    'tcp-socket', 'network-events', 'contacts',
     'device-storage:apps', 'device-storage:pictures',
     'device-storage:videos', 'device-storage:music', 'device-storage:sdcard',
     'sms', 'telephony', 'browser', 'bluetooth', 'mobileconnection', 'power',
