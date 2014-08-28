@@ -3,14 +3,16 @@ import os
 import shutil
 import stat
 import time
+from datetime import datetime, timedelta
 
 from django.conf import settings
 from django.core.cache import cache
+from django.core.files.storage import default_storage as storage
 
 import commonware.log
 import cronjobs
 
-from mkt.files.models import FileValidation
+from mkt.files.models import FileUpload, FileValidation
 
 
 log = commonware.log.getLogger('z.cron')
@@ -48,3 +50,15 @@ def cleanup_validation_results():
     all = FileValidation.objects.no_cache().all()
     log.info('Removing %s old validation results.' % (all.count()))
     all.delete()
+
+
+@cronjobs.register
+def cleanup_file_uploads():
+    """Purge FileUpload records from db and files from filesystem."""
+    purge_date = datetime.today() - timedelta(days=90)
+    for fu in FileUpload.objects.filter(created__lte=purge_date):
+        log.info(u'[FileUpload:{uuid}] Removing file: {path}'
+                 .format(uuid=fu.uuid, path=fu.path))
+        if fu.path:
+            storage.delete(fu.path)
+        fu.delete()
