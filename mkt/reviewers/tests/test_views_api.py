@@ -17,11 +17,10 @@ from mkt.access.models import GroupUser
 from mkt.api.models import Access, generate
 from mkt.api.tests.test_oauth import RestOAuth, RestOAuthClient
 from mkt.constants.features import FeatureProfile
-from mkt.reviewers.models import AdditionalReview
 from mkt.reviewers.utils import AppsReviewing
 from mkt.site.fixtures import fixture
 from mkt.tags.models import Tag
-from mkt.webapps.models import AddonUser, Webapp
+from mkt.webapps.models import Webapp
 from mkt.users.models import UserProfile
 
 
@@ -479,74 +478,3 @@ class TestUpdateAdditionalReview(RestOAuth):
             eq_(response.json,
                 {'non_field_errors': ['has already been reviewed']})
             ok_(not execute_post_review_task.called)
-
-
-class TestCreateAdditionalReview(RestOAuth):
-    fixtures = fixture('user_2519', 'webapp_337141')
-
-    def setUp(self):
-        super(TestCreateAdditionalReview, self).setUp()
-        self.app = Webapp.objects.get(pk=337141)
-        self.addon_user = (AddonUser.objects
-                                    .create(addon=self.app, user=self.profile))
-
-    def post(self, data):
-        return self.client.post(
-            reverse('additionalreviews'),
-            data=json.dumps(data),
-            content_type='application/json')
-
-    def review_exists(self):
-        return (AdditionalReview.objects
-                                .filter(queue='tarako', app_id=self.app.pk)
-                                .exists())
-
-    def test_review_can_be_created(self):
-        ok_(not self.review_exists())
-        response = self.post({'queue': 'tarako', 'app': self.app.pk})
-        eq_(response.status_code, 201)
-        ok_(self.review_exists())
-
-    def test_queue_must_be_tarako(self):
-        ok_(not self.review_exists())
-        response = self.post({'queue': 'not-tarako', 'app': self.app.pk})
-        eq_(response.status_code, 400)
-        eq_(response.json, {'queue': ['is not a valid choice']})
-        ok_(not self.review_exists())
-
-    def test_a_non_author_does_not_have_access(self):
-        self.addon_user.delete()
-        ok_(not self.review_exists())
-        response = self.post({'queue': 'tarako', 'app': self.app.pk})
-        eq_(response.status_code, 403)
-        ok_(not self.review_exists())
-
-    def test_passed_cannot_be_set(self):
-        ok_(not self.review_exists())
-        response = self.post(
-            {'queue': 'tarako', 'app': self.app.pk, 'passed': True})
-        eq_(response.status_code, 201)
-        ok_(self.review_exists())
-        eq_(AdditionalReview.objects.get(app_id=self.app.pk).passed, None)
-
-    def test_comment_cannot_be_set(self):
-        ok_(not self.review_exists())
-        response = self.post(
-            {'queue': 'tarako', 'app': self.app.pk, 'comment': 'Looks great!'})
-        eq_(response.status_code, 201)
-        ok_(self.review_exists())
-        eq_(AdditionalReview.objects.get(app_id=self.app.pk).comment, None)
-
-    def test_only_one_pending_review(self):
-        AdditionalReview.objects.create(queue='tarako', app=self.app)
-        eq_(AdditionalReview.objects.filter(app=self.app).count(), 1)
-        response = self.post({'queue': 'tarako', 'app': self.app.pk})
-        eq_(response.status_code, 400)
-        eq_(response.json, {'app': ['has a pending review']})
-        eq_(AdditionalReview.objects.filter(app=self.app).count(), 1)
-
-    def test_unknown_app_is_an_error(self):
-        response = self.post({'queue': 'tarako', 'app': 123})
-        eq_(response.status_code, 400)
-        eq_(response.json,
-            {'app': ["Invalid pk '123' - object does not exist."]})

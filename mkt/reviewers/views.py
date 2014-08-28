@@ -1226,39 +1226,6 @@ class ReviewerAdditionalReviewSerializer(AdditionalReviewSerializer):
             return attrs
 
 
-class AppOwnerPermission(BasePermission):
-    def webapp_exists(self, app_id):
-        return Webapp.objects.filter(pk=app_id).exists()
-
-    def user_is_author(self, app_id, user):
-        return AddonUser.objects.filter(user=user, addon_id=app_id).exists()
-
-    def has_permission(self, request, view):
-        app_id = request.DATA.get('app')
-        if not app_id or not self.webapp_exists(app_id):
-            # Fall through to a 400 for invalid data.
-            return True
-        else:
-            return self.user_is_author(app_id, request.user)
-
-
-class CreateAdditionalReviewViewSet(CreateAPIView):
-    """
-    API ViewSet for requesting an additional review.
-    """
-
-    model = AdditionalReview
-    serializer_class = AdditionalReviewSerializer
-    authentication_classes = (RestOAuthAuthentication,
-                              RestSharedSecretAuthentication)
-    # TODO: Change this when there is more than just the Tarako queue.
-    permission_classes = [AppOwnerPermission]
-
-    def app(self, app_id):
-        self.app = Webapp.objects.get(pk=app_id)
-        return self.app
-
-
 class UpdateAdditionalReviewViewSet(SlugOrIdMixin, UpdateAPIView):
     """
     API ViewSet for setting pass/fail of an AdditionalReview. This does not
