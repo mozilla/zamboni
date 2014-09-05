@@ -3,3 +3,5 @@
 
 django-debug-toolbar==0.11.0
 sqlparse==0.1.11
+ipython==1.2.1
+ipdb==0.8
