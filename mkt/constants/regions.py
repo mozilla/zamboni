@@ -340,6 +340,15 @@ class IN(REGION):
     low_memory = True
 
 
+class JP(REGION):
+    id = 33
+    name = _lazy(u'Japan')
+    slug = 'jp'
+    default_currency = 'JPY'
+    default_language = 'ja'
+    mcc = 440
+
+
 # Please adhere to the new region checklist when adding a new region:
 # https://mana.mozilla.org/wiki/display/MARKET/How+to+add+a+new+region
 
