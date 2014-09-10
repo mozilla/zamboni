@@ -1,29 +1,19 @@
 (function () {
     function PricePointFormatter() {
-        // A mapping from PricePointId to FormattedPriceDeferred.
-        var pricePoints = {};
+        var rowTemplateSelector = '#in-app-product-row-template';
+        var rowTemplate = $(rowTemplateSelector).html();
+        var $options = $(rowTemplate).find('select[name="price_id"]')
+                                     .children();
+        var pricePoints = Array.prototype.reduce.call(
+            $options, makePrices, {});
 
-        var pricePointUrl = function (id) {
-            return format('/api/v1/webpay/prices/{id}/', {id: id});
-        }
+        this.format = function (price_id) {
+            return pricePoints[price_id];
+        };
 
-        var priceForCurrencyCode = function (prices, currencyCode) {
-            var price = _.find(prices, function (price) {
-                return price.currency === currencyCode;
-            });
-            return [price.price, price.currency].join(' ');
-        }
-
-        this.format = function (id) {
-            if (id && !pricePoints.hasOwnProperty(id)) {
-                // This uses `then` because it returns a modified promise. Do
-                // not change it to `done`, it will stop working.
-                pricePoints[id] = $.get(pricePointUrl(id))
-                                   .then(function (pricePoint) {
-                    return priceForCurrencyCode(pricePoint.prices, 'USD');
-                });
-            }
-            return pricePoints[id];
+        function makePrices(prices, option) {
+            prices[option.value] = option.textContent;
+            return prices;
         }
     }
     var pricePointFormatter = new PricePointFormatter().format;
