@@ -34,7 +34,7 @@
 
         this.after('initialize', function () {
             this.attr.dataSource.on('dataChange', (function (e, data) {
-                this.setValue(data[this.attr.name])
+                this.setValue(data[this.attr.name]);
             }).bind(this));
         });
     });
@@ -77,7 +77,8 @@
             this.data = {};
 
             if (typeof this.attr.value === 'undefined') {
-                this.attr.value = this.attr.getInputValue(this.input) || this.output.text();
+                this.attr.value = this.attr.getInputValue(this.input) ||
+                                  this.output.text();
             }
 
             this.on('dataInlineEditChanged', function (e, payload) {
@@ -195,7 +196,8 @@
         this.after('initialize', function () {
             this.$rootData = $('#in-app-products').data();
             this.listUrl = this.$rootData.listUrl;
-            this.detailUrlFormat = decodeURIComponent(this.$rootData.detailUrlFormat);
+            this.detailUrlFormat = decodeURIComponent(
+                this.$rootData.detailUrlFormat);
             this.name = this.select('nameSelector');
             this.price = this.select('priceSelector');
             this.guid = this.select('productIdSelector');
@@ -225,12 +227,12 @@
 
             this.on('uiStartInlineEdit', function () {
                 this.$node.addClass('editing');
-            })
+            });
 
             this.on('uiDoneInlineEdit', function () {
                 this.$node.removeClass('editing');
                 this.trigger('dataChange', this.product);
-            })
+            });
 
             this.on(this.saveButton, 'click', function (e) {
                 this.trigger('uiSaveRequested');
@@ -262,7 +264,9 @@
                 name: 'active',
                 inputSelector: 'input[type="checkbox"]',
                 startEditing: this.attr.startEditing,
-                getInputValue: function (input) { return input.is(':checked'); },
+                getInputValue: function (input) {
+                    return input.is(':checked');
+                },
                 outputFormatter: function (value) {
                     if (value) {
                         return gettext('Enabled');
@@ -302,5 +306,5 @@
     });
     $('#add-in-app-product').on('click', function () {
         $('#in-app-products').removeClass('empty');
-    })
+    });
 })();
