@@ -25,6 +25,7 @@ lookup the logged in user account id.
         {
             "resource_uri": "/api/v1/account/settings/1/",
             "display_name": "Nice person",
+            "source": "firefox-accounts",
         }
 
 To update account information:

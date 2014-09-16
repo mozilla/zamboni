@@ -2,8 +2,8 @@ from functools import partial
 
 from rest_framework import fields, serializers
 
+import amo
 from mkt.access import acl
-from mkt.api.fields import ReverseChoiceField
 from mkt.api.serializers import PotatoCaptchaSerializer
 from mkt.users.models import UserProfile
 
@@ -11,7 +11,7 @@ from mkt.users.models import UserProfile
 class AccountSerializer(serializers.ModelSerializer):
     class Meta:
         model = UserProfile
-        fields = ('display_name',)
+        fields = ['display_name', 'source']
 
     def validate_display_name(self, attrs, source):
         """Validate that display_name is not empty"""
@@ -24,6 +24,11 @@ class AccountSerializer(serializers.ModelSerializer):
         """Return obj.name instead of display_name to handle users without
         a valid display_name."""
         return obj.name
+
+    def transform_source(self, obj, value):
+        """Return the sources slug instead of the id."""
+        return amo.LOGIN_SOURCE_LOOKUP.get(
+            value, amo.LOGIN_SOURCE_LOOKUP[amo.LOGIN_SOURCE_UNKNOWN])
 
 
 class FeedbackSerializer(PotatoCaptchaSerializer):
