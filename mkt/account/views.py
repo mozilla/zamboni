@@ -23,9 +23,9 @@ import amo
 from mkt.users.models import UserProfile
 from mkt.users.views import browserid_authenticate
 
-from mkt.account.serializers import (AccountSerializer, FeedbackSerializer,
-                                     FxaLoginSerializer, LoginSerializer,
-                                     NewsletterSerializer,
+from mkt.account.serializers import (AccountSerializer, AccountInfoSerializer,
+                                     FeedbackSerializer, FxaLoginSerializer,
+                                     LoginSerializer, NewsletterSerializer,
                                      PermissionsSerializer)
 from mkt.api.authentication import (RestAnonymousAuthentication,
                                     RestOAuthAuthentication,
@@ -108,6 +108,13 @@ class AccountView(MineMixin, CORSMixin, RetrieveUpdateAPIView):
     model = UserProfile
     permission_classes = (AllowOwner,)
     serializer_class = AccountSerializer
+
+
+class AccountInfoView(RetrieveAPIView):
+    permission_classes = []
+    queryset = UserProfile.objects.all()
+    serializer_class = AccountInfoSerializer
+    lookup_field = 'email'
 
 
 class FeedbackView(CORSMixin, CreateAPIViewWithoutModel):
