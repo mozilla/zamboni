@@ -312,8 +312,8 @@ class TestAdditionalReviewManager(amo.tests.TestCase):
             app=Webapp.objects.create(), queue='queue-two')
 
     def test_unreviewed_none_approved_allow_unapproved(self):
-        eq_([self.unreviewed, self.unreviewed_too],
-            list(AdditionalReview.objects.unreviewed(queue='queue-one')))
+        eq_(set([self.unreviewed, self.unreviewed_too]),
+            set(AdditionalReview.objects.unreviewed(queue='queue-one')))
 
     def test_unreviewed_none_approved_only_approved(self):
         eq_([], list(AdditionalReview.objects.unreviewed(
@@ -322,31 +322,31 @@ class TestAdditionalReviewManager(amo.tests.TestCase):
     def test_unreviewed_and_approved_all_approved(self):
         self.unreviewed.app.update(status=amo.STATUS_PUBLIC)
         self.unreviewed_too.app.update(status=amo.STATUS_APPROVED)
-        eq_([self.unreviewed, self.unreviewed_too],
-            list(AdditionalReview.objects.unreviewed(queue='queue-one')))
+        eq_(set([self.unreviewed, self.unreviewed_too]),
+            set(AdditionalReview.objects.unreviewed(queue='queue-one')))
 
     def test_unreviewed_and_approved_one_approved_allow_unapproved(self):
         self.unreviewed.app.update(status=amo.STATUS_PUBLIC)
         self.unreviewed_too.app.update(status=amo.STATUS_REJECTED)
-        eq_([self.unreviewed, self.unreviewed_too],
-            list(AdditionalReview.objects.unreviewed(queue='queue-one')))
+        eq_(set([self.unreviewed, self.unreviewed_too]),
+            set(AdditionalReview.objects.unreviewed(queue='queue-one')))
 
     def test_unreviewed_and_approved_one_approved_only_approved(self):
         self.unreviewed.app.update(status=amo.STATUS_PUBLIC)
         self.unreviewed_too.app.update(status=amo.STATUS_REJECTED)
-        eq_([self.unreviewed],
-            list(AdditionalReview.objects.unreviewed(
+        eq_(set([self.unreviewed]),
+            set(AdditionalReview.objects.unreviewed(
                 queue='queue-one', and_approved=True)))
 
     def test_becoming_approved_lists_the_app_when_showing_approved(self):
         self.unreviewed.app.update(status=amo.STATUS_PUBLIC)
-        eq_([self.unreviewed],
-            list(AdditionalReview.objects.unreviewed(
+        eq_(set([self.unreviewed]),
+            set(AdditionalReview.objects.unreviewed(
                 queue='queue-one', and_approved=True)))
         self.unreviewed_too.app.update(status=amo.STATUS_PUBLIC)
         # Caching might return the old queryset, but we don't want it to.
-        eq_([self.unreviewed, self.unreviewed_too],
-            list(AdditionalReview.objects.unreviewed(
+        eq_(set([self.unreviewed, self.unreviewed_too]),
+            set(AdditionalReview.objects.unreviewed(
                 queue='queue-one', and_approved=True)))
 
     def test_unreviewed_priority_order(self):
