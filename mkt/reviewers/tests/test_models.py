@@ -349,18 +349,7 @@ class TestAdditionalReviewManager(amo.tests.TestCase):
             list(AdditionalReview.objects.unreviewed(
                 queue='queue-one', and_approved=True)))
 
-    def test_unreviewed_desc_order(self):
-        priority = AdditionalReview.objects.create(
-            app=Webapp.objects.create(priority_review=True),
-            queue='queue-one')
-        priority.update(created=datetime(2014, 10, 15))
-        self.unreviewed.update(created=datetime(2014, 10, 14))
-        self.unreviewed_too.update(created=datetime(2014, 10, 10))
-        eq_([self.unreviewed, self.unreviewed_too, priority],
-            list(AdditionalReview.objects.unreviewed(
-                queue='queue-one', order='desc')))
-
-    def test_unreviewed_asc_order(self):
+    def test_unreviewed_priority_order(self):
         priority = AdditionalReview.objects.create(
             app=Webapp.objects.create(priority_review=True),
             queue='queue-one')
@@ -368,8 +357,7 @@ class TestAdditionalReviewManager(amo.tests.TestCase):
         self.unreviewed.update(created=datetime(2014, 10, 14))
         self.unreviewed_too.update(created=datetime(2014, 10, 10))
         eq_([priority, self.unreviewed_too, self.unreviewed],
-            list(AdditionalReview.objects.unreviewed(
-                queue='queue-one', order='asc')))
+            list(AdditionalReview.objects.unreviewed(queue='queue-one')))
 
 
 class BaseTarakoFunctionsTestCase(amo.tests.TestCase):

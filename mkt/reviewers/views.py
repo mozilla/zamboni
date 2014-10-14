@@ -510,13 +510,11 @@ def queue_region(request, region=None):
 @permission_required([('Apps', 'ReviewTarako')])
 def additional_review(request, queue):
     """HTML page for an additional review queue."""
-    if request.GET.get('order') == 'desc':
-        order = 'desc'
-    else:
-        order = 'asc'
     # TODO: Add `.select_related('app')`. Currently it won't load the name.
     additional_reviews = AdditionalReview.objects.unreviewed(
-        queue=queue, and_approved=True, order=order)
+        queue=queue, and_approved=True)
+    if request.GET.get('order') == 'desc':
+        additional_reviews = additional_reviews.reverse()
     apps = [ActionableQueuedApp(additional_review.app,
                                 additional_review.created,
                                 reverse('additionalreview-detail',

@@ -384,20 +384,17 @@ def tarako_failed(review):
 
 
 class AdditionalReviewManager(ManagerBase):
-    def unreviewed(self, queue, and_approved=False, order='asc'):
+    def unreviewed(self, queue, and_approved=False):
         query = {
             'passed': None,
             'queue': queue,
         }
         if and_approved:
             query['app__status__in'] = amo.WEBAPPS_APPROVED_STATUSES
-        queryset = (self.get_queryset()
-                        .no_cache()
-                        .filter(**query)
-                        .order_by('-app__priority_review', 'created'))
-        if order == 'desc':
-            queryset = queryset.reverse()
-        return queryset
+        return (self.get_queryset()
+                    .no_cache()
+                    .filter(**query)
+                    .order_by('-app__priority_review', 'created'))
 
     def latest_for_queue(self, queue):
         try:
