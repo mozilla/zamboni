@@ -359,6 +359,17 @@ class TestAdditionalReviewManager(amo.tests.TestCase):
         eq_([priority, self.unreviewed_too, self.unreviewed],
             list(AdditionalReview.objects.unreviewed(queue='queue-one')))
 
+    def test_unreviewed_priority_order_descending(self):
+        priority = AdditionalReview.objects.create(
+            app=Webapp.objects.create(priority_review=True),
+            queue='queue-one')
+        priority.update(created=datetime(2014, 10, 15))
+        self.unreviewed.update(created=datetime(2014, 10, 14))
+        self.unreviewed_too.update(created=datetime(2014, 10, 10))
+        eq_([priority, self.unreviewed, self.unreviewed_too],
+            list(AdditionalReview.objects.unreviewed(
+                queue='queue-one', descending=True)))
+
 
 class BaseTarakoFunctionsTestCase(amo.tests.TestCase):
     fixtures = fixture('webapp_337141')
