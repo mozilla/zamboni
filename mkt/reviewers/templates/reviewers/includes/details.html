@@ -141,6 +141,12 @@
       <dd> {{ product.categories|categories_names|join(', ') }} </dd>
       <dt>{{ _('Flags') }}</dt>
       <dd>{{ app_flags(product) }}</dd>
+      <dt>{{ _('Region Availability') }}</dt>
+      <dd>
+        {% for region in product.get_regions(sort_by='name') %}
+          {{ region.name }}{% if not loop.last %}, {% endif %}
+        {% endfor %}
+      </dd>
     </dl>
     <div class="less-app-info-show"><a href="#less">{{ _('Show less') }}</a></div>
   </div>

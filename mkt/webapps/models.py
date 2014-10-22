@@ -1679,7 +1679,7 @@ class Webapp(UUIDModelMixin, OnChangeMixin, ModelBase):
             return sorted(p['region'] for p in tier.prices() if p['paid'])
         return []
 
-    def get_regions(self, regions=None):
+    def get_regions(self, regions=None, sort_by='slug'):
         """
         Return a list of regions objects the app is available in, e.g.:
             [<class 'mkt.constants.regions.BR'>,
@@ -1693,7 +1693,14 @@ class Webapp(UUIDModelMixin, OnChangeMixin, ModelBase):
         """
         regions_ids = regions or self.get_region_ids(restofworld=True)
         _regions = map(mkt.regions.REGIONS_CHOICES_ID_DICT.get, regions_ids)
-        return sorted(_regions, key=lambda x: x.slug)
+        if sort_by == 'name':
+            sort_key = lambda x: x.name
+        elif sort_by == 'id':
+            sort_key = lambda x: x.id
+        else:
+            sort_key = lambda x: x.slug
+
+        return sorted(_regions, key=sort_key)
 
     def listed_in(self, region=None, category=None):
         listed = []
