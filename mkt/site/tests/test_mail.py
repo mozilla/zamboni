@@ -75,10 +75,30 @@ class TestSendMail(TestCase):
         eq_(len(mail.outbox), 1)
         eq_(mail.outbox[0].to, [to3])
         assert 'test_real_list' in mail.outbox[0].body
-        eq_(FakeEmail.objects.count(), 1) # Only one mail, two recipients.
-        fakeemail = FakeEmail.objects.get()
-        eq_(fakeemail.message.endswith('test_real_list'), True)
-        assert ('To: %s, %s' % (to, to2)) in fakeemail.message
+        eq_(FakeEmail.objects.count(), 1)  # Only one mail, two recipients.
+        fake_email = FakeEmail.objects.get()
+        eq_(fake_email.message.endswith('test_real_list'), True)
+        assert ('To: %s, %s' % (to, to2)) in fake_email.message
+
+    @mock.patch.object(settings, 'SEND_REAL_EMAIL', False)
+    def test_real_regex_list(self):
+        to = 'nooobody@mozilla.org'
+        to2 = 'somebody@mozilla.org'
+        to3 = 'reallywantsemail@mozilla.org'
+        to4 = 'reallywantsemail+testing@mozilla.org'
+        set_config('real_email_regex_whitelist',
+                   'reallywantsemail(\+[^@]+)?@mozilla.org')
+        success = send_mail('test subject', 'test_real_list',
+                            recipient_list=[to, to2, to3, to4],
+                            fail_silently=False)
+        assert success
+        eq_(len(mail.outbox), 1)
+        eq_(mail.outbox[0].to, [to3, to4])
+        assert 'test_real_list' in mail.outbox[0].body
+        eq_(FakeEmail.objects.count(), 1)  # Only one mail, two recipients.
+        fake_email = FakeEmail.objects.get()
+        eq_(fake_email.message.endswith('test_real_list'), True)
+        assert ('To: %s, %s' % (to, to2)) in fake_email.message
 
     def test_user_setting_default(self):
         user = UserProfile.objects.all()[0]
