@@ -88,15 +88,13 @@ def send_mail(subject, message, from_email=None, recipient_list=None,
     else:
         # SEND_REAL_EMAIL is False so need to split out the fake from real
         # mails.
-        real_email_set = _real_email_set()
         real_email_regexes = _real_email_regexes()
-        if real_email_set or real_email_regexes:
+        if real_email_regexes:
             fake_recipient_list = []
             real_recipient_list = []
             for email in recipient_list:
-                _email = email.lower()
-                if email and (_email in real_email_set or
-                   any(regex.match(_email) for regex in real_email_regexes)):
+                if email and any(regex.match(email.lower())
+                                 for regex in real_email_regexes):
                     log.debug('Real email encountered: %s - sending.' % email)
                     real_recipient_list.append(email)
                 else:
@@ -185,21 +183,16 @@ def send_html_mail_jinja(subject, html_template, text_template, context,
     return msg
 
 
-def _real_email_set():
-    real_email_cs_string = get_config('real_email_whitelist')
-    if real_email_cs_string:
-        # We have a whitelist set in the config so use it.
-        return set([x.strip().lower()
-                    for x in real_email_cs_string.split(',')])
-    else:
-        return []
-
-
 def _real_email_regexes():
     real_email_regexes = get_config('real_email_regex_whitelist')
     # We have a whitelist set in the config so use it.
     if real_email_regexes:
-        return [re.compile(x.strip().lower())
-                for x in real_email_regexes.split(',')]
+        regexes = []
+        for regex in real_email_regexes.split(','):
+            try:
+                regexes.append(re.compile(regex.strip().lower()))
+            except re.error:
+                pass
+        return regexes
     else:
         return []
