@@ -638,7 +638,7 @@ class TestWebapp(amo.tests.WebappTestCase):
         region.adolescent = False
         eq_(app.get_trending(region=region), 10.0)
 
-    def test_is_offline_when_appcache_path(self):
+    def test_guess_is_offline_when_appcache_path(self):
         app = self.get_app()
 
         # If there's no appcache_path defined, ain't an offline-capable app.
@@ -652,6 +652,10 @@ class TestWebapp(amo.tests.WebappTestCase):
         # reload isn't enough, it doesn't clear cached_property.
         app = self.get_app()
         eq_(app.guess_is_offline(), True)
+
+    def test_guess_is_offline_no_manifest(self):
+        app = Webapp()
+        eq_(app.guess_is_offline(), False)
 
     @mock.patch('mkt.webapps.models.Webapp.has_payment_account')
     def test_payments_complete(self, pay_mock):

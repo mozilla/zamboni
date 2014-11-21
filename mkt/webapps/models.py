@@ -1501,11 +1501,15 @@ class Webapp(UUIDModelMixin, OnChangeMixin, ModelBase):
         `appcache_path` defined in its manifest).
 
         """
-        # Manually find the latest file since `self.get_latest_file()` won't be
-        # set correctly near the start of the app submission process.
-        manifest = self.get_manifest_json(
-            file_obj=self.latest_version.all_files[0])
-        return bool(manifest and 'appcache_path' in manifest)
+        if self.latest_version:
+            # Manually find the latest file since `self.get_latest_file()`
+            # won't be set correctly near the start of the app submission
+            # process.
+            manifest = self.get_manifest_json(
+                file_obj=self.latest_version.all_files[0])
+            return bool(manifest and 'appcache_path' in manifest)
+        else:
+            return False
 
     def mark_done(self):
         """When the submission process is done, update status accordingly."""
