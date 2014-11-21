@@ -342,6 +342,10 @@ class AppDetailsBasicForm(AppSupportFormMixin, TranslationFormMixin,
         privacy_field.help_text = mark_safe(privacy_field.help_text.format(
             url=self.PRIVACY_MDN_URL))
 
+        if 'instance' in kwargs:
+            instance = kwargs['instance']
+            instance.is_offline = instance.guess_is_offline()
+
         super(AppDetailsBasicForm, self).__init__(*args, **kwargs)
 
     def clean_app_slug(self):
