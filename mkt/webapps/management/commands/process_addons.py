@@ -41,7 +41,13 @@ tasks = {
                                    disabled_by_user=False)]},
     'populate_is_offline': {
         'method': populate_is_offline,
-        'qs': [Q(status__in=amo.LISTED_STATUSES, disabled_by_user=False)]
+        'qs': [Q(status__in=[amo.STATUS_NULL,
+                             amo.STATUS_PENDING,
+                             amo.STATUS_PUBLIC,
+                             amo.STATUS_REJECTED,
+                             amo.STATUS_APPROVED,
+                             amo.STATUS_UNLISTED],
+                 disabled_by_user=False)]
     },
     'regenerate_icons_and_thumbnails':
                              {'method': regenerate_icons_and_thumbnails,
