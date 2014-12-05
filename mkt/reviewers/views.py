@@ -537,12 +537,20 @@ def additional_review(request, queue):
 
 @reviewer_required
 def queue_rereview(request):
-    queues_helper = ReviewersQueuesHelper(request)
+    use_es = waffle.switch_is_active('reviewer-tools-elasticsearch')
+
+    queues_helper = ReviewersQueuesHelper(request, use_es=use_es)
     qs = queues_helper.get_rereview_queue()
-    apps = queues_helper.sort(qs)
-    apps = [QueuedApp(app, app.rereviewqueue_set.all()[0].created)
-            for app in apps]
-    return _queue(request, apps, 'rereview')
+    qs = queues_helper.sort(qs, date_sort='created')
+
+    if use_es:
+        apps = qs
+    else:
+        apps = [QueuedApp(app, app.rereviewqueue_set.all()[0].created)
+                for app in qs]
+
+    return _queue(request, apps, 'rereview', date_sort='created',
+                  use_es=use_es)
 
 
 @permission_required([('Apps', 'ReviewEscalated')])
