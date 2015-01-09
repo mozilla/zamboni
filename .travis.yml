@@ -2,6 +2,9 @@ language: python
 sudo: false
 python:
   - "2.6"
+env:
+  global:
+    - CFLAGS="-O0"
 services:
   - redis-server
 before_install:
@@ -20,6 +23,6 @@ notifications:
     on_success: change
     on_failure: always
 cache:
-    directories:
-        - /tmp/elasticsearch
-        - /tmp/pip-cache
+  directories:
+    - /tmp/elasticsearch
+    - /tmp/pip-cache
