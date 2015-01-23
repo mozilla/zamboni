@@ -712,8 +712,6 @@ FFMPEG_BINARY = 'ffmpeg'
 
 FXA_AUTH_DOMAIN = 'stable.dev.lcip.org'  # Domain only, no protocol.
 FXA_OAUTH_URL = 'https://oauth-' + FXA_AUTH_DOMAIN
-FXA_MIGRATION_URL = '/fxa-migration'
-FXA_CSS_PATH = 'fireplace/css/fxa.css'
 
 FXA_SECRETS = {
     # http://mp.dev - marketplace-docker.
