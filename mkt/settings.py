@@ -982,9 +982,6 @@ PREINSTALL_TEST_PLAN_PATH = os.path.join(
 PREINSTALL_TEST_PLAN_LATEST = datetime.datetime.fromtimestamp(
     os.stat(PREINSTALL_TEST_PLAN_PATH).st_mtime)
 
-# The key we'll use to sign preverified-account assertions.
-PREVERIFIED_ACCOUNT_KEY = os.path.join(ROOT, 'mkt/account/tests/sample.key')
-
 # Number of days the webpay product icon is valid for.
 # After this period, the icon will be re-fetched from its external URL.
 # If you change this value, update the docs:
