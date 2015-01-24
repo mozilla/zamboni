@@ -9,9 +9,11 @@ from nose.tools import eq_
 from rest_framework.decorators import (authentication_classes,
                                        permission_classes)
 from rest_framework.response import Response
-from rest_framework.viewsets import ModelViewSet
+from rest_framework.serializers import Serializer
+from rest_framework.viewsets import GenericViewSet, ModelViewSet
 
-from mkt.api.base import cors_api_view, SubRouterWithFormat
+import mkt.api.base
+from mkt.api.base import cors_api_view, MarketplaceView, SubRouterWithFormat
 from mkt.api.tests.test_oauth import RestOAuth
 from mkt.site.tests import TestCase
 from mkt.webapps.views import AppViewSet
@@ -128,3 +130,55 @@ class TestSubRouterWithFormat(TestCase):
         } for url in router.urls]
         for i, _ in enumerate(expected):
             eq_(actual[i], expected[i])
+
+
+class TestSerializer(Serializer):
+    pass
+
+
+class TestSerializerV1(Serializer):
+    pass
+
+
+class TestAnotherSerializer(TestSerializer):
+    pass
+
+
+class TestView(MarketplaceView, GenericViewSet):
+    serializer_class = TestSerializer
+
+
+class TestAnotherView(MarketplaceView, GenericViewSet):
+    serializer_class = TestAnotherSerializer
+
+
+class TestSerializerVersion(TestCase):
+
+    def setUp(self):
+        self.req = RequestFactory().get('/')
+        self.view = TestView()
+        self.view.request = self.req
+        self.serial = {
+            'v1': {
+                'zamboni.mkt.api.tests.test_base.TestSerializer':
+                'zamboni.mkt.api.tests.test_base.TestSerializerV1'
+            }
+        }
+        mkt.api.base.serializers_by_version = None
+
+    def test_get_v1(self):
+        with self.settings(SERIALIZER_BY_VERSION=self.serial):
+            self.view.request.API_VERSION = 1
+            eq_(self.view.get_serializer_class(), TestSerializerV1)
+
+    def test_get_v2(self):
+        with self.settings(SERIALIZER_BY_VERSION=self.serial):
+            self.view.request.API_VERSION = 2
+            eq_(self.view.get_serializer_class(), TestSerializer)
+
+    def test_not_changed_v1(self):
+        self.view = TestAnotherView()
+        self.view.request = self.req
+        with self.settings(SERIALIZER_BY_VERSION=self.serial):
+            self.view.request.API_VERSION = 1
+            eq_(self.view.get_serializer_class(), TestAnotherSerializer)

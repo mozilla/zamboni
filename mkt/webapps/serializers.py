@@ -55,8 +55,11 @@ class AppFeaturesSerializer(serializers.ModelSerializer):
 class RegionSerializer(serializers.Serializer):
     name = serializers.CharField()
     slug = serializers.CharField()
-    mcc = serializers.CharField()
     adolescent = serializers.BooleanField()
+
+
+class RegionSerializerV1(RegionSerializer):
+    mcc = serializers.CharField()
 
 
 class AppSerializer(serializers.ModelSerializer):
@@ -359,6 +362,10 @@ class AppSerializer(serializers.ModelSerializer):
         for f, v in extras:
             f(instance, v)
         return instance
+
+
+class AppSerializerV1(AppSerializer):
+    regions = RegionSerializerV1(read_only=True, source='get_regions')
 
 
 class ESAppSerializer(BaseESSerializer, AppSerializer):
