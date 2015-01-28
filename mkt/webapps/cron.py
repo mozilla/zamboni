@@ -20,9 +20,8 @@ from mkt.site.decorators import write
 from mkt.site.utils import chunked, walkfiles
 
 from .models import Installed, Webapp
-from .tasks import (delete_logs, dump_user_installs, reindex_popular,
-                    reindex_trending, update_installs, update_trending,
-                    zip_users)
+from .tasks import (delete_logs, dump_user_installs, purge_popular,
+                    purge_trending, update_installs, update_trending, zip_users)
 
 
 log = commonware.log.getLogger('z.cron')
@@ -141,8 +140,8 @@ def update_app_installs():
                    .values_list('id', flat=True))
 
     tasks = [update_installs.si(ids) for ids in chunked(all_ids, chunk_size)]
-    # Add a reindex task when all done to update trending apps.
-    tasks.append(reindex_popular.si())
+    # Add a purge task when all done to clear any apps that weren't updated.
+    tasks.append(purge_popular.si())
 
     chain(*tasks).apply_async()
 
@@ -162,8 +161,8 @@ def update_app_trending():
                    .values_list('id', flat=True))
 
     tasks = [update_trending.si(ids) for ids in chunked(all_ids, chunk_size)]
-    # Add a reindex task when all done to update trending apps.
-    tasks.append(reindex_trending.si())
+    # Add a purge task when all done to clear any apps that weren't updated.
+    tasks.append(purge_trending.si())
 
     chain(*tasks).apply_async()
 

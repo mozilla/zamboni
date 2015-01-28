@@ -132,7 +132,7 @@ def update_manifests(ids, **kw):
 
 def notify_developers_of_failure(app, error_message, has_link=False):
     if (app.status not in mkt.WEBAPPS_APPROVED_STATUSES or
-        RereviewQueue.objects.filter(addon=app).exists()):
+            RereviewQueue.objects.filter(addon=app).exists()):
         # If the app isn't public, or has already been reviewed, we don't
         # want to send the mail.
         return
@@ -716,8 +716,11 @@ def update_installs(ids, **kw):
     count = 0
     times = []
 
+    reindex_ids = []
+
     for app in Webapp.objects.filter(id__in=ids).no_transforms():
 
+        reindex = False
         count += 1
         now = datetime.datetime.now()
         t_start = time.time()
@@ -727,6 +730,7 @@ def update_installs(ids, **kw):
         # Update global installs, then per-region installs below.
         value = scores.get('all')
         if value > 0:
+            reindex = True
             installs, created = app.installs.get_or_create(
                 region=0, defaults={'value': value})
             if not created:
@@ -738,6 +742,7 @@ def update_installs(ids, **kw):
         for region in mkt.regions.REGIONS_DICT.values():
             value = scores.get(region.slug)
             if value > 0:
+                reindex = True
                 installs, created = app.installs.get_or_create(
                     region=region.id, defaults={'value': value})
                 if not created:
@@ -746,31 +751,41 @@ def update_installs(ids, **kw):
                 # The value is <= 0 so we can just ignore it.
                 app.installs.filter(region=region.id).delete()
 
+        if reindex:
+            reindex_ids.append(app.id)
+
         times.append(time.time() - t_start)
+
+    # Now reindex the apps that actually have a popularity value.
+    if reindex_ids:
+        WebappIndexer.index_ids(reindex_ids, no_delay=True)
 
     task_log.info('Installs calculated for %s apps. Avg time overall: '
                   '%0.2fs' % (count, sum(times) / count))
 
 
 @task
-def reindex_popular(**kwargs):
+def purge_popular(**kwargs):
     """
-    Task to reindex only the popular apps.
+    This task runs after all the install counts are complete.
 
-    We run this after updating the popular apps table so the data in
-    Elasticsearch is updated.
+    It finds install records that were not updated, purges them, and reindexes
+    them so the popularity scores are zeroed out in Elasticsearch.
 
     """
-    # Before reindexing, purge any popular items that were leftover from the
-    # last run and not updated. We force updating of `modified` even if no
-    # data changes so any records with older modified times can be purged.
+    # Purge any popular items that were leftover from the last run and not
+    # updated. We force updating of `modified` even if no data changes so any
+    # records with older modified times can be purged.
     now = datetime.datetime.now()
     midnight = datetime.datetime(year=now.year, month=now.month, day=now.day)
-    Installs.objects.filter(modified__lte=midnight).delete()
 
-    # Now reindex what's left.
-    ids = Installs.objects.all().values_list('addon', flat=True).distinct()
-    for ids in chunked(ids, 100):
+    qs = Installs.objects.filter(modified__lte=midnight)
+    # First get the IDs so we know what to reindex.
+    purged_ids = qs.values_list('addon', flat=True).distinct()
+    # Then delete them.
+    qs.delete()
+
+    for ids in chunked(purged_ids, 100):
         WebappIndexer.index_ids(ids, no_delay=True)
 
 
@@ -863,6 +878,10 @@ def _get_trending(app_id):
         task_log.error('Error response from Monolith: {0}'.format(e))
         return {}
 
+    if 'aggregations' not in res:
+        task_log.error('No installs for app {}'.format(app_id))
+        return {}
+
     def _score(week1, week3):
         # If last week app installs are < 100, this app isn't trending.
         if week1 < PRIOR_WEEK_INSTALL_THRESHOLD:
@@ -907,8 +926,11 @@ def update_trending(ids, **kw):
     count = 0
     times = []
 
+    reindex_ids = []
+
     for app in Webapp.objects.filter(id__in=ids).no_transforms():
 
+        reindex = False
         count += 1
         now = datetime.datetime.now()
         t_start = time.time()
@@ -918,6 +940,7 @@ def update_trending(ids, **kw):
         # Update global trending, then per-region trending below.
         value = scores.get('all')
         if value > 0:
+            reindex = True
             trending, created = app.trending.get_or_create(
                 region=0, defaults={'value': value})
             if not created:
@@ -930,6 +953,7 @@ def update_trending(ids, **kw):
         for region in mkt.regions.REGIONS_DICT.values():
             value = scores.get(region.slug)
             if value > 0:
+                reindex = True
                 trending, created = app.trending.get_or_create(
                     region=region.id, defaults={'value': value})
                 if not created:
@@ -941,30 +965,39 @@ def update_trending(ids, **kw):
 
         times.append(time.time() - t_start)
 
+        if reindex:
+            reindex_ids.append(app.id)
+
+    # Now reindex the apps that actually have a trending score.
+    if reindex_ids:
+        WebappIndexer.index_ids(reindex_ids, no_delay=True)
+
     task_log.info('Trending calculated for %s apps. Avg time overall: '
                   '%0.2fs' % (count, sum(times) / count))
 
 
 @task
-def reindex_trending(**kwargs):
+def purge_trending(**kwargs):
     """
-    Task to reindex only the trending apps.
+    This task runs after all the trending calculations are complete.
 
-    We run this after updating the trending apps table so the data in
-    Elasticsearch is updated.
+    It finds trending records that were not updated, purges them, and reindexes
+    them so the trending scores are zeroed out in Elasticsearch.
 
     """
-    # Before reindexing, purge any Trending items that were leftover from the
-    # last run and not updated. We force updating of `modified` even if no data
-    # changes. So any records with older modified times can be purged.
+    # Purge any Trending items that were leftover from the last run and not
+    # updated. We force updating of `modified` even if no data changes so any
+    # records with older modified times can be purged.
     now = datetime.datetime.now()
     midnight = datetime.datetime(year=now.year, month=now.month, day=now.day)
-    Trending.objects.filter(modified__lte=midnight).delete()
 
-    # Now reindex what's left.
-    trending_ids = (Trending.objects.all()
-                    .values_list('addon', flat=True).distinct())
-    for ids in chunked(trending_ids, 100):
+    qs = Trending.objects.filter(modified__lte=midnight)
+    # First get the IDs so we know what to reindex.
+    purged_ids = qs.values_list('addon', flat=True).distinct()
+    # Then delete them.
+    qs.delete()
+
+    for ids in chunked(purged_ids, 100):
         WebappIndexer.index_ids(ids, no_delay=True)
 
 
