@@ -26,18 +26,20 @@ class FilterTestsBase(TestCase):
         self.req = RequestFactory().get('/')
         self.req.user = AnonymousUser()
         self.view_class = SearchView
-        self.queryset = WebappIndexer.search()
 
     def _filter(self, req=None, data=None):
         req = req or RequestFactory().get('/', data=data or {})
         req.user = AnonymousUser()
-        return self.filter_class().filter_queryset(
-            req, self.queryset, self.view_class).to_dict()
+        queryset = WebappIndexer.search()
+        for filter_class in self.filter_classes:
+            queryset = filter_class().filter_queryset(req, queryset,
+                                                      self.view_class)
+        return queryset.to_dict()
 
 
 class TestQueryFilter(FilterTestsBase):
 
-    filter_class = SearchQueryFilter
+    filter_classes = [SearchQueryFilter]
 
     def test_q(self):
         qs = self._filter(data={'q': 'search terms'})
@@ -66,7 +68,7 @@ class TestQueryFilter(FilterTestsBase):
 
 class TestFormFilter(FilterTestsBase):
 
-    filter_class = PublicSearchFormFilter
+    filter_classes = [PublicSearchFormFilter]
 
     def test_category(self):
         qs = self._filter(data={'cat': 'games'})
@@ -149,7 +151,7 @@ class TestFormFilter(FilterTestsBase):
         ok_({'term': {'installs_allowed_from': u'*'}}
             in qs['query']['filtered']['filter']['bool']['must'])
         # Test that we don't filter by this field if not provided.
-        qs = self._filter(data={})
+        qs = self._filter()
         ok_('installs_allowed_from' not in json.dumps(qs),
             "Unexpected 'installs_allowed_from' in query")
 
@@ -175,7 +177,7 @@ class TestFormFilter(FilterTestsBase):
 
 class TestPublicAppsFilter(FilterTestsBase):
 
-    filter_class = PublicAppsFilter
+    filter_classes = [PublicAppsFilter]
 
     def test_status(self):
         qs = self._filter(self.req)
@@ -187,7 +189,7 @@ class TestPublicAppsFilter(FilterTestsBase):
 
 class TestValidAppsFilter(FilterTestsBase):
 
-    filter_class = ValidAppsFilter
+    filter_classes = [ValidAppsFilter]
 
     def test_status(self):
         qs = self._filter(self.req)
@@ -199,7 +201,7 @@ class TestValidAppsFilter(FilterTestsBase):
 
 class TestDeviceTypeFilter(FilterTestsBase):
 
-    filter_class = DeviceTypeFilter
+    filter_classes = [DeviceTypeFilter]
 
     def test_no_filters(self):
         qs = self._filter(self.req)
@@ -239,7 +241,7 @@ class TestDeviceTypeFilter(FilterTestsBase):
 
 class TestRegionFilter(FilterTestsBase):
 
-    filter_class = RegionFilter
+    filter_classes = [RegionFilter]
 
     def test_no_region_default(self):
         qs = self._filter(self.req)
@@ -255,7 +257,7 @@ class TestRegionFilter(FilterTestsBase):
 
 class TestProfileFilter(FilterTestsBase):
 
-    filter_class = ProfileFilter
+    filter_classes = [ProfileFilter]
 
     def profile_qs(self, disabled_features=None):
         if disabled_features is None:
@@ -291,7 +293,7 @@ class TestProfileFilter(FilterTestsBase):
 
 class TestSortingFilter(FilterTestsBase):
 
-    filter_class = SortingFilter
+    filter_classes = [SortingFilter]
 
     def test_sort(self):
         for api_sort, es_sort in SortingFilter.DEFAULT_SORTING.items():
@@ -328,4 +330,30 @@ class TestSortingFilter(FilterTestsBase):
             in qs['sort'])
 
 
-# TODO: Test a combined filters and verify the basic query structure.
+class TestCombinedFilter(FilterTestsBase):
+    """
+    Basic test to ensure that when filters are combined they result in the
+    expected query structure.
+
+    """
+    filter_classes = [SearchQueryFilter, PublicSearchFormFilter,
+                      PublicAppsFilter, SortingFilter]
+
+    def test_combined(self):
+        qs = self._filter(data={'q': 'test', 'cat': 'games',
+                                'sort': 'trending'})
+        ok_(qs['query']['filtered']['query']['function_score'])
+        ok_(qs['query']['filtered']['filter'])
+
+        must = qs['query']['filtered']['filter']['bool']['must']
+        ok_({'terms': {'category': ['games']}} in must)
+        ok_({'term': {'status': 4}} in must)
+        ok_({'term': {'is_disabled': False}} in must)
+
+        ok_({'trending': {'order': 'desc'}} in qs['sort'])
+
+        query = qs['query']['filtered']['query']
+        ok_({'field_value_factor': {'field': 'boost'}}
+            in query['function_score']['functions'])
+        ok_({'match': {'name_english': {'boost': 2.5, 'query': u'test'}}}
+            in query['function_score']['query']['bool']['should'])
