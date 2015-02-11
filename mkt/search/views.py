@@ -10,12 +10,13 @@ from rest_framework.response import Response
 
 from mkt.api.authentication import (RestOAuthAuthentication,
                                     RestSharedSecretAuthentication)
+from mkt.api.authorization import GroupPermission
 from mkt.api.base import CORSMixin, MarketplaceView
 from mkt.api.paginator import ESPaginator
 from mkt.search.forms import ApiSearchForm
 from mkt.search.filters import (DeviceTypeFilter, ProfileFilter,
-                                PublicSearchFormFilter, RegionFilter,
-                                SearchQueryFilter, SortingFilter,
+                                PublicAppsFilter, PublicSearchFormFilter,
+                                RegionFilter, SearchQueryFilter, SortingFilter,
                                 ValidAppsFilter)
 from mkt.translations.helpers import truncate
 from mkt.webapps.indexers import WebappIndexer
@@ -33,7 +34,7 @@ class SearchView(CORSMixin, MarketplaceView, ListAPIView):
                               RestOAuthAuthentication]
     permission_classes = [AllowAny]
     filter_backends = [SearchQueryFilter, PublicSearchFormFilter,
-                       ValidAppsFilter, DeviceTypeFilter, RegionFilter,
+                       PublicAppsFilter, DeviceTypeFilter, RegionFilter,
                        ProfileFilter, SortingFilter]
     serializer_class = ESAppSerializer
     form_class = ApiSearchForm
@@ -45,9 +46,9 @@ class SearchView(CORSMixin, MarketplaceView, ListAPIView):
 
 class FeaturedSearchView(SearchView):
 
-    def get(self, request, *args, **kwargs):
-        response = super(FeaturedSearchView, self).get(request, *args,
-                                                       **kwargs)
+    def list(self, request, *args, **kwargs):
+        response = super(FeaturedSearchView, self).list(request, *args,
+                                                        **kwargs)
         data = self.add_featured_etc(request, response.data)
         return Response(data)
 
@@ -66,9 +67,9 @@ class SuggestionsView(SearchView):
     authentication_classes = []
     serializer_class = SuggestionsESAppSerializer
 
-    def get(self, request, *args, **kwargs):
+    def list(self, request, *args, **kwargs):
         query = request.GET.get('q', '')
-        response = super(SuggestionsView, self).get(request, *args, **kwargs)
+        response = super(SuggestionsView, self).list(request, *args, **kwargs)
 
         names = []
         descs = []
@@ -84,6 +85,20 @@ class SuggestionsView(SearchView):
         # any user-specific data, it's fully anonymous, so we're fine.
         return HttpResponse(json.dumps([query, names, descs, urls, icons]),
                             content_type='application/x-suggestions+json')
+
+
+class NonPublicSuggestionsView(SuggestionsView):
+    """
+    A search view that allows searching for apps with non-public statuses
+    protected behind a permission class.
+
+    """
+    authentication_classes = [RestSharedSecretAuthentication,
+                              RestOAuthAuthentication]
+    permission_classes = [GroupPermission('Feed', 'Curate')]
+    filter_backends = [SearchQueryFilter, PublicSearchFormFilter,
+                       ValidAppsFilter, DeviceTypeFilter, RegionFilter,
+                       ProfileFilter, SortingFilter]
 
 
 class RocketbarView(SearchView):

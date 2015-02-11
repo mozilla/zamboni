@@ -10,8 +10,8 @@ import mkt
 from mkt.constants.applications import DEVICE_CHOICES_IDS
 from mkt.constants.features import FeatureProfile
 from mkt.search.filters import (DeviceTypeFilter, ProfileFilter,
-                                PublicSearchFormFilter, RegionFilter,
-                                SearchQueryFilter, SortingFilter,
+                                PublicAppsFilter, PublicSearchFormFilter,
+                                RegionFilter, SearchQueryFilter, SortingFilter,
                                 ValidAppsFilter)
 from mkt.search.forms import TARAKO_CATEGORIES_MAPPING
 from mkt.search.views import SearchView
@@ -173,13 +173,25 @@ class TestFormFilter(FilterTestsBase):
             in qs['query']['filtered']['filter']['bool']['must'])
 
 
+class TestPublicAppsFilter(FilterTestsBase):
+
+    filter_class = PublicAppsFilter
+
+    def test_status(self):
+        qs = self._filter(self.req)
+        ok_({'term': {'status': mkt.STATUS_PUBLIC}}
+            in qs['query']['filtered']['filter']['bool']['must'])
+        ok_({'term': {'is_disabled': False}}
+            in qs['query']['filtered']['filter']['bool']['must'])
+
+
 class TestValidAppsFilter(FilterTestsBase):
 
     filter_class = ValidAppsFilter
 
     def test_status(self):
         qs = self._filter(self.req)
-        ok_({'term': {'status': mkt.STATUS_PUBLIC}}
+        ok_({'terms': {'status': mkt.VALID_STATUSES}}
             in qs['query']['filtered']['filter']['bool']['must'])
         ok_({'term': {'is_disabled': False}}
             in qs['query']['filtered']['filter']['bool']['must'])

@@ -32,8 +32,8 @@ from mkt.constants.regions import REGIONS_DICT
 from mkt.developers.tasks import pngcrush_image
 from mkt.feed.indexers import FeedItemIndexer
 from mkt.operators.models import OperatorPermission
-from mkt.search.filters import (DeviceTypeFilter, ProfileFilter, RegionFilter,
-                                ValidAppsFilter)
+from mkt.search.filters import (DeviceTypeFilter, ProfileFilter,
+                                PublicAppsFilter, RegionFilter)
 from mkt.site.utils import HttpResponseSendFile
 from mkt.webapps.indexers import WebappIndexer
 from mkt.webapps.models import Webapp
@@ -561,7 +561,7 @@ class FeedShelfLandingImageViewSet(FeedShelfPermissionMixin,
 
 
 class BaseFeedESView(CORSMixin, APIView):
-    filter_backends = [ValidAppsFilter, DeviceTypeFilter, RegionFilter,
+    filter_backends = [PublicAppsFilter, DeviceTypeFilter, RegionFilter,
                        ProfileFilter]
 
     def __init__(self, *args, **kw):

@@ -162,15 +162,27 @@ class ReviewerSearchFormFilter(SearchFormFilter):
         return queryset
 
 
-class ValidAppsFilter(BaseFilterBackend):
+class PublicAppsFilter(BaseFilterBackend):
     """
-    A django-rest-framework filter backend that filters only valid apps --
+    A django-rest-framework filter backend that filters only public apps --
     those with PUBLIC status and not disabled.
 
     """
     def filter_queryset(self, request, queryset, view):
         return queryset.filter(
             Bool(must=[F('term', status=mkt.STATUS_PUBLIC),
+                       F('term', is_disabled=False)]))
+
+
+class ValidAppsFilter(BaseFilterBackend):
+    """
+    A django-rest-framework filter backend that filters only valid apps --
+    those with any valid status and not disabled or deleted.
+
+    """
+    def filter_queryset(self, request, queryset, view):
+        return queryset.filter(
+            Bool(must=[F('terms', status=mkt.VALID_STATUSES),
                        F('term', is_disabled=False)]))
 
 

@@ -14,6 +14,7 @@ from nose.tools import eq_, ok_
 import mkt
 import mkt.regions
 from mkt.access.middleware import ACLMiddleware
+from mkt.access.models import GroupUser
 from mkt.api.tests.test_oauth import RestOAuth, RestOAuthClient
 from mkt.constants import regions
 from mkt.constants.applications import DEVICE_CHOICES_IDS
@@ -785,20 +786,6 @@ class TestSearchView(RestOAuth, ESTestCase):
         eq_(res.json['objects'][0]['id'], app2.id)
         eq_(res.json['objects'][1]['id'], app1.id)
 
-    # TODO: Create a new endpoint for curation tools.
-    def test_no_filter(self):
-        self.webapp.update(status=mkt.STATUS_PENDING)
-        self.refresh()
-        res = self.anon.get(self.url)
-        eq_(len(res.json['objects']), 0)
-
-        res = self.anon.get(self.url, data={'filtering': 0})
-        eq_(len(res.json['objects']), 0)
-
-        self.grant_permission(self.profile, 'Feed:Curate')
-        res = self.client.get(self.url, data={'filtering': 0})
-        eq_(len(res.json['objects']), 1)
-
 
 class TestSearchViewFeatures(RestOAuth, ESTestCase):
     fixtures = fixture('user_2519', 'webapp_337141')
@@ -966,6 +953,75 @@ class TestSuggestionsView(ESTestCase):
                                                    'lang': 'en-US'})
         parsed = json.loads(response.content)
         eq_(parsed[1], [unicode(self.app2.name)])
+
+    def test_not_finds_invalid_statuses(self):
+        for status in [mkt.STATUS_PENDING, mkt.STATUS_APPROVED,
+                       mkt.STATUS_UNLISTED, mkt.STATUS_DISABLED,
+                       mkt.STATUS_DELETED, mkt.STATUS_REJECTED,
+                       mkt.STATUS_BLOCKED]:
+            self.app2.update(status=status)
+            self.refresh('webapp')
+            res = self.client.get(self.url, data={'q': 'second',
+                                                  'lang': 'en-US'})
+            eq_(res.status_code, 200)
+            eq_(json.loads(res.content)[1], [])
+
+
+@patch.object(settings, 'SITE_URL', 'http://testserver')
+class TestNonPublicSuggestionsView(RestOAuth, ESTestCase):
+    fixtures = fixture('user_2519', 'webapp_337141')
+
+    def setUp(self):
+        super(TestNonPublicSuggestionsView, self).setUp()
+        self.url = reverse('api-v2:non-public-suggestions-search-api')
+        self.refresh('webapp')
+        self.app1 = Webapp.objects.get(pk=337141)
+        self.app1.save()
+        self.app2 = app_factory(name=u'Second âpp',
+                                description=u'Second dèsc' * 25,
+                                icon_type='image/png',
+                                created=self.days_ago(3))
+        self.grant_permission(self.profile, 'Feed:Curate')
+        self.refresh('webapp')
+
+    def tearDown(self):
+        # Cleanup to remove these from the index.
+        self.app1.delete()
+        self.app2.delete()
+        unindex_webapps([self.app1.id, self.app2.id])
+
+    def test_anonymous(self):
+        res = self.anon.get(self.url, data={'q': 'second'})
+        eq_(res.status_code, 403)
+
+    def test_no_permission(self):
+        GroupUser.objects.filter(user=self.profile).delete()
+        res = self.client.get(self.url, data={'q': 'second'})
+        eq_(res.status_code, 403)
+
+    def test_with_permission(self):
+        res = self.client.get(self.url, data={'q': 'second', 'lang': 'en-US'})
+        eq_(res.status_code, 200)
+        eq_(json.loads(res.content)[1], [unicode(self.app2.name)])
+
+    def test_finds_valid_statuses(self):
+        for status in mkt.VALID_STATUSES:
+            self.app2.update(status=status)
+            self.refresh('webapp')
+            res = self.client.get(self.url, data={'q': 'second',
+                                                  'lang': 'en-US'})
+            eq_(res.status_code, 200)
+            eq_(json.loads(res.content)[1], [unicode(self.app2.name)])
+
+    def test_not_finds_invalid_statuses(self):
+        for status in [mkt.STATUS_DISABLED, mkt.STATUS_DELETED,
+                       mkt.STATUS_REJECTED, mkt.STATUS_BLOCKED]:
+            self.app2.update(status=status)
+            self.refresh('webapp')
+            res = self.client.get(self.url, data={'q': 'second',
+                                                  'lang': 'en-US'})
+            eq_(res.status_code, 200)
+            eq_(json.loads(res.content)[1], [])
 
 
 class TestRocketbarView(ESTestCase):
