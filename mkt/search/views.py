@@ -4,7 +4,7 @@ import json
 
 from django.http import HttpResponse
 
-from rest_framework.generics import GenericAPIView
+from rest_framework.generics import ListAPIView
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
@@ -24,7 +24,7 @@ from mkt.webapps.serializers import (ESAppSerializer, RocketbarESAppSerializer,
                                      SuggestionsESAppSerializer)
 
 
-class SearchView(CORSMixin, MarketplaceView, GenericAPIView):
+class SearchView(CORSMixin, MarketplaceView, ListAPIView):
     """
     Base app search view based on a single-string query.
     """
@@ -39,12 +39,6 @@ class SearchView(CORSMixin, MarketplaceView, GenericAPIView):
     form_class = ApiSearchForm
     paginator_class = ESPaginator
 
-    def get(self, request):
-        queryset = self.filter_queryset(self.get_queryset())
-        page = self.paginate_queryset(queryset)
-        serializer = self.get_pagination_serializer(page)
-        return Response(serializer.data)
-
     def get_queryset(self):
         return WebappIndexer.search()
 
@@ -52,12 +46,10 @@ class SearchView(CORSMixin, MarketplaceView, GenericAPIView):
 class FeaturedSearchView(SearchView):
 
     def get(self, request, *args, **kwargs):
-        queryset = self.filter_queryset(self.get_queryset())
-        page = self.paginate_queryset(queryset)
-        serializer = self.get_pagination_serializer(page)
-        data = self.add_featured_etc(request, serializer.data)
-        response = Response(data)
-        return response
+        response = super(FeaturedSearchView, self).get(request, *args,
+                                                       **kwargs)
+        data = self.add_featured_etc(request, response.data)
+        return Response(data)
 
     def add_featured_etc(self, request, data):
         # This endpoint used to return rocketfuel collections data but
@@ -71,23 +63,19 @@ class FeaturedSearchView(SearchView):
 
 
 class SuggestionsView(SearchView):
-    cors_allowed_methods = ['get']
     authentication_classes = []
-    permission_classes = [AllowAny]
     serializer_class = SuggestionsESAppSerializer
 
     def get(self, request, *args, **kwargs):
         query = request.GET.get('q', '')
-        queryset = self.filter_queryset(self.get_queryset())
-        page = self.paginate_queryset(queryset)
-        serializer = self.get_pagination_serializer(page)
+        response = super(SuggestionsView, self).get(request, *args, **kwargs)
 
         names = []
         descs = []
         urls = []
         icons = []
 
-        for base_data in serializer.data['objects']:
+        for base_data in response.data['objects']:
             names.append(base_data['name'])
             descs.append(truncate(base_data['description']))
             urls.append(base_data['absolute_url'])

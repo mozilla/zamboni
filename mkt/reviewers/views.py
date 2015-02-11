@@ -28,8 +28,7 @@ from appvalidator.constants import PERMISSIONS
 from cache_nuggets.lib import Token
 from rest_framework import viewsets
 from rest_framework.exceptions import ParseError
-from rest_framework.generics import (CreateAPIView, GenericAPIView,
-                                     ListAPIView, UpdateAPIView)
+from rest_framework.generics import CreateAPIView, ListAPIView, UpdateAPIView
 from rest_framework.permissions import BasePermission
 from rest_framework.response import Response
 from tower import ugettext as _
@@ -66,6 +65,7 @@ from mkt.reviewers.utils import (AppsReviewing, device_queue_search,
                                  log_reviewer_action, ReviewersQueuesHelper)
 from mkt.search.filters import (ReviewerSearchFormFilter, SearchQueryFilter,
                                 SortingFilter)
+from mkt.search.views import SearchView
 from mkt.site.decorators import json_view, login_required, permission_required
 from mkt.site.helpers import absolutify, product_as_dict
 from mkt.site.utils import (days_ago, escape_all, HttpResponseSendFile,
@@ -75,7 +75,6 @@ from mkt.submit.forms import AppFeaturesForm
 from mkt.tags.models import Tag
 from mkt.users.models import UserProfile
 from mkt.webapps.decorators import app_view
-from mkt.webapps.indexers import WebappIndexer
 from mkt.webapps.models import AddonDeviceType, AddonUser, Version, Webapp
 from mkt.webapps.signals import version_changed
 from mkt.zadmin.models import set_config, unmemoized_get_config
@@ -989,7 +988,7 @@ class ReviewingView(ListAPIView):
         return [row['app'] for row in AppsReviewing(self.request).get_apps()]
 
 
-class ReviewersSearchView(CORSMixin, MarketplaceView, GenericAPIView):
+class ReviewersSearchView(SearchView):
     cors_allowed_methods = ['get']
     authentication_classes = [RestSharedSecretAuthentication,
                               RestOAuthAuthentication]
@@ -999,15 +998,6 @@ class ReviewersSearchView(CORSMixin, MarketplaceView, GenericAPIView):
     form_class = ApiReviewersSearchForm
     serializer_class = ReviewersESAppSerializer
     paginator_class = ESPaginator
-
-    def get(self, request):
-        queryset = self.filter_queryset(self.get_queryset())
-        page = self.paginate_queryset(queryset)
-        serializer = self.get_pagination_serializer(page)
-        return Response(serializer.data)
-
-    def get_queryset(self):
-        return WebappIndexer.search()
 
 
 class ApproveRegion(SlugOrIdMixin, CreateAPIView):
