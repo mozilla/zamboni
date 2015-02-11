@@ -210,6 +210,20 @@ class TestDeviceTypeFilter(FilterTestsBase):
         qs = self._filter(self.req)
         ok_('filtered' not in qs['query'].keys())
 
+    def test_device_in_querystring(self):
+        qs = self._filter(data={'dev': 'desktop'})
+        ok_({'term': {'device': 1}}
+            in qs['query']['filtered']['filter']['bool']['must'])
+        qs = self._filter(data={'dev': 'android', 'device': 'mobile'})
+        ok_({'term': {'device': 2}}
+            in qs['query']['filtered']['filter']['bool']['must'])
+        qs = self._filter(data={'dev': 'android', 'device': 'tablet'})
+        ok_({'term': {'device': 3}}
+            in qs['query']['filtered']['filter']['bool']['must'])
+        qs = self._filter(data={'dev': 'firefoxos'})
+        ok_({'term': {'device': 4}}
+            in qs['query']['filtered']['filter']['bool']['must'])
+
 
 class TestRegionFilter(FilterTestsBase):
 
