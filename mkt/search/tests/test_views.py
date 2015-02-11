@@ -19,7 +19,8 @@ from mkt.constants import regions
 from mkt.constants.applications import DEVICE_CHOICES_IDS
 from mkt.constants.features import FeatureProfile
 from mkt.regions.middleware import RegionMiddleware
-from mkt.search.views import DEFAULT_SORTING, SearchView
+from mkt.search.filters import SortingFilter
+from mkt.search.views import SearchView
 from mkt.site.fixtures import fixture
 from mkt.site.helpers import absolutify
 from mkt.site.tests import app_factory, ESTestCase, TestCase, user_factory
@@ -149,6 +150,7 @@ class TestSearchView(RestOAuth, ESTestCase):
         assert _mock.called
 
     def test_search_published_apps(self):
+        eq_(self.webapp.status, mkt.STATUS_PUBLIC)
         res = self.anon.get(self.url)
         eq_(res.status_code, 200)
         objs = res.json['objects']
@@ -181,7 +183,7 @@ class TestSearchView(RestOAuth, ESTestCase):
 
     def test_sort(self):
         # Make sure elasticsearch is actually accepting the params.
-        for api_sort, es_sort in DEFAULT_SORTING.items():
+        for api_sort, es_sort in SortingFilter.DEFAULT_SORTING.items():
             res = self.anon.get(self.url, [('sort', api_sort)])
             eq_(res.status_code, 200, res.content)
 
@@ -783,6 +785,7 @@ class TestSearchView(RestOAuth, ESTestCase):
         eq_(res.json['objects'][0]['id'], app2.id)
         eq_(res.json['objects'][1]['id'], app1.id)
 
+    # TODO: Create a new endpoint for curation tools.
     def test_no_filter(self):
         self.webapp.update(status=mkt.STATUS_PENDING)
         self.refresh()
