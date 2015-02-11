@@ -5,6 +5,8 @@ from django.core.urlresolvers import reverse
 from django.db.models import Min
 
 import commonware.log
+from elasticsearch_dsl import F
+from elasticsearch_dsl.filter import Bool
 
 import mkt
 from mkt.constants import APP_FEATURES
@@ -440,26 +442,17 @@ class WebappIndexer(BaseIndexer):
         cls.bulk_index(docs, es=ES, index=index or cls.get_index())
 
     @classmethod
-    def get_app_filter(cls, request, additional_data=None, sq=None,
-                       app_ids=None, no_filter=False):
+    def filter_by_apps(cls, app_ids, queryset=None):
         """
-        THE grand, consolidated ES filter for Webapps. By default:
-        - Excludes non-public apps.
-        - Excludes disabled apps (whether by reviewer or by developer).
-        - Excludes based on region exclusions.
+        Filters the given queryset by the given app IDs.
 
-        additional_data -- an object with more data to allow more filtering.
-        sq -- if you have an existing search object to filter off of.
-        app_ids -- if you want to filter by a list of app IDs.
-        no_filter -- doesn't apply the consumer-side excludes (public/region).
+        This uses a `should` filter, which is equivalent to an "OR".
+
         """
-
-        sq = sq or cls.search()
-        app_ids = app_ids or []
-
-        # TODO: Figure out app ids filters.
-
-        return sq
+        queryset = queryset or cls.search()
+        app_ids = list(set(app_ids))  # De-dupe.
+        queryset = queryset.filter(Bool(should=[F('terms', id=app_ids)]))
+        return queryset[0:len(app_ids)]
 
 
 def reverse_version(version):
