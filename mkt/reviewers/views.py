@@ -42,7 +42,6 @@ from mkt.api.authentication import (RestOAuthAuthentication,
                                     RestSharedSecretAuthentication)
 from mkt.api.authorization import AnyOf, GroupPermission
 from mkt.api.base import CORSMixin, MarketplaceView, SlugOrIdMixin
-from mkt.api.paginator import ESPaginator
 from mkt.comm.forms import CommAttachmentFormSet
 from mkt.constants import MANIFEST_CONTENT_TYPE
 from mkt.developers.models import ActivityLog, ActivityLogAttachment
@@ -989,15 +988,11 @@ class ReviewingView(ListAPIView):
 
 
 class ReviewersSearchView(SearchView):
-    cors_allowed_methods = ['get']
-    authentication_classes = [RestSharedSecretAuthentication,
-                              RestOAuthAuthentication]
     permission_classes = [GroupPermission('Apps', 'Review')]
     filter_backends = [SearchQueryFilter, ReviewerSearchFormFilter,
                        SortingFilter]
     form_class = ApiReviewersSearchForm
     serializer_class = ReviewersESAppSerializer
-    paginator_class = ESPaginator
 
 
 class ApproveRegion(SlugOrIdMixin, CreateAPIView):
