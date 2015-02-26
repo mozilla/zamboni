@@ -5,6 +5,7 @@ import commonware.log
 from rest_framework.permissions import BasePermission, SAFE_METHODS
 from waffle import flag_is_active, switch_is_active
 
+import mkt
 from mkt.access import acl
 
 
@@ -133,6 +134,18 @@ class AllowReadOnlyIfPublic(BasePermission):
 
     def has_object_permission(self, request, view, object):
         return object.is_public() and self.has_permission(request, view)
+
+
+class AllowStaffReadOnlyIfReviewed(BasePermission):
+    """
+    Allow users in the Staff group to view apps that have any published status.
+    """
+    def has_permission(self, request, view):
+        return (request.method in SAFE_METHODS and
+                acl.action_allowed(request, 'Apps', '*'))
+
+    def has_object_permission(self, request, view, object):
+        return object.status in mkt.REVIEWED_STATUSES
 
 
 def flag(name):

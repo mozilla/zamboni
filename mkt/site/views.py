@@ -21,7 +21,7 @@ from django_statsd.clients import statsd
 from django_statsd.views import record as django_statsd_record
 
 from mkt.carriers import get_carrier
-from mkt.detail.views import manifest as mini_manifest
+from mkt.detail.views import ManifestView
 from mkt.site import monitors
 from mkt.site.context_processors import get_collect_timings
 from mkt.site.helpers import media
@@ -104,14 +104,14 @@ def package_minifest(request):
     """Serve mini manifest ("minifest") for Yulelog's packaged `.zip`."""
     if not settings.MARKETPLACE_GUID:
         return HttpResponseNotFound()
-    return mini_manifest(request, settings.MARKETPLACE_GUID)
+    return ManifestView.as_view()(request, settings.MARKETPLACE_GUID)
 
 
 def yogafire_minifest(request):
     """Serve mini manifest ("minifest") for Yogafire's packaged `.zip`."""
     if not settings.YOGAFIRE_GUID:
         return HttpResponseNotFound()
-    return mini_manifest(request, settings.YOGAFIRE_GUID)
+    return ManifestView.as_view()(request, settings.YOGAFIRE_GUID)
 
 
 def robots(request):
