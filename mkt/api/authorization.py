@@ -5,6 +5,7 @@ import commonware.log
 from rest_framework.permissions import BasePermission, SAFE_METHODS
 from waffle import flag_is_active, switch_is_active
 
+import mkt
 from mkt.access import acl
 
 
@@ -94,15 +95,6 @@ class AllowRelatedAppOwner(BasePermission):
         return AllowAppOwner().has_object_permission(request, view, obj.addon)
 
 
-class AllowReviewerReadOnly(BasePermission):
-    def has_permission(self, request, view):
-        return request.method in SAFE_METHODS and acl.action_allowed(
-            request, 'Apps', 'Review')
-
-    def has_object_permission(self, request, view, object):
-        return self.has_permission(request, view)
-
-
 class AllowAuthor(BasePermission):
     """Allow any user that is included in the `view.get_authors()` queryset of
     authors."""
@@ -158,11 +150,7 @@ class WafflePermission(BasePermission):
         return self.has_permission(request, view)
 
 
-class GroupPermission(BasePermission):
-
-    def __init__(self, app, action):
-        self.app = app
-        self.action = action
+class GroupPermissionBase(BasePermission):
 
     def has_permission(self, request, view):
         return acl.action_allowed(request, self.app, self.action)
@@ -175,6 +163,40 @@ class GroupPermission(BasePermission):
         ignore DRF's nonsensical need to call this object.
         """
         return self
+
+
+class GroupPermission(GroupPermissionBase):
+
+    def __init__(self, app, action):
+        self.app = app
+        self.action = action
+
+
+class AllowReviewerReadOnly(GroupPermissionBase):
+    app = 'Apps'
+    action = 'Review'
+
+    def has_permission(self, request, view):
+        return (request.method in SAFE_METHODS and
+                super(AllowReviewerReadOnly, self).has_permission(request,
+                                                                  view))
+
+
+class AllowStaffReadOnlyIfReviewed(GroupPermissionBase):
+    """
+    Allow users in the Staff group to view apps that have any published status.
+    """
+    app = 'Apps'
+    action = '%'
+
+    def has_permission(self, request, view):
+        return (request.method in SAFE_METHODS and
+                super(AllowStaffReadOnlyIfReviewed,
+                      self).has_permission(request, view))
+
+    def has_object_permission(self, request, view, object):
+        return (self.has_permission(request, view) and
+                object.status in mkt.REVIEWED_STATUSES)
 
 
 class ByHttpMethod(BasePermission):

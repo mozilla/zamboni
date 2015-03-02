@@ -5,10 +5,13 @@ from mock import Mock
 from nose.tools import eq_, ok_
 from rest_framework.permissions import AllowAny, BasePermission
 
+import mkt
 from mkt.api.authorization import (AllowAppOwner, AllowAuthor, AllowNone,
                                    AllowOwner, AllowReadOnlyIfPublic,
-                                   AllowRelatedAppOwner, AllowSelf, AnyOf,
-                                   ByHttpMethod, flag, GroupPermission, switch)
+                                   AllowRelatedAppOwner, AllowReviewerReadOnly,
+                                   AllowSelf, AllowStaffReadOnlyIfReviewed,
+                                   AnyOf, ByHttpMethod, flag, GroupPermission,
+                                   switch)
 from mkt.site.fixtures import fixture
 from mkt.site.tests import TestCase
 from mkt.users.models import UserProfile
@@ -65,7 +68,6 @@ class TestAllowSelfAuthorization(TestCase):
 
     def test_has_object_permission_different_user(self):
         self.request.user = UserProfile.objects.get(pk=999)
-        self.request.user = self.request.user
         obj = self.user
         eq_(self.permission.has_object_permission(self.request, 'myview', obj),
             False)
@@ -86,12 +88,10 @@ class TestAllowOwner(TestCase):
 
     def test_has_permission_user(self):
         self.request.user = self.user
-        self.request.user = self.request.user
         eq_(self.permission.has_permission(self.request, 'myview'), True)
 
     def test_has_object_permission_user(self):
         self.request.user = self.user
-        self.request.user = self.request.user
         obj = Mock()
         obj.user = self.user
         eq_(self.permission.has_object_permission(self.request, 'myview', obj),
@@ -99,7 +99,6 @@ class TestAllowOwner(TestCase):
 
     def test_has_object_permission_different_user(self):
         self.request.user = UserProfile.objects.get(pk=999)
-        self.request.user = self.request.user
         obj = Mock()
         obj.pk = self.user.pk
         eq_(self.permission.has_object_permission(self.request, 'myview', obj),
@@ -160,7 +159,6 @@ class TestAllowNone(TestCase):
 
     def test_has_permission_user(self):
         self.request.user = Mock()
-        self.request_user = Mock()
         eq_(self.permission.has_permission(self.request, 'myview'), False)
 
     def test_has_object_permission_anonymous(self):
@@ -170,7 +168,6 @@ class TestAllowNone(TestCase):
 
     def test_has_object_permission_user(self):
         self.request.user = Mock()
-        self.request_user = Mock()
         obj = Mock()
         eq_(self.permission.has_object_permission(self.request, 'myview', obj),
             False)
@@ -192,11 +189,9 @@ class TestAllowAppOwner(TestCase):
 
     def test_has_permission_user(self):
         self.request.user = self.owner
-        self.request.user = self.owner
         eq_(self.permission.has_permission(self.request, 'myview'), True)
 
     def test_has_object_permission_user(self):
-        self.request.user = self.owner
         self.request.user = self.owner
         obj = self.app
         eq_(self.permission.has_object_permission(self.request, 'myview', obj),
@@ -204,7 +199,6 @@ class TestAllowAppOwner(TestCase):
 
     def test_has_object_permission_different_user(self):
         self.request.user = UserProfile.objects.get(pk=2519)
-        self.request.user = self.request.user
         obj = self.app
         eq_(self.permission.has_object_permission(self.request, 'myview', obj),
             False)
@@ -231,11 +225,9 @@ class TestAllowRelatedAppOwner(TestCase):
 
     def test_has_permission_user(self):
         self.request.user = self.owner
-        self.request.user = self.owner
         eq_(self.permission.has_permission(self.request, 'myview'), True)
 
     def test_has_object_permission_user(self):
-        self.request.user = self.owner
         self.request.user = self.owner
         obj = Mock()
         obj.addon = self.app
@@ -244,7 +236,6 @@ class TestAllowRelatedAppOwner(TestCase):
 
     def test_has_object_permission_different_user(self):
         self.request.user = UserProfile.objects.get(pk=2519)
-        self.request.user = self.request.user
         obj = Mock()
         obj.addon = self.app
         eq_(self.permission.has_object_permission(self.request, 'myview', obj),
@@ -339,13 +330,11 @@ class TestGroupPermission(TestCase):
 
     def test_has_permission_user_without(self):
         self.request.user = self.profile
-        self.request.user = self.profile
         self.request.groups = self.profile.groups.all()
         self.grant_permission(self.profile, 'Drinkers:Scotch')
         eq_(self.permission.has_permission(self.request, 'myview'), False)
 
     def test_has_permission_user_with(self):
-        self.request.user = self.profile
         self.request.user = self.profile
         self.request.groups = self.profile.groups.all()
         self.grant_permission(self.profile, 'Drinkers:Beer')
@@ -356,7 +345,6 @@ class TestGroupPermission(TestCase):
 
     def test_has_object_permission_user_without(self):
         self.request.user = self.profile
-        self.request.user = self.profile
         self.request.groups = self.profile.groups.all()
         self.grant_permission(self.profile, 'Drinkers:Scotch')
         obj = Mock()
@@ -364,7 +352,6 @@ class TestGroupPermission(TestCase):
             False)
 
     def test_has_object_permission_user_with(self):
-        self.request.user = self.profile
         self.request.user = self.profile
         self.request.groups = self.profile.groups.all()
         self.grant_permission(self.profile, 'Drinkers:Beer')
@@ -376,6 +363,94 @@ class TestGroupPermission(TestCase):
         obj = Mock()
         eq_(self.permission.has_object_permission(self.request, 'myview', obj),
             False)
+
+
+class TestAllowReviewerReadOnly(TestCase):
+    fixtures = fixture('user_2519')
+
+    def setUp(self):
+        self.permission = AllowReviewerReadOnly()
+        self.obj = Mock()
+        self.profile = UserProfile.objects.get(pk=2519)
+        self.anonymous = AnonymousUser()
+        self.request = RequestFactory().get('/')
+        self.request.user = self.anonymous
+        self.request.groups = []
+
+    def test_anonymous(self):
+        ok_(not self.permission.has_permission(self.request, 'myview'))
+
+    def test_has_permission_no_group(self):
+        self.request.user = self.profile
+        ok_(not self.permission.has_permission(self.request, 'myview'))
+
+    def _grant(self):
+        self.request.user = self.profile
+        self.request.groups = [
+            self.grant_permission(self.profile, 'Apps:Review')]
+
+    def test_has_permission(self):
+        self._grant()
+        ok_(self.permission.has_permission(self.request, 'myview'))
+
+    def test_has_permission_not_read_only(self):
+        self.request = RequestFactory().post('/')
+        self._grant()
+        ok_(not self.permission.has_permission(self.request, 'myview'))
+
+
+class TestAllowStaffReadOnlyIfReviewed(TestCase):
+    fixtures = fixture('user_2519')
+
+    def setUp(self):
+        self.permission = AllowStaffReadOnlyIfReviewed()
+        self.obj = Mock()
+        self.obj.status = mkt.STATUS_PUBLIC
+        self.profile = UserProfile.objects.get(pk=2519)
+        self.anonymous = AnonymousUser()
+        self.request = RequestFactory().get('/')
+        self.request.user = self.anonymous
+        self.request.groups = []
+
+    def test_anonymous(self):
+        ok_(not self.permission.has_permission(self.request, 'myview'))
+
+    def test_has_permission_no_group(self):
+        self.request.user = self.profile
+        ok_(not self.permission.has_permission(self.request, 'myview'))
+
+    def _grant(self):
+        self.request.user = self.profile
+        self.request.groups = [
+            self.grant_permission(self.profile, 'Apps:*')]
+
+    def test_has_permission(self):
+        self._grant()
+        ok_(self.permission.has_permission(self.request, 'myview'))
+        ok_(self.permission.has_object_permission(self.request, 'myview',
+                                                  self.obj))
+
+    def test_has_permission_not_read_only(self):
+        self.request = RequestFactory().post('/')
+        self._grant()
+        ok_(not self.permission.has_permission(self.request, 'myview'))
+
+    def test_has_permission_app_not_reviewed(self):
+        self._grant()
+        for status in (mkt.STATUS_PENDING, mkt.STATUS_REJECTED,
+                       mkt.STATUS_DISABLED, mkt.STATUS_DELETED):
+            self.obj.status = status
+            ok_(self.permission.has_permission(self.request, 'myview'))
+            ok_(not self.permission.has_object_permission(self.request,
+                                                          'myview', self.obj))
+
+    def test_has_permission_app_reviewed(self):
+        self._grant()
+        for status in mkt.REVIEWED_STATUSES:
+            self.obj.status = status
+            ok_(self.permission.has_permission(self.request, 'myview'))
+            ok_(self.permission.has_object_permission(self.request, 'myview',
+                                                      self.obj))
 
 
 class TestByHttpMethodPermission(TestCase):

@@ -12,7 +12,8 @@ from mkt.api.authentication import (RestAnonymousAuthentication,
                                     RestOAuthAuthentication,
                                     RestSharedSecretAuthentication)
 from mkt.api.authorization import (AllowAppOwner, AllowReadOnlyIfPublic,
-                                   AllowReviewerReadOnly, AnyOf,
+                                   AllowReviewerReadOnly,
+                                   AllowStaffReadOnlyIfReviewed, AnyOf,
                                    GroupPermission)
 from mkt.api.base import CORSMixin, MarketplaceView, SlugOrIdMixin
 from mkt.api.exceptions import HttpLegallyUnavailable
@@ -95,8 +96,8 @@ class AppViewSet(CORSMixin, SlugOrIdMixin, MarketplaceView,
     serializer_class = AppSerializer
     slug_field = 'app_slug'
     cors_allowed_methods = ('get', 'put', 'post', 'delete')
-    permission_classes = [AnyOf(AllowAppOwner, AllowReviewerReadOnly,
-                                AllowReadOnlyIfPublic)]
+    permission_classes = [AnyOf(AllowAppOwner, AllowReadOnlyIfPublic,
+                                AllowStaffReadOnlyIfReviewed)]
     authentication_classes = [RestOAuthAuthentication,
                               RestSharedSecretAuthentication,
                               RestAnonymousAuthentication]
@@ -113,10 +114,9 @@ class AppViewSet(CORSMixin, SlugOrIdMixin, MarketplaceView,
             app = super(AppViewSet, self).get_object()
         except Http404:
             app = super(AppViewSet, self).get_object(self.get_base_queryset())
-            # Owners and reviewers can see apps regardless of region.
-            owner_or_reviewer = AnyOf(AllowAppOwner, AllowReviewerReadOnly)
-            if owner_or_reviewer.has_object_permission(self.request, self,
-                                                       app):
+            # Owners and staff can see apps regardless of region.
+            owner_or_staff = AnyOf(AllowAppOwner, AllowStaffReadOnlyIfReviewed)
+            if owner_or_staff.has_object_permission(self.request, self, app):
                 return app
             data = {}
             for key in ('name', 'support_email', 'support_url'):

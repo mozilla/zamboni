@@ -9,18 +9,17 @@ import mock
 from nose.tools import eq_
 
 import mkt
-import mkt.site.tests
-
+from mkt.api.tests.test_oauth import RestOAuth
 from mkt.constants import MANIFEST_CONTENT_TYPE
-from mkt.webapps.models import Webapp
 from mkt.site.fixtures import fixture
+from mkt.webapps.models import AddonUser, Webapp
 
 
-class TestPackagedManifest(mkt.site.tests.TestCase):
-    fixtures = fixture('webapp_337141', 'group_editor', 'user_editor',
-                       'user_editor_group')
+class TestPackagedManifest(RestOAuth):
+    fixtures = fixture('webapp_337141', 'user_2519')
 
     def setUp(self):
+        super(TestPackagedManifest, self).setUp()
         self.app = Webapp.objects.get(pk=337141)
         self.app.update(is_packaged=True)
         # Create a fake package to go along with the app.
@@ -36,6 +35,7 @@ class TestPackagedManifest(mkt.site.tests.TestCase):
 
     def tearDown(self):
         storage.delete(self.latest_file.file_path)
+        super(TestPackagedManifest, self).tearDown()
 
     def get_digest_from_manifest(self, manifest=None):
         if manifest is None:
@@ -58,14 +58,8 @@ class TestPackagedManifest(mkt.site.tests.TestCase):
         }
         return json.dumps(data)
 
-    def login_as_reviewer(self):
-        self.client.logout()
-        self.login('editor@mozilla.com')
-
-    def login_as_author(self):
-        self.client.logout()
-        user = self.app.authors.all()[0]
-        self.login(user.email)
+    def add_author(self):
+        AddonUser.objects.get_or_create(addon=self.app, user=self.profile)
 
     def test_non_packaged(self):
         self.app.update(is_packaged=False)
@@ -75,24 +69,24 @@ class TestPackagedManifest(mkt.site.tests.TestCase):
     def test_disabled_by_user(self):
         self.app.update(disabled_by_user=True)
         res = self.client.get(self.url)
-        eq_(res.status_code, 404)
+        eq_(res.status_code, 403)
 
     def test_app_pending(self):
         self.app.update(status=mkt.STATUS_PENDING)
         res = self.client.get(self.url)
-        eq_(res.status_code, 404)
+        eq_(res.status_code, 403)
 
     def test_app_pending_reviewer(self):
-        self.login_as_reviewer()
+        self.grant_permission(self.profile, 'Apps:Review')
         self.app.update(status=mkt.STATUS_PENDING)
         res = self.client.get(self.url)
-        eq_(res.status_code, 404)
+        eq_(res.status_code, 403)
 
     def test_app_pending_author(self):
-        self.login_as_author()
+        self.add_author()
         self.app.update(status=mkt.STATUS_PENDING)
         res = self.client.get(self.url)
-        eq_(res.status_code, 404)
+        eq_(res.status_code, 403)
 
     @mock.patch('mkt.webapps.models.Webapp.get_cached_manifest')
     def test_app_unlisted(self, _mock):
@@ -104,7 +98,7 @@ class TestPackagedManifest(mkt.site.tests.TestCase):
     @mock.patch('mkt.webapps.models.Webapp.get_cached_manifest')
     def test_app_unlisted_reviewer(self, _mock):
         _mock.return_value = self._mocked_json()
-        self.login_as_reviewer()
+        self.grant_permission(self.profile, 'Apps:Review')
         self.app.update(status=mkt.STATUS_UNLISTED)
         res = self.client.get(self.url)
         eq_(res.status_code, 200)
@@ -112,7 +106,7 @@ class TestPackagedManifest(mkt.site.tests.TestCase):
     @mock.patch('mkt.webapps.models.Webapp.get_cached_manifest')
     def test_app_unlisted_author(self, _mock):
         _mock.return_value = self._mocked_json()
-        self.login_as_author()
+        self.add_author()
         self.app.update(status=mkt.STATUS_UNLISTED)
         res = self.client.get(self.url)
         eq_(res.status_code, 200)
@@ -120,20 +114,20 @@ class TestPackagedManifest(mkt.site.tests.TestCase):
     def test_app_private(self):
         self.app.update(status=mkt.STATUS_APPROVED)
         res = self.client.get(self.url)
-        eq_(res.status_code, 404)
+        eq_(res.status_code, 403)
 
     @mock.patch('mkt.webapps.models.Webapp.get_cached_manifest')
-    def test_app_private_reviewer(self, _mock):
+    def test_app_private_staff(self, _mock):
         _mock.return_value = self._mocked_json()
-        self.login_as_reviewer()
+        self.grant_permission(self.profile, 'Apps:*')
         self.app.update(status=mkt.STATUS_APPROVED)
         res = self.client.get(self.url)
-        eq_(res.status_code, 404)
+        eq_(res.status_code, 200)
 
     @mock.patch('mkt.webapps.models.Webapp.get_cached_manifest')
     def test_app_private_author(self, _mock):
         _mock.return_value = self._mocked_json()
-        self.login_as_author()
+        self.add_author()
         self.app.update(status=mkt.STATUS_APPROVED)
         res = self.client.get(self.url)
         eq_(res.status_code, 200)

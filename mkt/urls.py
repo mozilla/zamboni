@@ -9,7 +9,7 @@ from django.views.i18n import javascript_catalog
 import mkt
 from mkt.account.urls import user_patterns
 from mkt.api import oauth
-from mkt.detail.views import manifest as mini_manifest
+from mkt.detail.views import ManifestView
 from mkt.developers.views import login
 from mkt.langpacks.views import manifest as mini_langpack_manifest
 from mkt.operators.urls import url_patterns as operator_patterns
@@ -29,7 +29,7 @@ urlpatterns = patterns(
     '',
     # Non-commonplace app pages
     ('^app/%s/' % mkt.APP_SLUG, include('mkt.detail.urls')),
-    url('^app/%s/manifest.webapp$' % mkt.ADDON_UUID, mini_manifest,
+    url('^app/%s/manifest.webapp$' % mkt.ADDON_UUID, ManifestView.as_view(),
         name='detail.manifest'),
     url('^langpack/%s/manifest.webapp$' % mkt.ADDON_UUID,
         mini_langpack_manifest, name='langpack.manifest'),
