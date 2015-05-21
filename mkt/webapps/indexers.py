@@ -1,5 +1,6 @@
 from operator import attrgetter
 
+from celery.exceptions import SoftTimeLimitExceeded
 from django.core.urlresolvers import reverse
 from django.db.models import Min
 
@@ -423,11 +424,17 @@ class WebappIndexer(BaseIndexer):
 
         qs = Webapp.with_deleted.no_cache().filter(id__in=ids)
         ES = ES or cls.get_es()
-
         docs = []
-        for obj in list(qs):
+        for i, obj in enumerate(qs):
             try:
                 docs.append(cls.extract_document(obj.id, obj=obj))
+            except SoftTimeLimitExceeded:
+                from lib.es.management.commands import reindex
+                # obviously this chunk was too big, maybe try two smaller ones.
+                mid = len(ids) / 2
+                reindex.run_indexing.apply_async(args=[index, cls, ids[:mid]])
+                reindex.run_indexing.apply_async(args=[index, cls, ids[mid:]])
+                raise
             except Exception as e:
                 log.error('Failed to index webapp {0}: {1}'
                           .format(obj.id, repr(e)),
