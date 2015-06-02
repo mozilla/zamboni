@@ -61,6 +61,9 @@ class SearchQueryFilter(BaseFilterBackend):
         should.append(query.Term(**{'name.raw': {'value': q, 'boost': 10}}))
         # Do the same for GUID searches.
         should.append(query.Term(**{'guid': {'value': q, 'boost': 10}}))
+        # If query is numeric, check if it is an ID.
+        if q.isnumeric():
+            should.append(query.Term(**{'id': {'value': q, 'boost': 10}}))
 
         if analyzer:
             should.append(
