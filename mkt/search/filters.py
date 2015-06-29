@@ -102,7 +102,7 @@ class SearchQueryFilter(BaseFilterBackend):
 
         return queryset.query(
             'function_score',
-            query=query.Bool(should=should),
+            query=query.Bool(should=should, minimum_should_match=2),
             functions=[query.SF('field_value_factor', field='boost')])
 
 
