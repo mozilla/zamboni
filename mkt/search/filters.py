@@ -1,8 +1,7 @@
 from django.conf import settings
 from django.utils import translation
 
-from elasticsearch_dsl import F, query
-from elasticsearch_dsl.filter import Bool
+from elasticsearch_dsl import F, filter, query
 from rest_framework.filters import BaseFilterBackend
 
 import mkt
@@ -59,11 +58,15 @@ class SearchQueryFilter(BaseFilterBackend):
         # name and give it a good boost since this is likely what the user
         # wants.
         should.append(query.Term(**{'name.raw': {'value': q, 'boost': 10}}))
-        # Do the same for GUID searches.
-        should.append(query.Term(**{'guid': {'value': q, 'boost': 10}}))
+
+        # We pull these out into separate should clauses since these only need
+        # a single match to return a result.
+        should_exact = []
+        should_exact.append(query.Term(**{'guid': {'value': q, 'boost': 10}}))
         # If query is numeric, check if it is an ID.
         if q.isnumeric():
-            should.append(query.Term(**{'id': {'value': q, 'boost': 10}}))
+            should_exact.append(
+                query.Term(**{'id': {'value': q, 'boost': 10}}))
 
         if analyzer:
             should.append(
@@ -102,7 +105,9 @@ class SearchQueryFilter(BaseFilterBackend):
 
         return queryset.query(
             'function_score',
-            query=query.Bool(should=should),
+            query=query.Bool(
+                should=[query.Bool(should=should, minimum_should_match=2),
+                        query.Bool(should=should_exact)]),
             functions=[query.SF('field_value_factor', field='boost')])
 
 
@@ -147,7 +152,7 @@ class SearchFormFilter(BaseFilterBackend):
                 must.append(F(filter_type, **{field: value}))
 
         if must:
-            return queryset.filter(Bool(must=must))
+            return queryset.filter(filter.Bool(must=must))
 
         return queryset
 
@@ -176,10 +181,10 @@ class ReviewerSearchFormFilter(SearchFormFilter):
         if is_tarako is not None:
             if is_tarako:
                 queryset = queryset.filter(
-                    Bool(must=[F('term', tags='tarako')]))
+                    filter.Bool(must=[F('term', tags='tarako')]))
             else:
                 queryset = queryset.filter(
-                    Bool(must=[~F('term', tags='tarako')]))
+                    filter.Bool(must=[~F('term', tags='tarako')]))
 
         return queryset
 
@@ -200,8 +205,8 @@ class PublicAppsFilter(BaseFilterBackend):
     """
     def filter_queryset(self, request, queryset, view):
         return queryset.filter(
-            Bool(must=[F('term', status=mkt.STATUS_PUBLIC),
-                       F('term', is_disabled=False)]))
+            filter.Bool(must=[F('term', status=mkt.STATUS_PUBLIC),
+                              F('term', is_disabled=False)]))
 
 
 class ValidAppsFilter(BaseFilterBackend):
@@ -212,8 +217,8 @@ class ValidAppsFilter(BaseFilterBackend):
     """
     def filter_queryset(self, request, queryset, view):
         return queryset.filter(
-            Bool(must=[F('terms', status=mkt.VALID_STATUSES),
-                       F('term', is_disabled=False)]))
+            filter.Bool(must=[F('terms', status=mkt.VALID_STATUSES),
+                              F('term', is_disabled=False)]))
 
 
 class DeviceTypeFilter(BaseFilterBackend):
@@ -234,10 +239,10 @@ class DeviceTypeFilter(BaseFilterBackend):
 
         if device_id:
             queryset = queryset.filter(
-                Bool(must=[F('term', device=device_id)]))
+                filter.Bool(must=[F('term', device=device_id)]))
         if flash_incompatible:
             queryset = queryset.filter(
-                Bool(must_not=[F('term', uses_flash=True)]))
+                filter.Bool(must_not=[F('term', uses_flash=True)]))
 
         return queryset
 
@@ -253,7 +258,7 @@ class RegionFilter(BaseFilterBackend):
         region = get_region_from_request(request)
         if region:
             return queryset.filter(
-                Bool(must_not=[F('term', region_exclusions=region.id)]))
+                filter.Bool(must_not=[F('term', region_exclusions=region.id)]))
 
         return queryset
 
@@ -271,7 +276,7 @@ class ProfileFilter(BaseFilterBackend):
             for k in profile.to_kwargs(prefix='features.has_').keys():
                 must_not.append(F('term', **{k: True}))
             if must_not:
-                return queryset.filter(Bool(must_not=must_not))
+                return queryset.filter(filter.Bool(must_not=must_not))
 
         return queryset
 

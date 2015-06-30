@@ -320,19 +320,18 @@ class TestSearchView(RestOAuth, ESTestCase):
         unindex_webapps([upsell.id])
 
     def test_dehydrate_regions(self):
-        self.webapp.addonexcludedregion.create(region=mkt.regions.BRA.id)
+        self.webapp.addonexcludedregion.create(region=regions.BRA.id)
         self.webapp.save()
         self.refresh('webapp')
 
         res = self.anon.get(self.url)
         eq_(res.status_code, 200)
         obj = res.json['objects'][0]
-        regions = obj['regions']
-        ok_(mkt.regions.BRA.slug not in [r['slug'] for r in regions])
-        eq_(len(regions), len(mkt.regions.ALL_REGION_IDS) - 1)
+        ok_(regions.BRA.slug not in [r['slug'] for r in obj['regions']])
+        eq_(len(obj['regions']), len(regions.ALL_REGION_IDS) - 1)
 
     def test_region_filtering(self):
-        self.webapp.addonexcludedregion.create(region=mkt.regions.BRA.id)
+        self.webapp.addonexcludedregion.create(region=regions.BRA.id)
         self.webapp.save()
         self.refresh('webapp')
 
@@ -1077,7 +1076,7 @@ class TestNonPublicSearchView(RestOAuth, ESTestCase):
             eq_(len(res.json['objects']), 0)
 
     def test_not_finds_excluded_region(self):
-        self.app2.addonexcludedregion.create(region=mkt.regions.USA.id)
+        self.app2.addonexcludedregion.create(region=regions.USA.id)
         self.reindex(Webapp)
         res = self.client.get(self.url, data={
             'q': 'second', 'lang': 'en-US', 'region': 'us'
@@ -1100,7 +1099,7 @@ class TestNoRegionSearchView(RestOAuth, ESTestCase):
                                 created=self.days_ago(3))
         # Exclude the app in the region we are going to send. It should not
         # matter.
-        self.app2.addonexcludedregion.create(region=mkt.regions.USA.id)
+        self.app2.addonexcludedregion.create(region=regions.USA.id)
         self.grant_permission(self.profile, 'Feed:Curate')
         self.reindex(Webapp)
 
@@ -1295,7 +1294,8 @@ class TestMultiSearchView(RestOAuth, ESTestCase):
             title='title something something webcube',
             description={'en-US': 'desc something something webcube',
                          'fr': 'desc something something webcube fr'},
-            categories=json.dumps([self.shared_category, 'sports'])
+            categories=json.dumps([self.shared_category, 'sports']),
+            preferred_regions=[regions.URY.id, regions.USA.id],
         )
         self.refresh(('webapp', 'website'))
 
@@ -1345,6 +1345,19 @@ class TestMultiSearchView(RestOAuth, ESTestCase):
         eq_(objs[1]['id'], self.website.pk)
         eq_(objs[1]['title'], self.website.title)
         eq_(objs[1]['url'], self.website.url)
+
+    def test_search_minimum_should_match(self):
+        """
+        For websites, if the query string is something that will definitely not
+        match any websites we may still match on preferred_region. But we don't
+        want only preferred_region to find results so we add
+        "minimum_should_match: 2".
+        """
+        self.website
+        res = self.anon.get(self.url, data={'q': 'qwertyuiop', 'region': 'uy'})
+        eq_(res.status_code, 200)
+        objs = res.json['objects']
+        eq_(len(objs), 0)
 
     def test_search_popularity(self):
         self.website.popularity.create(region=0, value=12.0)

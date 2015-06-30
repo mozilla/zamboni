@@ -46,7 +46,8 @@ class TestQueryFilter(FilterTestsBase):
     def test_q(self):
         qs = self._filter(data={'q': 'search terms'})
         # Spot check a few queries.
-        should = (qs['query']['function_score']['query']['bool']['should'])
+        should = (qs['query']['function_score']['query']['bool']
+                  ['should'][0]['bool']['should'])
         ok_({'match': {'name': {'query': 'search terms', 'boost': 4,
                                 'slop': 1, 'type': 'phrase'}}}
             in should)
@@ -63,7 +64,8 @@ class TestQueryFilter(FilterTestsBase):
 
     def test_fuzzy_single_word(self):
         qs = self._filter(data={'q': 'term'})
-        should = (qs['query']['function_score']['query']['bool']['should'])
+        should = (qs['query']['function_score']['query']['bool']
+                  ['should'][0]['bool']['should'])
         ok_({'fuzzy': {'tags': {'prefix_length': 1, 'value': 'term'}}}
             in should)
 
@@ -76,7 +78,8 @@ class TestQueryFilter(FilterTestsBase):
         self.req = RequestFactory().get('/', data={'q': 'something'})
         self.req.REGION = mkt.regions.FRA
         qs = self._filter(req=self.req)
-        should = (qs['query']['function_score']['query']['bool']['should'])
+        should = (qs['query']['function_score']['query']['bool']
+                  ['should'][0]['bool']['should'])
         ok_({'term': {'preferred_regions': {'value': mkt.regions.FRA.id,
                                             'boost': 4}}}
             in should)
@@ -89,7 +92,8 @@ class TestQueryFilter(FilterTestsBase):
         """
         with self.activate(locale='pl'):
             qs = self._filter(data={'q': u'próba'})
-            should = (qs['query']['function_score']['query']['bool']['should'])
+            should = (qs['query']['function_score']['query']['bool']
+                      ['should'][0]['bool']['should'])
             ok_({'match': {'name_l10n_polish': {'query': u'pr\xf3ba',
                                                 'boost': 2.5}}}
                 in should)
@@ -402,5 +406,7 @@ class TestCombinedFilter(FilterTestsBase):
         query = qs['query']['filtered']['query']
         ok_({'field_value_factor': {'field': 'boost'}}
             in query['function_score']['functions'])
+        print query
         ok_({'match': {'name_l10n_english': {'boost': 2.5, 'query': u'test'}}}
-            in query['function_score']['query']['bool']['should'])
+            in (query['function_score']['query']['bool']['should'][0]
+                ['bool']['should']))
