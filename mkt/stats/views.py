@@ -40,8 +40,8 @@ class PublicStats(BasePermission):
 # Map of URL metric name to monolith metric name.
 #
 # The 'dimensions' key is optional query string arguments with defaults that is
-# passed to the monolith client and used in the facet filters. If the default
-# is `None`, the dimension is excluded unless specified via the API.
+# passed to the monolith client and used in the aggregation filters. If the
+# default is `None`, the dimension is excluded unless specified via the API.
 #
 # The 'lines' key is optional and used for multi-line charts. The format is:
 #     {'<name>': {'<dimension-key>': '<dimension-value>'}}
@@ -214,7 +214,7 @@ class GlobalStats(CORSMixin, APIView):
                 val = request.GET.get(key, default)
                 if val is not None:
                     # Avoid passing kwargs to the monolith client when the
-                    # dimension is None to avoid facet filters being applied.
+                    # dimension is None to avoid aggs filters being applied.
                     dimensions[key] = request.GET.get(key, default)
 
         return Response(_get_monolith_data(stat, qs.get('start'),
@@ -253,7 +253,7 @@ class AppStats(CORSMixin, SlugOrIdMixin, ListAPIView):
                 val = request.GET.get(key, default)
                 if val is not None:
                     # Avoid passing kwargs to the monolith client when the
-                    # dimension is None to avoid facet filters being applied.
+                    # dimension is None to avoid aggs filters being applied.
                     dimensions[key] = request.GET.get(key, default)
 
         return Response(_get_monolith_data(stat, qs.get('start'),
@@ -278,9 +278,9 @@ class StatsTotalBase(object):
             'query': {
                 'match_all': {}
             },
-            'facets': {
+            'aggs': {
                 metric: {
-                    'statistical': {
+                    'extended_stats': {
                         'field': field
                     }
                 }
@@ -288,9 +288,9 @@ class StatsTotalBase(object):
             'size': 0
         }
 
-        # If this is per-app, add the facet_filter.
+        # If this is per-app, add the aggs filter.
         if app_id:
-            query['facets'][metric]['facet_filter'] = {
+            query['aggs'][metric]['filter'] = {
                 'term': {
                     'app-id': app_id
                 }
@@ -299,15 +299,15 @@ class StatsTotalBase(object):
         return query
 
     def process_response(self, resp, data):
-        for metric, facet in resp.get('facets', {}).items():
-            count = facet.get('count', 0)
+        for metric, agg in resp.get('aggregations', {}).items():
+            count = agg.get('count', 0)
 
-            # We filter out facets with count=0 to avoid returning things
+            # We filter out aggs with count=0 to avoid returning things
             # like `'max': u'-Infinity'`.
             if count > 0:
-                for field in ('max', 'mean', 'min', 'std_deviation',
-                              'sum_of_squares', 'total', 'variance'):
-                    value = facet.get(field)
+                for field in ('avg', 'max', 'min', 'std_deviation',
+                              'sum', 'sum_of_squares', 'variance'):
+                    value = agg.get(field)
                     if value is not None:
                         data[metric][field] = value
 
