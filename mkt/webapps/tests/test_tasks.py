@@ -28,7 +28,7 @@ from mkt.site.helpers import absolutify
 from mkt.site.utils import app_factory
 from mkt.users.models import UserProfile
 from mkt.versions.models import Version
-from mkt.webapps.models import AddonUser, Preview, Webapp
+from mkt.webapps.models import WebappUser, Preview, Webapp
 from mkt.webapps.tasks import (adjust_categories, dump_app, dump_user_installs,
                                export_data, fix_excluded_regions,
                                notify_developers_of_failure, pre_generate_apk,
@@ -102,24 +102,24 @@ class TestUpdateManifest(mkt.site.tests.TestCase):
 
         # Not using app factory since it creates translations with an invalid
         # locale of "en-us".
-        self.addon = Webapp.objects.create()
-        self.version = Version.objects.create(addon=self.addon,
+        self.webapp = Webapp.objects.create()
+        self.version = Version.objects.create(webapp=self.webapp,
                                               _developer_name='Mozilla')
         self.file = File.objects.create(
             version=self.version, hash=ohash, status=mkt.STATUS_PUBLIC,
-            filename='%s-%s' % (self.addon.id, self.version.id))
+            filename='%s-%s' % (self.webapp.id, self.version.id))
 
-        self.addon.name = {
+        self.webapp.name = {
             'en-US': 'MozillaBall',
             'de': 'Mozilla Kugel',
         }
-        self.addon.status = mkt.STATUS_PUBLIC
-        self.addon.manifest_url = 'http://nowhere.allizom.org/manifest.webapp'
-        self.addon.save()
+        self.webapp.status = mkt.STATUS_PUBLIC
+        self.webapp.manifest_url = 'http://nowhere.allizom.org/manifest.webapp'
+        self.webapp.save()
 
-        self.addon.update_version()
+        self.webapp.update_version()
 
-        self.addon.addonuser_set.create(user_id=999)
+        self.webapp.webappuser_set.create(user_id=999)
 
         with storage.open(self.file.file_path, 'w') as fh:
             fh.write(json.dumps(original))
@@ -151,7 +151,7 @@ class TestUpdateManifest(mkt.site.tests.TestCase):
     def _run(self, _get_content_hash, **kw):
         # Will run the task and will act depending upon how you've set hash.
         _get_content_hash.return_value = self._hash
-        update_manifests(ids=(self.addon.pk,), **kw)
+        update_manifests(ids=(self.webapp.pk,), **kw)
 
     def _data(self):
         return json.dumps(self.new)
@@ -160,12 +160,12 @@ class TestUpdateManifest(mkt.site.tests.TestCase):
     @mock.patch('mkt.webapps.models.copy_stored_file')
     def test_new_version_not_created(self, _copy_stored_file, _manifest_json):
         # Test that update_manifest doesn't create multiple versions/files.
-        eq_(self.addon.versions.count(), 1)
-        old_version = self.addon.current_version
-        old_file = self.addon.get_latest_file()
+        eq_(self.webapp.versions.count(), 1)
+        old_version = self.webapp.current_version
+        old_file = self.webapp.get_latest_file()
         self._run()
 
-        app = self.addon.reload()
+        app = self.webapp.reload()
         version = app.current_version
         file_ = app.get_latest_file()
 
@@ -188,21 +188,21 @@ class TestUpdateManifest(mkt.site.tests.TestCase):
         self._hash = 'foo'
         self._run()
 
-        app = self.addon.reload()
+        app = self.webapp.reload()
         eq_(app.versions.latest().version, '1.1')
 
     def test_not_log(self):
         self._hash = ohash
         self._run()
-        eq_(ActivityLog.objects.for_apps([self.addon]).count(), 0)
+        eq_(ActivityLog.objects.for_apps([self.webapp]).count(), 0)
 
     def test_log(self):
         self._run()
-        eq_(ActivityLog.objects.for_apps([self.addon]).count(), 1)
+        eq_(ActivityLog.objects.for_apps([self.webapp]).count(), 1)
 
     @mock.patch('mkt.webapps.tasks._update_manifest')
     def test_pending(self, mock_):
-        self.addon.update(status=mkt.STATUS_PENDING)
+        self.webapp.update(status=mkt.STATUS_PENDING)
         call_command('process_addons', task='update_manifests')
         assert mock_.called
 
@@ -211,31 +211,31 @@ class TestUpdateManifest(mkt.site.tests.TestCase):
         PENDING apps don't have a current version. This test makes sure
         everything still works in this case.
         """
-        self.addon.update(status=mkt.STATUS_PENDING)
+        self.webapp.update(status=mkt.STATUS_PENDING)
         self._run()
-        eq_(self.addon.latest_version.reload().version, '1.0')
+        eq_(self.webapp.latest_version.reload().version, '1.0')
 
     @mock.patch('mkt.webapps.tasks._update_manifest')
     def test_approved(self, mock_):
-        self.addon.update(status=mkt.STATUS_APPROVED)
+        self.webapp.update(status=mkt.STATUS_APPROVED)
         call_command('process_addons', task='update_manifests')
         assert mock_.called
 
     @mock.patch('mkt.webapps.tasks._update_manifest')
     def test_ignore_disabled(self, mock_):
-        self.addon.update(status=mkt.STATUS_DISABLED)
+        self.webapp.update(status=mkt.STATUS_DISABLED)
         call_command('process_addons', task='update_manifests')
         assert not mock_.called
 
     @mock.patch('mkt.webapps.tasks._update_manifest')
     def test_ignore_packaged(self, mock_):
-        self.addon.update(is_packaged=True)
+        self.webapp.update(is_packaged=True)
         call_command('process_addons', task='update_manifests')
         assert not mock_.called
 
     @mock.patch('mkt.webapps.tasks._update_manifest')
     def test_get_webapp(self, mock_):
-        eq_(self.addon.status, mkt.STATUS_PUBLIC)
+        eq_(self.webapp.status, mkt.STATUS_PUBLIC)
         call_command('process_addons', task='update_manifests')
         assert mock_.called
 
@@ -243,7 +243,7 @@ class TestUpdateManifest(mkt.site.tests.TestCase):
     @mock.patch('mkt.webapps.tasks.update_manifests.retry')
     def test_update_manifest(self, retry, fetch):
         fetch.return_value = '{}'
-        update_manifests(ids=(self.addon.pk,))
+        update_manifests(ids=(self.webapp.pk,))
         assert not retry.called
 
     @mock.patch('mkt.webapps.tasks._fetch_manifest')
@@ -251,12 +251,12 @@ class TestUpdateManifest(mkt.site.tests.TestCase):
     def test_manifest_fetch_fail(self, retry, fetch):
         later = datetime.datetime.now() + datetime.timedelta(seconds=3600)
         fetch.side_effect = RuntimeError
-        update_manifests(ids=(self.addon.pk,))
+        update_manifests(ids=(self.webapp.pk,))
         retry.assert_called()
         # Not using assert_called_with b/c eta is a datetime.
-        eq_(retry.call_args[1]['args'], ([self.addon.pk],))
+        eq_(retry.call_args[1]['args'], ([self.webapp.pk],))
         eq_(retry.call_args[1]['kwargs'], {'check_hash': True,
-                                           'retries': {self.addon.pk: 1}})
+                                           'retries': {self.webapp.pk: 1}})
         self.assertCloseToNow(retry.call_args[1]['eta'], later)
         eq_(retry.call_args[1]['max_retries'], 5)
         eq_(len(mail.outbox), 0)
@@ -264,36 +264,36 @@ class TestUpdateManifest(mkt.site.tests.TestCase):
     def test_notify_failure_lang(self):
         user1 = UserProfile.objects.get(pk=999)
         user2 = UserProfile.objects.get(pk=2519)
-        AddonUser.objects.create(addon=self.addon, user=user2)
+        WebappUser.objects.create(webapp=self.webapp, user=user2)
         user1.update(lang='de')
         user2.update(lang='en')
-        notify_developers_of_failure(self.addon, 'blah')
+        notify_developers_of_failure(self.webapp, 'blah')
         eq_(len(mail.outbox), 2)
         ok_(u'Mozilla Kugel' in mail.outbox[0].subject)
         ok_(u'MozillaBall' in mail.outbox[1].subject)
 
     def test_notify_failure_with_rereview(self):
-        RereviewQueue.flag(self.addon, mkt.LOG.REREVIEW_MANIFEST_CHANGE,
+        RereviewQueue.flag(self.webapp, mkt.LOG.REREVIEW_MANIFEST_CHANGE,
                            'This app is flagged!')
-        notify_developers_of_failure(self.addon, 'blah')
+        notify_developers_of_failure(self.webapp, 'blah')
         eq_(len(mail.outbox), 0)
 
     def test_notify_failure_not_public(self):
-        self.addon.update(status=mkt.STATUS_PENDING)
-        notify_developers_of_failure(self.addon, 'blah')
+        self.webapp.update(status=mkt.STATUS_PENDING)
+        notify_developers_of_failure(self.webapp, 'blah')
         eq_(len(mail.outbox), 0)
 
     @mock.patch('mkt.webapps.tasks._fetch_manifest')
     @mock.patch('mkt.webapps.tasks.update_manifests.retry')
     def test_manifest_fetch_3rd_attempt(self, retry, fetch):
         fetch.side_effect = RuntimeError
-        update_manifests(ids=(self.addon.pk,), retries={self.addon.pk: 2})
+        update_manifests(ids=(self.webapp.pk,), retries={self.webapp.pk: 2})
         # We already tried twice before, this is the 3rd attempt,
         # We should notify the developer that something is wrong.
         eq_(len(mail.outbox), 1)
         msg = mail.outbox[0]
         ok_(msg.subject.startswith('Issue with your app'))
-        expected = u'Failed to get manifest from %s' % self.addon.manifest_url
+        expected = u'Failed to get manifest from %s' % self.webapp.manifest_url
         ok_(expected in msg.body)
         ok_(settings.SUPPORT_GROUP in msg.body)
 
@@ -301,21 +301,21 @@ class TestUpdateManifest(mkt.site.tests.TestCase):
         assert retry.called
 
         # We shouldn't have put the app in the rereview queue yet.
-        assert not RereviewQueue.objects.filter(addon=self.addon).exists()
+        assert not RereviewQueue.objects.filter(webapp=self.webapp).exists()
 
     @mock.patch('mkt.webapps.tasks._fetch_manifest')
     @mock.patch('mkt.webapps.tasks.update_manifests.retry')
     @mock.patch('mkt.webapps.tasks.notify_developers_of_failure')
     def test_manifest_fetch_4th_attempt(self, notify, retry, fetch):
         fetch.side_effect = RuntimeError
-        update_manifests(ids=(self.addon.pk,), retries={self.addon.pk: 3})
+        update_manifests(ids=(self.webapp.pk,), retries={self.webapp.pk: 3})
         # We already tried 3 times before, this is the 4th and last attempt,
         # we shouldn't retry anymore, instead we should just add the app to
         # the re-review queue. We shouldn't notify the developer either at this
         # step, it should have been done before already.
         assert not notify.called
         assert not retry.called
-        assert RereviewQueue.objects.filter(addon=self.addon).exists()
+        assert RereviewQueue.objects.filter(webapp=self.webapp).exists()
 
     @mock.patch('mkt.webapps.models.Webapp.set_iarc_storefront_data')
     def test_manifest_validation_failure(self, _iarc):
@@ -371,7 +371,7 @@ class TestUpdateManifest(mkt.site.tests.TestCase):
         self._run()
         eq_(RereviewQueue.objects.count(), 1)
         # 2 logs: 1 for manifest update, 1 for re-review trigger.
-        eq_(ActivityLog.objects.for_apps([self.addon]).count(), 2)
+        eq_(ActivityLog.objects.for_apps([self.webapp]).count(), 2)
         ok_(_iarc.called)
 
     @mock.patch('mkt.webapps.models.Webapp.set_iarc_storefront_data')
@@ -386,7 +386,7 @@ class TestUpdateManifest(mkt.site.tests.TestCase):
         self._run()
         eq_(RereviewQueue.objects.count(), 1)
         # 2 logs: 1 for manifest update, 1 for re-review trigger.
-        eq_(ActivityLog.objects.for_apps([self.addon]).count(), 2)
+        eq_(ActivityLog.objects.for_apps([self.webapp]).count(), 2)
         log = ActivityLog.objects.filter(
             action=mkt.LOG.REREVIEW_MANIFEST_CHANGE.id)[0]
         eq_(log.details.get('comments'),
@@ -405,7 +405,7 @@ class TestUpdateManifest(mkt.site.tests.TestCase):
         self._run()
         eq_(RereviewQueue.objects.count(), 1)
         # 2 logs: 1 for manifest update, 1 for re-review trigger.
-        eq_(ActivityLog.objects.for_apps([self.addon]).count(), 2)
+        eq_(ActivityLog.objects.for_apps([self.webapp]).count(), 2)
         log = ActivityLog.objects.filter(
             action=mkt.LOG.REREVIEW_MANIFEST_CHANGE.id)[0]
         eq_(log.details.get('comments'),
@@ -425,9 +425,9 @@ class TestUpdateManifest(mkt.site.tests.TestCase):
         eq_(RereviewQueue.objects.count(), 0)
         self._run()
         eq_(RereviewQueue.objects.count(), 1)
-        eq_(self.addon.reload().default_locale, 'es')
+        eq_(self.webapp.reload().default_locale, 'es')
         # 2 logs: 1 for manifest update, 1 for re-review trigger.
-        eq_(ActivityLog.objects.for_apps([self.addon]).count(), 2)
+        eq_(ActivityLog.objects.for_apps([self.webapp]).count(), 2)
         log = ActivityLog.objects.filter(
             action=mkt.LOG.REREVIEW_MANIFEST_CHANGE.id)[0]
         eq_(log.details.get('comments'),
@@ -451,7 +451,7 @@ class TestUpdateManifest(mkt.site.tests.TestCase):
         self._run()
         eq_(RereviewQueue.objects.count(), 0)
         # Log for manifest update.
-        eq_(ActivityLog.objects.for_apps([self.addon]).count(), 1)
+        eq_(ActivityLog.objects.for_apps([self.webapp]).count(), 1)
         ok_(not _iarc.called)
 
     @mock.patch('mkt.webapps.models.Webapp.set_iarc_storefront_data')
@@ -472,7 +472,7 @@ class TestUpdateManifest(mkt.site.tests.TestCase):
         eq_(RereviewQueue.objects.count(), 1)
 
         # 2 logs: 1 for manifest update, 1 for re-review trigger.
-        eq_(ActivityLog.objects.for_apps([self.addon]).count(), 2)
+        eq_(ActivityLog.objects.for_apps([self.webapp]).count(), 2)
 
         ok_(_iarc.called)
 
@@ -483,7 +483,7 @@ class TestUpdateManifest(mkt.site.tests.TestCase):
         Test both PUBLIC and PENDING to catch apps w/o `current_version`.
         """
         for status in (mkt.STATUS_PUBLIC, mkt.STATUS_PENDING):
-            self.addon.update(status=status)
+            self.webapp.update(status=status)
 
             # Mock original manifest file lookup.
             _manifest.return_value = original
@@ -510,7 +510,7 @@ class TestUpdateManifest(mkt.site.tests.TestCase):
         # We should get a re-review because of the developer name change.
         eq_(RereviewQueue.objects.count(), 1)
         # 2 logs: 1 for manifest update, 1 for re-review trigger.
-        eq_(ActivityLog.objects.for_apps([self.addon]).count(), 2)
+        eq_(ActivityLog.objects.for_apps([self.webapp]).count(), 2)
 
         ok_(_iarc.called)
 
@@ -661,7 +661,7 @@ class TestRegenerateIconsAndThumbnails(mkt.site.tests.TestCase):
 
     @mock.patch('mkt.webapps.tasks.resize_preview.delay')
     def test_command(self, resize_preview):
-        preview = Preview.objects.create(filetype='image/png', addon_id=337141)
+        preview = Preview.objects.create(filetype='image/png', webapp_id=337141)
         call_command('process_addons', task='regenerate_icons_and_thumbnails')
 
         resize_preview.assert_called_once_with(preview.image_path, preview.pk,
@@ -742,25 +742,25 @@ class TestFixExcludedRegions(mkt.site.tests.TestCase):
     def test_ignore_restricted(self, _mock):
         """Set up exclusions and verify they still exist after the call."""
         self.app.geodata.update(restricted=True)
-        self.app.addonexcludedregion.create(region=mkt.regions.PER.id)
-        self.app.addonexcludedregion.create(region=mkt.regions.FRA.id)
+        self.app.webappexcludedregion.create(region=mkt.regions.PER.id)
+        self.app.webappexcludedregion.create(region=mkt.regions.FRA.id)
         fix_excluded_regions([self.app.pk])
         self.assertSetEqual(self.app.get_excluded_region_ids(),
                             [mkt.regions.PER.id, mkt.regions.FRA.id])
-        eq_(self.app.addonexcludedregion.count(), 2)
+        eq_(self.app.webappexcludedregion.count(), 2)
 
     @mock.patch('mkt.webapps.tasks.index_webapps')
     def test_free_iarc_excluded(self, _mock):
         # Set a few exclusions that shouldn't survive.
-        self.app.addonexcludedregion.create(region=mkt.regions.PER.id)
-        self.app.addonexcludedregion.create(region=mkt.regions.FRA.id)
+        self.app.webappexcludedregion.create(region=mkt.regions.PER.id)
+        self.app.webappexcludedregion.create(region=mkt.regions.FRA.id)
         # Set IARC settings to influence region exclusions.
         self.app.geodata.update(region_de_iarc_exclude=True,
                                 region_br_iarc_exclude=True)
         fix_excluded_regions([self.app.pk])
         self.assertSetEqual(self.app.get_excluded_region_ids(),
                             [mkt.regions.DEU.id, mkt.regions.BRA.id])
-        eq_(self.app.addonexcludedregion.count(), 0)
+        eq_(self.app.webappexcludedregion.count(), 0)
 
     @mock.patch('mkt.webapps.tasks.index_webapps')
     def test_paid(self, _mock):
@@ -769,27 +769,27 @@ class TestFixExcludedRegions(mkt.site.tests.TestCase):
         # There are no exclusions at all, because the payments fall back
         # to rest of the world.
         self.assertSetEqual(self.app.get_excluded_region_ids(), [])
-        eq_(self.app.addonexcludedregion.count(), 0)
+        eq_(self.app.webappexcludedregion.count(), 0)
 
     @mock.patch('mkt.webapps.tasks.index_webapps')
     def test_paid_and_worldwide(self, _mock):
         self.make_premium(self.app)
         fix_excluded_regions([self.app.pk])
-        self.app.addonexcludedregion.create(region=mkt.regions.RESTOFWORLD.id)
+        self.app.webappexcludedregion.create(region=mkt.regions.RESTOFWORLD.id)
         # All the other countries are excluded, but not the US because they
         # choose to exclude the rest of the world.
         excluded = set(mkt.regions.ALL_REGION_IDS) - set([mkt.regions.USA.id])
         self.assertSetEqual(self.app.get_excluded_region_ids(), excluded)
-        eq_(self.app.addonexcludedregion.count(), 1)
+        eq_(self.app.webappexcludedregion.count(), 1)
 
     @mock.patch('mkt.webapps.tasks.index_webapps')
     def test_free_special_excluded(self, _mock):
         for region in mkt.regions.SPECIAL_REGION_IDS:
-            self.app.addonexcludedregion.create(region=region)
+            self.app.webappexcludedregion.create(region=region)
         fix_excluded_regions([self.app.pk])
         self.assertSetEqual(self.app.get_excluded_region_ids(),
                             mkt.regions.SPECIAL_REGION_IDS)
-        eq_(self.app.addonexcludedregion.count(),
+        eq_(self.app.webappexcludedregion.count(),
             len(mkt.regions.SPECIAL_REGION_IDS))
 
 

@@ -62,5 +62,5 @@ class Command(BaseCommand):
     )
 
     def handle(self, *args, **options):
-        start_dir = settings.ADDON_ICONS_PATH
+        start_dir = settings.WEBAPP_ICONS_PATH
         convert(start_dir, delete=options.get('delete'))

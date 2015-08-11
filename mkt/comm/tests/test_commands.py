@@ -25,7 +25,7 @@ class TestMigrateActivityLog(TestCase):
         thread = CommunicationThread.objects.get()
         note = CommunicationNote.objects.get()
 
-        eq_(thread.addon, self.app)
+        eq_(thread.webapp, self.app)
         eq_(thread.version, self.version)
 
         eq_(note.thread, thread)
@@ -115,7 +115,7 @@ class TestMigrateActivityLog(TestCase):
                 user=self.user, details={})
         call_command('migrate_activity_log')
         note = CommunicationNote.objects.get()
-        eq_(note.thread.addon, self.app)
+        eq_(note.thread.webapp, self.app)
         eq_(note.body, '')
 
     def test_none(self):
@@ -151,9 +151,9 @@ class TestMigrateApprovalNotes(TestCase):
         self.app = app_factory()
         self.version = self.app.latest_version
         self.thread = CommunicationThread.objects.create(
-            _addon=self.app, _version=self.version)
+            _webapp=self.app, _version=self.version)
         self.user = user_factory()
-        self.app.addonuser_set.create(user=self.user)
+        self.app.webappuser_set.create(user=self.user)
 
     def test_basic_migrate(self):
         self.version.update(approvalnotes='susurrus')
@@ -184,9 +184,9 @@ class TestFixDeveloperVersionNotes(TestCase):
         self.app = app_factory(status=mkt.STATUS_PENDING)
         self.version = self.app.latest_version
         self.thread = CommunicationThread.objects.create(
-            _addon=self.app, _version=self.version)
+            _webapp=self.app, _version=self.version)
         self.user = user_factory()
-        self.app.addonuser_set.create(user=self.user)
+        self.app.webappuser_set.create(user=self.user)
 
     def test_basic_fix(self):
         self.thread.notes.create(note_type=comm.REVIEWER_COMMENT,
@@ -196,7 +196,7 @@ class TestFixDeveloperVersionNotes(TestCase):
             comm.DEVELOPER_VERSION_NOTE_FOR_REVIEWER)
 
     def test_not_developer(self):
-        self.app.addonuser_set.all().delete()
+        self.app.webappuser_set.all().delete()
         self.thread.notes.create(note_type=comm.REVIEWER_COMMENT,
                                  author=self.user)
         call_command('fix_developer_version_notes')
@@ -223,7 +223,7 @@ class TestFixDeveloperVersionNotes(TestCase):
     def test_deleted_app(self):
         self.thread.notes.create(note_type=comm.REVIEWER_COMMENT,
                                  author=self.user)
-        self.thread.addon.delete()
+        self.thread.webapp.delete()
         call_command('fix_developer_version_notes')
         eq_(self.thread.notes.all()[0].note_type,
             comm.DEVELOPER_VERSION_NOTE_FOR_REVIEWER)
