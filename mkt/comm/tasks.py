@@ -31,7 +31,7 @@ def _migrate_activity_log(ids, **kwargs):
         # Create thread.
         try:
             thread, tc = CommunicationThread.objects.safer_get_or_create(
-                _addon=log.arguments[0], _version=log.arguments[1])
+                _webapp=log.arguments[0], _version=log.arguments[1])
         except IndexError:
             continue
 
@@ -94,7 +94,7 @@ def _migrate_approval_notes(ids):
 
         note = thread.notes.create(
             # Close enough. Don't want to dig through logs to get correct dev.
-            author=version.addon.authors.all()[0],
+            author=version.webapp.authors.all()[0],
             note_type=comm.DEVELOPER_VERSION_NOTE_FOR_REVIEWER,
             body=version.approvalnotes)
         note.update(created=version.created)
@@ -115,7 +115,7 @@ def _fix_developer_version_notes(ids):
             # Just to make sure, even though it's specified in management cmd.
             continue
 
-        app_id = note.thread._addon_id  # Handle deleted apps.
+        app_id = note.thread._webapp_id  # Handle deleted apps.
         if (note.author.id not in
             Webapp.with_deleted.get(id=app_id).authors.values_list('id',
                                                                    flat=True)):

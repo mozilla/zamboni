@@ -32,7 +32,7 @@ class TestWebApps(TestCase, MktPaths):
         self.webapp_path = tempfile.mktemp(suffix='.webapp')
         with storage.open(self.webapp_path, 'wb') as f:
             copyfileobj(open(os.path.join(os.path.dirname(__file__),
-                                          'addons', 'mozball.webapp')),
+                                          'webapps', 'mozball.webapp')),
                         f)
         self.tmp_files = []
         self.manifest = dict(name=u'Ivan Krsti\u0107', version=u'1.0',
@@ -154,7 +154,7 @@ class TestTrapDuplicate(BaseWebAppTest):
         assert not trap_duplicate_mock.called
 
     def test_trap_duplicate(self):
-        self.post_addon()
+        self.post_webapp()
         standalone_hosted_upload(self.req)
         assert trap_duplicate(self.req, 'http://allizom.org/mozball.webapp')
 
@@ -210,7 +210,7 @@ class TestStandaloneValidation(BaseUploadTest):
     def test_hosted_detail(self, fetch_manifest):
         def update_upload(url, upload):
             with open(os.path.join(os.path.dirname(__file__),
-                                   'addons', 'mozball.webapp'), 'r') as data:
+                                   'webapps', 'mozball.webapp'), 'r') as data:
                 return data.read()
 
         fetch_manifest.side_effect = update_upload

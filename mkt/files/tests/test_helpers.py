@@ -38,7 +38,7 @@ def make_file(pk, file_path, **kwargs):
     return obj
 
 
-# TODO: It'd be nice if these used packaged app examples but these addons still
+# TODO: It'd be nice if these used packaged app examples but these webapps still
 # flex the code so it wasn't converted.
 class TestFileHelper(TestCase):
 

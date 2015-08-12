@@ -36,10 +36,10 @@ def _change_last_updated(next):
     current = dict(Webapp.objects.values_list('id', 'last_updated'))
     changes = {}
 
-    for addon, last_updated in next.items():
+    for webapp, last_updated in next.items():
         try:
-            if current[addon] != last_updated:
-                changes[addon] = last_updated
+            if current[webapp] != last_updated:
+                changes[webapp] = last_updated
         except KeyError:
             pass
 
@@ -49,18 +49,18 @@ def _change_last_updated(next):
     log.debug('Updating %s add-ons' % len(changes))
     # Update + invalidate.
     qs = Webapp.objects.filter(id__in=changes).no_transforms()
-    for addon in qs:
-        addon.last_updated = changes[addon.id]
-        addon.save()
+    for webapp in qs:
+        webapp.last_updated = changes[webapp.id]
+        webapp.save()
 
 
 @cronjobs.register
 @use_master
-def addon_last_updated():
+def webapp_last_updated():
     next = {}
     qs = Webapp._last_updated_queries().values()
-    for addon, last_updated in qs.values_list('id', 'last_updated'):
-        next[addon] = last_updated
+    for webapp, last_updated in qs.values_list('id', 'last_updated'):
+        next[webapp] = last_updated
 
     _change_last_updated(next)
 
@@ -73,15 +73,15 @@ def addon_last_updated():
 @cronjobs.register
 def hide_disabled_files():
     # If an add-on or a file is disabled, it should be moved to
-    # GUARDED_ADDONS_PATH so it's not publicly visible.
+    # GUARDED_WEBAPPS_PATH so it's not publicly visible.
     #
     # We ignore deleted versions since we hide those files when deleted and
     # also due to bug 980916.
     ids = (File.objects
            .filter(version__deleted=False)
            .filter(Q(status=mkt.STATUS_DISABLED) |
-                   Q(version__addon__status=mkt.STATUS_DISABLED) |
-                   Q(version__addon__disabled_by_user=True))
+                   Q(version__webapp__status=mkt.STATUS_DISABLED) |
+                   Q(version__webapp__disabled_by_user=True))
            .values_list('id', flat=True))
     for chunk in chunked(ids, 300):
         qs = File.objects.filter(id__in=chunk)
@@ -92,20 +92,20 @@ def hide_disabled_files():
 
 @cronjobs.register
 def unhide_disabled_files():
-    # Files are getting stuck in /guarded-addons for some reason. This job
+    # Files are getting stuck in /guarded-webapps for some reason. This job
     # makes sure guarded add-ons are supposed to be disabled.
     log = logging.getLogger('z.files.disabled')
-    q = (Q(version__addon__status=mkt.STATUS_DISABLED) |
-         Q(version__addon__disabled_by_user=True))
+    q = (Q(version__webapp__status=mkt.STATUS_DISABLED) |
+         Q(version__webapp__disabled_by_user=True))
     files = set(File.objects.filter(q | Q(status=mkt.STATUS_DISABLED))
-                .values_list('version__addon', 'filename'))
-    for filepath in walkfiles(settings.GUARDED_ADDONS_PATH):
-        addon, filename = filepath.split('/')[-2:]
-        if tuple([int(addon), filename]) not in files:
+                .values_list('version__webapp', 'filename'))
+    for filepath in walkfiles(settings.GUARDED_WEBAPPS_PATH):
+        webapp, filename = filepath.split('/')[-2:]
+        if tuple([int(webapp), filename]) not in files:
             log.warning('File that should not be guarded: %s.' % filepath)
             try:
-                file_ = (File.objects.select_related('version__addon')
-                         .get(version__addon=addon, filename=filename))
+                file_ = (File.objects.select_related('version__webapp')
+                         .get(version__webapp=webapp, filename=filename))
                 file_.unhide_disabled_file()
             except File.DoesNotExist:
                 log.warning('File object does not exist for: %s.' % filepath)
@@ -289,7 +289,7 @@ def update_app_installs():
 
     qs = Installs.objects.filter(modified__lte=midnight)
     # First get the IDs so we know what to reindex.
-    purged_ids = qs.values_list('addon', flat=True).distinct()
+    purged_ids = qs.values_list('webapp', flat=True).distinct()
     # Then delete them.
     qs.delete()
 
@@ -507,7 +507,7 @@ def update_app_trending():
 
     qs = Trending.objects.filter(modified__lte=midnight)
     # First get the IDs so we know what to reindex.
-    purged_ids = qs.values_list('addon', flat=True).distinct()
+    purged_ids = qs.values_list('webapp', flat=True).distinct()
     # Then delete them.
     qs.delete()
 
