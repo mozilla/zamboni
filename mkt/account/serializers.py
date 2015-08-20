@@ -64,6 +64,8 @@ class FeedbackSerializer(PotatoCaptchaSerializer):
         else:
             attrs['user'] = None
 
+        if attrs['feedback'].strip().__len__() < 1:
+            raise serializers.ValidationError('Feedback can\'t be blank')
         return attrs
 
 
