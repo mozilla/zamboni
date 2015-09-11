@@ -14,7 +14,7 @@ from django.core.urlresolvers import reverse
 from django.test.utils import override_settings
 
 import mock
-from nose.tools import eq_, ok_
+from nose.tools import eq_
 from PIL import Image
 from requests import RequestException
 
@@ -200,24 +200,6 @@ class TestPngcrushImage(mkt.site.tests.TestCase):
                                           dst_storage=public_storage,
                                           src_storage=local_storage)
         eq_(rval, {'image_hash': 'bb362450'})
-
-    @mock.patch('mkt.webapps.models.Webapp.update')
-    @mock.patch('mkt.developers.tasks.copy_stored_file')
-    def test_set_modified(self, mock_move, update_mock):
-        """Test passed instance is updated with the hash."""
-        expected_suffix = '.opti.png'
-        tmp_src = tempfile.NamedTemporaryFile(suffix='.png', delete=False)
-        tmp_dest = os.path.splitext(tmp_src.name)[0] + expected_suffix
-        copy_stored_file(self.img_path, tmp_dest, src_storage=public_storage,
-                         dst_storage=local_storage)
-        with mock.patch('tempfile.NamedTemporaryFile',
-                        lambda *a, **k: tmp_src):
-            obj = app_factory()
-            ret = tasks.pngcrush_image(self.img_path, 'some_hash',
-                                       set_modified_on=[obj])
-        ok_('some_hash' in ret)
-        eq_(update_mock.call_args_list[-1][1]['some_hash'], ret['some_hash'])
-        ok_('modified' in update_mock.call_args_list[-1][1])
 
 
 class TestValidator(mkt.site.tests.TestCase):

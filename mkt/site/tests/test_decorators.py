@@ -1,5 +1,3 @@
-from datetime import datetime, timedelta
-
 from django import http
 from django.conf import settings
 from django.core.exceptions import PermissionDenied
@@ -10,9 +8,8 @@ from nose.tools import eq_
 
 import mkt.site.tests
 from mkt import get_user, set_user
-from mkt.site.decorators import (login_required, json_response, json_view,
-                                 permission_required, set_modified_on,
-                                 set_task_user)
+from mkt.site.decorators import (json_response, json_view, login_required,
+                                 permission_required, set_task_user)
 from mkt.site.fixtures import fixture
 from mkt.users.models import UserProfile
 
@@ -103,31 +100,6 @@ class TestLoginRequired(object):
         self.request.user.is_authenticated.return_value = True
         func(self.request)
         assert self.f.called
-
-
-class TestSetModifiedOn(mkt.site.tests.TestCase):
-    fixtures = fixture('users')
-
-    @set_modified_on
-    def some_method(self, worked):
-        return worked
-
-    def test_set_modified_on(self):
-        users = list(UserProfile.objects.all()[:3])
-        self.some_method(True, set_modified_on=users)
-        for user in users:
-            eq_(UserProfile.objects.get(pk=user.pk).modified.date(),
-                datetime.today().date())
-
-    def test_not_set_modified_on(self):
-        yesterday = datetime.today() - timedelta(days=1)
-        qs = UserProfile.objects.all()
-        qs.update(modified=yesterday)
-        users = list(qs[:3])
-        self.some_method(False, set_modified_on=users)
-        for user in users:
-            date = UserProfile.objects.get(pk=user.pk).modified.date()
-            assert date < datetime.today().date()
 
 
 class TestPermissionRequired(mkt.site.tests.TestCase):

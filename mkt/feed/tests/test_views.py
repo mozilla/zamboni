@@ -467,7 +467,7 @@ class TestFeedAppViewSetCreate(BaseTestFeedAppViewSet):
         eq_(res.status_code, 400)
         ok_('pullquote_rating' in data)
 
-    @mock.patch('mkt.feed.views.pngcrush_image.delay')
+    @mock.patch('mkt.feed.views.pngcrush_image.s')
     @mock.patch('mkt.feed.fields.requests.get')
     def test_create_with_background_image(self, download_mock, crush_mock):
         res_mock = mock.Mock()
@@ -909,7 +909,7 @@ class TestFeedCollectionViewSet(BaseTestGroupedApps, BaseTestFeedCollection,
         self.assertSetEqual(
             apps, [app['id'] for app in data['apps']])
 
-    @mock.patch('mkt.feed.views.pngcrush_image.delay')
+    @mock.patch('mkt.feed.views.pngcrush_image.s')
     @mock.patch('mkt.feed.fields.requests.get')
     def test_background_image(self, download_mock, crush_mock):
         """Tests with mocking the pngcrush."""
@@ -928,7 +928,6 @@ class TestFeedCollectionViewSet(BaseTestGroupedApps, BaseTestFeedCollection,
         eq_(coll.image_hash, 'e83ad266')
         ok_(data['background_image'].endswith(coll.image_hash))
         eq_(crush_mock.call_args_list[0][0][0], coll.image_path())
-        eq_(crush_mock.call_args_list[0][1]['set_modified_on'][0], coll)
 
     @mock.patch('mkt.feed.fields.requests.get')
     def test_background_image_404(self, download_mock):
@@ -1005,7 +1004,7 @@ class TestFeedShelfViewSet(BaseTestGroupedApps, BaseTestFeedCollection,
         eq_(res.status_code, 201)
         self.assertGroupedAppsEqual(obj_data['apps'], data)
 
-    @mock.patch('mkt.feed.views.pngcrush_image.delay')
+    @mock.patch('mkt.feed.views.pngcrush_image.s')
     @mock.patch('mkt.feed.fields.requests.get')
     def test_create_with_multiple_images(self, download_mock, crush_mock):
         res_mock = mock.Mock()
@@ -1022,6 +1021,8 @@ class TestFeedShelfViewSet(BaseTestGroupedApps, BaseTestFeedCollection,
         res, data = self.create(self.client, **req_data)
 
         obj = FeedShelf.objects.all()[0]
+        assert obj.image_hash is not None
+        assert obj.image_landing_hash is not None
         ok_(data['background_image'].endswith(obj.image_hash))
         eq_(crush_mock.call_args_list[0][0][0], obj.image_path())
         ok_(data['background_image_landing'].endswith(obj.image_landing_hash))

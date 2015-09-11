@@ -20,11 +20,14 @@ from django.utils.translation import trans_real as translation
 import commonware
 import happyforms
 import waffle
+from celery import chain
 from jinja2 import escape as jinja2_escape
 from jinja2.filters import do_dictsort
 from mpconstants import regions as mpconstants_regions
 from quieter_formset.formset import BaseModelFormSet
-from tower import ugettext as _, ugettext_lazy as _lazy, ungettext as ngettext
+from tower import ugettext as _
+from tower import ugettext_lazy as _lazy
+from tower import ungettext as ngettext
 
 import lib.iarc
 import mkt
@@ -42,6 +45,7 @@ from mkt.regions.utils import parse_region
 from mkt.reviewers.models import RereviewQueue
 from mkt.site.fields import SeparatedValuesField
 from mkt.site.forms import AddonChoiceField
+from mkt.site.tasks import set_modified_on_object
 from mkt.site.utils import remove_icons, slug_validator, slugify
 from mkt.tags.models import Tag
 from mkt.tags.utils import can_edit_restricted_tags, clean_tags
@@ -253,12 +257,21 @@ class PreviewForm(happyforms.ModelForm):
                                    .replace('-', '/'))
                 if filetype in mkt.VIDEO_TYPES:
                     self.instance.update(filetype=filetype)
-                    vtasks.resize_video.delay(upload_path, self.instance.pk,
-                                              user_pk=mkt.get_user().pk)
+                    chain(
+                        vtasks.resize_video.si(upload_path, self.instance.pk,
+                                               user_pk=mkt.get_user().pk),
+                        set_modified_on_object.si(
+                            addon._meta.app_label, addon._meta.model_name,
+                            addon.pk)
+                    ).apply_async()
                 else:
                     self.instance.update(filetype='image/png')
-                    tasks.resize_preview.delay(upload_path, self.instance.pk,
-                                               set_modified_on=[self.instance])
+                    chain(
+                        tasks.resize_preview.si(upload_path, self.instance.pk),
+                        set_modified_on_object.si(
+                            addon._meta.app_label, addon._meta.model_name,
+                            addon.pk)
+                    ).apply_async()
 
     class Meta:
         model = Preview
@@ -701,8 +714,8 @@ class AppFormMedia(AddonFormBase):
 
             remove_icons(destination)
             tasks.resize_icon.delay(upload_path, destination,
-                                    mkt.CONTENT_ICON_SIZES,
-                                    set_modified_on=[addon])
+                                    mkt.CONTENT_ICON_SIZES)
+            addon.update(modified=datetime.now())
 
         return super(AppFormMedia, self).save(commit)
 

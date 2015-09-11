@@ -1,4 +1,3 @@
-import datetime
 import logging
 
 from django.conf import settings
@@ -39,9 +38,6 @@ def resize_video(src, pk, user_pk=None, **kw):
         _resize_error(src, instance, user)
 
     log.info('Video resize complete.')
-
-    # Updated modified stamp on the addon.
-    instance.update(modified=datetime.datetime.now())
 
 
 def _resize_error(src, instance, user):

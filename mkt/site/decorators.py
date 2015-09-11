@@ -1,9 +1,7 @@
-import datetime
 import functools
 import json
 
 from django import http
-from django.conf import settings
 from django.core.exceptions import PermissionDenied
 
 import commonware.log
@@ -99,35 +97,6 @@ def use_master(f):
     def wrapper(*args, **kw):
         with models.use_master():
             return f(*args, **kw)
-    return wrapper
-
-
-def set_modified_on(f):
-    """
-    Will update the modified timestamp on the provided objects when the wrapped
-    function exits sucessfully (returns a truthy value). If the function
-    returns a dict, it will also use that dict as additional keyword arguments
-    to update on the provided objects.
-
-    Looks up objects defined in the set_modified_on kwarg.
-    """
-    from mkt.site.tasks import set_modified_on_object
-
-    @functools.wraps(f)
-    def wrapper(*args, **kw):
-        objs = kw.pop('set_modified_on', None)
-        result = f(*args, **kw)
-        if objs and result:
-            extra_kwargs = result if isinstance(result, dict) else {}
-            for obj in objs:
-                task_log.info('Delaying setting modified on object: %s, %s' %
-                              (obj.__class__.__name__, obj.pk))
-                set_modified_on_object.apply_async(
-                    args=[obj._meta.app_label, obj._meta.model_name, obj.pk],
-                    kwargs=extra_kwargs,
-                    eta=datetime.datetime.now() + datetime.timedelta(
-                        seconds=settings.NFS_LAG_DELAY))
-        return result
     return wrapper
 
 

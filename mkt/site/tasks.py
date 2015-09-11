@@ -44,6 +44,22 @@ def send_email(recipient, subject, message, real_email, from_email=None,
 
 @task
 @use_master
+def update_from_data(data, app_label, model_name, pk, extra=None, **kw):
+    if not data:
+        log.info('Task `update_from_data` triggered with no data')
+        return
+
+    model = apps.get_model(app_label, model_name)
+    obj = model.objects.get(pk=pk)
+    try:
+        log.info('Setting data on object: %s, %s: %s' % (model_name, pk, data))
+        obj.update(**data)
+    except Exception, e:
+        log.error('Failed to set data: %s, %s - %s' % (model_name, pk, e))
+
+
+@task
+@use_master
 def set_modified_on_object(app_label, model_name, pk, **kw):
     """Sets modified on one object at a time."""
     model = apps.get_model(app_label, model_name)
