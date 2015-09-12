@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 import base64
+import datetime
 import hashlib
 import json
 import logging
@@ -29,7 +30,7 @@ from mkt.constants import APP_PREVIEW_SIZES
 from mkt.constants.regions import REGIONS_CHOICES_ID_DICT
 from mkt.files.models import File, FileUpload, FileValidation
 from mkt.files.utils import SafeUnzip
-from mkt.site.decorators import set_modified_on, use_master
+from mkt.site.decorators import use_master
 from mkt.site.helpers import absolutify
 from mkt.site.mail import send_mail_jinja
 from mkt.site.storage_utils import (copy_stored_file, local_storage,
@@ -153,7 +154,6 @@ def _hash_file(fd):
 
 @post_request_task
 @use_master
-@set_modified_on
 def resize_icon(src, dst, sizes, src_storage=private_storage,
                 dst_storage=public_storage, **kw):
     """Resizes addon/websites icons."""
@@ -177,7 +177,6 @@ def resize_icon(src, dst, sizes, src_storage=private_storage,
 
 @post_request_task
 @use_master
-@set_modified_on
 def resize_promo_imgs(src, dst, sizes, **kw):
     """Resizes webapp/website promo imgs."""
     log.info('[1@None] Resizing promo imgs: %s' % dst)
@@ -198,16 +197,16 @@ def resize_promo_imgs(src, dst, sizes, **kw):
         log.error("Error resizing promo img hash: %s; %s" % (e, dst))
 
 
-@task
+@task(ignore_result=False)
 @use_master
-@set_modified_on
 def pngcrush_image(src, hash_field='image_hash', storage=public_storage, **kw):
     """
     Optimizes a PNG image by running it through Pngcrush. Returns hash.
 
     src -- filesystem image path
-    hash_field -- field name to save the new hash on instance if passing
-                  instance through set_modified_on
+    hash_field -- field name to save the new hash on instance if chaining the
+        `set_modified_on_object` task.
+
     """
     log.info('[1@None] Optimizing image: %s' % src)
     tmp_src = tempfile.NamedTemporaryFile(suffix='.png')
@@ -230,7 +229,7 @@ def pngcrush_image(src, hash_field='image_hash', storage=public_storage, **kw):
             pngcrush_image.retry(args=[src], kwargs=kw, max_retries=3)
             return False
 
-        # Return hash for set_modified_on.
+        # Return hash for `set_modified_on_object`.
         with open(tmp_path) as fd:
             image_hash = _hash_file(fd)
 
@@ -250,7 +249,6 @@ def pngcrush_image(src, hash_field='image_hash', storage=public_storage, **kw):
 
 @post_request_task
 @use_master
-@set_modified_on
 def resize_preview(src, pk, **kw):
     """Resizes preview images and stores the sizes on the preview."""
     instance = Preview.objects.get(pk=pk)
@@ -338,7 +336,7 @@ def save_icon(obj, icon_content):
     destination = os.path.join(dirname, '%s' % obj.pk)
     remove_icons(destination)
     icon_hash = resize_icon(tmp_dst, destination, mkt.CONTENT_ICON_SIZES,
-                            set_modified_on=[obj], src_storage=public_storage,
+                            src_storage=public_storage,
                             dst_storage=public_storage)
 
     # Need to set icon type so .get_icon_url() works normally
@@ -361,9 +359,8 @@ def save_promo_imgs(obj, img_content):
     dirname = obj.get_promo_img_dir()
     destination = os.path.join(dirname, '%s' % obj.pk)
     remove_promo_imgs(destination)
-    resize_promo_imgs(
-        tmp_dst, destination, mkt.PROMO_IMG_SIZES,
-        set_modified_on=[obj])
+    kw = resize_promo_imgs(tmp_dst, destination, mkt.PROMO_IMG_SIZES)
+    obj.update(modified=datetime.datetime.now(), **kw)
 
 
 @post_request_task

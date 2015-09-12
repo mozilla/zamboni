@@ -38,15 +38,14 @@ class TestPreviewForm(mkt.site.tests.TestCase):
         if not os.path.exists(self.dest):
             os.makedirs(self.dest)
 
-    @mock.patch('mkt.site.models.ModelBase.update')
-    def test_preview_modified(self, update_mock):
+    def test_preview_modified(self):
         name = 'transparent.png'
         form = forms.PreviewForm({'upload_hash': name,
                                   'position': 1})
         shutil.copyfile(get_image_path(name), os.path.join(self.dest, name))
         assert form.is_valid(), form.errors
         form.save(self.addon)
-        assert update_mock.called
+        self.assertCloseToNow(self.addon.previews.all()[0].modified)
 
     def test_preview_size(self):
         name = 'non-animated.gif'

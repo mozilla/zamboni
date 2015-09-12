@@ -8,10 +8,11 @@ from django.http import Http404
 from django.views.decorators.cache import cache_control
 
 import commonware
+from celery import chain
 from django_statsd.clients import statsd
 from elasticsearch_dsl import filter as es_filter
 from elasticsearch_dsl import function as es_function
-from elasticsearch_dsl import query, Search, SF
+from elasticsearch_dsl import SF, Search, query
 from PIL import Image
 from rest_framework import generics, response, status, viewsets
 from rest_framework.exceptions import ParseError, PermissionDenied
@@ -37,6 +38,7 @@ from mkt.operators.models import OperatorPermission
 from mkt.search.filters import (DeviceTypeFilter, ProfileFilter,
                                 PublicContentFilter, RegionFilter)
 from mkt.site.storage_utils import public_storage
+from mkt.site.tasks import set_modified_on_object, update_from_data
 from mkt.site.utils import get_file_response
 from mkt.webapps.indexers import WebappIndexer
 from mkt.webapps.models import Webapp
@@ -96,7 +98,16 @@ class ImageURLUploadMixin(viewsets.ModelViewSet):
                 path = obj.image_path(suffix)
                 with public_storage.open(path, 'wb') as f:
                     i.save(f, 'png')
-                pngcrush_image.delay(path, set_modified_on=[obj])
+                print "update hash on %s" % obj._meta.model_name
+                chain(
+                    pngcrush_image.s(path),
+                    # `pngcrush_image` returns the image hash, which gets
+                    # passed to the next task for updating on the given model.
+                    update_from_data.s(obj._meta.app_label,
+                                       obj._meta.model_name, obj.pk),
+                    set_modified_on_object.si(obj._meta.app_label,
+                                              obj._meta.model_name, obj.pk)
+                ).apply_async()
 
         return super(ImageURLUploadMixin, self).post_save(obj, created)
 
