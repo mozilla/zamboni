@@ -1,12 +1,15 @@
 from operator import attrgetter
 
+from django.db.models import Min
+
+from mkt.constants.base import STATUS_PUBLIC
 from mkt.search.indexers import BaseIndexer
 from mkt.translations.models import attach_trans_dict
 
 
 class ExtensionIndexer(BaseIndexer):
-    translated_fields = ('name', )
-    fields_with_language_analyzers = ('name', )
+    translated_fields = ('description', 'name', )
+    fields_with_language_analyzers = ('description', 'name', )
 
     # "Hidden" fields are never returned to the client, they are for internal
     # use by ES only.
@@ -43,7 +46,25 @@ class ExtensionIndexer(BaseIndexer):
                     'id': {'type': 'long'},
                     'created': {'type': 'date', 'format': 'dateOptionalTime'},
                     'default_language': cls.string_not_indexed(),
+                    'description': {
+                        'type': 'string',
+                        'analyzer': 'default_icu',
+                        'position_offset_gap': 100,
+                    },
+                    'is_deleted': {'type': 'boolean'},
                     'is_disabled': {'type': 'boolean'},
+                    'last_updated': {'format': 'dateOptionalTime',
+                                     'type': 'date'},
+                    'latest_public_version': {
+                        'type': 'object',
+                        'properties': {
+                            'id': {'type': 'long'},
+                            'created': {'type': 'date',
+                                        'format': 'dateOptionalTime'},
+                            'size': {'type': 'long'},
+                            'version': cls.string_not_indexed(),
+                        }
+                    },
                     'modified': {'type': 'date', 'format': 'dateOptionalTime'},
                     'name': {
                         'type': 'string',
@@ -57,13 +78,20 @@ class ExtensionIndexer(BaseIndexer):
                     },
                     # Name for sorting.
                     'name_sort': cls.string_not_analyzed(doc_values=True),
+                    'reviewed': {'format': 'dateOptionalTime', 'type': 'date',
+                                 'doc_values': True},
                     'guid': cls.string_not_analyzed(),
                     'slug': {'type': 'string'},
                     'status': {'type': 'byte'},
-                    'version': cls.string_not_indexed(),
                 }
             }
         }
+
+        # Attach boost field, because we are going to need search by relevancy.
+        cls.attach_boost_mapping(mapping)
+
+        # Attach popularity and trending.
+        cls.attach_trending_and_popularity_mappings(mapping)
 
         # Add extra mapping for translated fields, containing the "raw"
         # translations.
@@ -84,15 +112,29 @@ class ExtensionIndexer(BaseIndexer):
         # Attach translations for searching and indexing.
         attach_trans_dict(cls.get_model(), [obj])
 
-        attrs = ('created', 'default_language', 'id', 'modified', 'slug',
-                 'status', 'version')
+        attrs = ('created', 'default_language', 'id', 'last_updated',
+                 'modified', 'slug', 'status')
         doc = dict(zip(attrs, attrgetter(*attrs)(obj)))
 
-        # is_disabled is here for compatibility with other filters, but never
-        # set to True at the moment, and not present in the model.
-        doc['is_disabled'] = False
-        doc['name_sort'] = unicode(obj.name).lower()
         doc['guid'] = unicode(obj.uuid)
+        doc['is_deleted'] = obj.deleted
+        doc['is_disabled'] = obj.disabled
+        if obj.status == STATUS_PUBLIC:
+            doc['latest_public_version'] = {
+                'id': obj.latest_public_version.pk,
+                'created': obj.latest_public_version.created,
+                'size': obj.latest_public_version.size,
+                'version': obj.latest_public_version.version
+            }
+        else:
+            doc['latest_public_version'] = None
+        doc['name_sort'] = unicode(obj.name).lower()
+        # Find the first reviewed date (used in sort).
+        doc['reviewed'] = obj.versions.public().aggregate(
+            Min('reviewed')).get('reviewed__min')
+
+        # Add boost, popularity, trending values.
+        doc.update(cls.extract_popularity_trending_boost(obj))
 
         # Handle localized fields. This adds both the field used for search and
         # the one with all translations for the API.

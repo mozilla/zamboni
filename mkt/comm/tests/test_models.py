@@ -1,6 +1,7 @@
 from datetime import datetime
 from os import path
 
+from django.core.exceptions import ValidationError
 from django.core.urlresolvers import NoReverseMatch
 from django.test.utils import override_settings
 
@@ -14,7 +15,7 @@ from mkt.comm.models import (CommAttachment, CommunicationNote,
 from mkt.comm.tests.test_views import CommTestMixin
 from mkt.constants import comm as const
 from mkt.site.fixtures import fixture
-from mkt.site.tests import TestCase, user_factory
+from mkt.site.tests import TestCase, extension_factory, user_factory
 from mkt.webapps.models import Webapp
 from mkt.users.models import UserProfile
 
@@ -27,12 +28,12 @@ class PermissionTestMixin(object):
     fixtures = fixture('user_999', 'webapp_337141')
 
     def setUp(self):
-        self.webapp = Webapp.objects.get()
-        self.version = self.webapp.current_version
+        self.addon = Webapp.objects.get()
+        self.version = self.addon.current_version
         self.user = UserProfile.objects.get(email='regular@mozilla.com')
 
         self.thread = CommunicationThread.objects.create(
-            _webapp=self.webapp, _version=self.version)
+            _addon=self.addon, _version=self.version)
         self.author = user_factory(email='lol')
         self.note = CommunicationNote.objects.create(
             thread=self.thread, author=self.author, note_type=0, body='xyz')
@@ -53,7 +54,7 @@ class PermissionTestMixin(object):
 
     def test_has_perm_dev(self):
         self.obj.update(read_permission_developer=True)
-        self.webapp.webappuser_set.create(user=self.user)
+        self.addon.addonuser_set.create(user=self.user)
         self._eq_obj_perm(True)
 
     def test_has_perm_rev(self):
@@ -68,7 +69,7 @@ class PermissionTestMixin(object):
 
     def test_has_perm_moz_contact(self):
         self.obj.update(read_permission_mozilla_contact=True)
-        self.webapp.update(
+        self.addon.update(
             mozilla_contact=','.join([self.user.email, 'lol@lol.com']))
         self._eq_obj_perm(True)
 
@@ -110,9 +111,9 @@ class TestCommunicationThread(PermissionTestMixin, TestCase):
         self.type = 'thread'
         self.obj = self.thread
 
-    def test_webapp_deleted(self):
-        self.thread.webapp.update(status=mkt.STATUS_DELETED)
-        eq_(self.thread.webapp, self.webapp)
+    def test_addon_deleted(self):
+        self.thread.obj.update(status=mkt.STATUS_DELETED)
+        eq_(self.thread.obj, self.addon)
 
     def test_version_deleted(self):
         self.version.update(deleted=True)
@@ -127,22 +128,62 @@ class TestCommunicationThread(PermissionTestMixin, TestCase):
         self._eq_obj_perm(True)
 
     def test_has_perm_app_reviewer(self):
-        ok_(not user_has_perm_app(self.user, self.webapp))
+        ok_(not user_has_perm_app(self.user, self.addon))
         self.grant_permission(self.user, 'Apps:Review')
-        ok_(user_has_perm_app(self.user, self.webapp))
+        ok_(user_has_perm_app(self.user, self.addon))
 
     def test_has_perm_app_developer(self):
-        ok_(not user_has_perm_app(self.user, self.webapp))
-        self.webapp.webappuser_set.create(user=self.user)
-        ok_(user_has_perm_app(self.user, self.webapp))
+        ok_(not user_has_perm_app(self.user, self.addon))
+        self.addon.addonuser_set.create(user=self.user)
+        ok_(user_has_perm_app(self.user, self.addon))
+
+    def test_clean(self):
+        with self.assertRaises(ValidationError):
+            # Need app.
+            CommunicationThread.objects.create().clean()
+
+        with self.assertRaises(ValidationError):
+            # Need version.
+            CommunicationThread.objects.create(_addon=self.addon).clean()
+
+
+class TestCommunicationThreadExtension(TestCase):
+    fixtures = fixture('user_999',)
+
+    def setUp(self):
+        self.extension = extension_factory()
+        self.version = self.extension.latest_version
+        self.user = UserProfile.objects.get(email='regular@mozilla.com')
+
+        self.thread = CommunicationThread.objects.create(
+            _extension=self.extension, _extension_version=self.version)
+        self.author = user_factory(email='lol')
+        self.note = CommunicationNote.objects.create(
+            thread=self.thread, author=self.author, note_type=0, body='xyz')
+
+    def test_fields(self):
+        ok_(not self.thread._addon)
+        ok_(not self.thread._version)
+
+    def test_obj(self):
+        eq_(self.thread.obj, self.extension)
+
+    def test_version(self):
+        eq_(self.thread.version, self.version)
+
+    def test_clean(self):
+        with self.assertRaises(ValidationError):
+            # Need extension version.
+            CommunicationThread.objects.create(
+                _extension=self.extension).clean()
 
 
 class TestThreadTokenModel(TestCase):
     fixtures = fixture('user_999', 'webapp_337141')
 
     def setUp(self):
-        webapp = Webapp.objects.get(pk=337141)
-        self.thread = CommunicationThread(_webapp=webapp)
+        addon = Webapp.objects.get(pk=337141)
+        self.thread = CommunicationThread(_addon=addon)
         user = UserProfile.objects.all()[0]
         self.token = CommunicationThreadToken(thread=self.thread, user=user)
         self.token.modified = datetime.now()
@@ -197,8 +238,8 @@ class TestCommAttachment(TestCase, CommTestMixin):
         self.user = user_factory(email='porkbelly')
         mkt.set_user(self.user)
         self.profile = self.user
-        self.webapp = Webapp.objects.get()
-        self.version = self.webapp.latest_version
+        self.addon = Webapp.objects.get()
+        self.version = self.addon.latest_version
         self.thread = self._thread_factory()
         self.note = self._note_factory(self.thread)
         self.attachment1, self.attachment2 = self._attachments(self.note)

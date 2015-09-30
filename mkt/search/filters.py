@@ -50,8 +50,8 @@ class SearchQueryFilter(BaseFilterBackend):
         # Apply rules to search on few base fields. Some might not be present
         # in every document type / indexes.
         for k, v in rules:
-            for field in ('name', 'short_name', 'title', 'app_slug', 'author',
-                          'url_tokenized'):
+            for field in ('app_slug', 'author', 'name', 'short_name', 'slug',
+                          'title', 'url_tokenized'):
                 should.append(k(**{field: v}))
 
         # Exact matches need to be queried against a non-analyzed field. Let's
@@ -202,13 +202,17 @@ class ReviewerWebsiteSearchFormFilter(SearchFormFilter):
 class PublicContentFilter(BaseFilterBackend):
     """
     A django-rest-framework filter backend that filters only public items --
-    those with PUBLIC status and not disabled.
+    those not deleted, with PUBLIC status and not disabled.
 
     """
     def filter_queryset(self, request, queryset, view):
+        # Note: only Extensions have is_deleted, for Webapps the status is
+        # changed when deleted. That's why a must_not is used, it will be true
+        # even if the field does not exist.
         return queryset.filter(
             Bool(must=[F('term', status=mkt.STATUS_PUBLIC),
-                       F('term', is_disabled=False)]))
+                       F('term', is_disabled=False)],
+                 must_not=[F('term', is_deleted=True)]))
 
 
 class ValidAppsFilter(BaseFilterBackend):

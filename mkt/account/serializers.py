@@ -129,6 +129,11 @@ class PermissionsSerializer(serializers.Serializer):
             'website_submitter': allowed('Websites', 'Submit'),
             'stats': allowed('Stats', 'View'),
             'revenue_stats': allowed('RevenueStats', 'View'),
+            'content_tools_login': allowed('ContentTools', 'Login'),
+            'content_tools_addon_submit': allowed('ContentTools',
+                                                  'AddonSubmit'),
+            'content_tools_addon_review': allowed('ContentTools',
+                                                  'AddonReview'),
         }
         return permissions
 
@@ -153,3 +158,10 @@ class GroupsSerializer(serializers.ModelSerializer):
         model = Group
         fields = ('id', 'name', 'restricted')
         read_only_fields = ('id', 'name', 'restricted')
+
+
+class TOSSerializer(serializers.Serializer):
+    has_signed = fields.SerializerMethodField('get_has_signed')
+
+    def get_has_signed(self, obj):
+        return (self.context['request'].user.read_dev_agreement is not None)

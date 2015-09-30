@@ -2,19 +2,20 @@
 from django.test.utils import override_settings
 
 import json
+import mock
 from nose.tools import eq_, ok_
 
 import mkt
 from mkt.constants.applications import DEVICE_TYPES
 from mkt.reviewers.models import EscalationQueue, RereviewQueue
-from mkt.search.utils import get_boost
+from mkt.search.utils import BOOST_MULTIPLIER_FOR_PUBLIC_CONTENT, get_boost
 from mkt.site.fixtures import fixture
 from mkt.site.tests import ESTestCase, TestCase
 from mkt.site.utils import version_factory
 from mkt.translations.utils import to_language
 from mkt.users.models import UserProfile
 from mkt.webapps.indexers import WebappIndexer
-from mkt.webapps.models import WebappDeviceType, ContentRating, Webapp
+from mkt.webapps.models import AddonDeviceType, ContentRating, Webapp
 
 
 class TestWebappIndexer(TestCase):
@@ -87,7 +88,7 @@ class TestWebappIndexer(TestCase):
 
     def test_extract_device(self):
         device = DEVICE_TYPES.keys()[0]
-        WebappDeviceType.objects.create(webapp=self.app, device_type=device)
+        AddonDeviceType.objects.create(addon=self.app, device_type=device)
 
         obj, doc = self._get_doc()
         eq_(doc['device'], [device])
@@ -101,8 +102,8 @@ class TestWebappIndexer(TestCase):
             eq_(v, k in enabled)
 
     def test_extract_regions(self):
-        self.app.webappexcludedregion.create(region=mkt.regions.BRA.id)
-        self.app.webappexcludedregion.create(region=mkt.regions.GBR.id)
+        self.app.addonexcludedregion.create(region=mkt.regions.BRA.id)
+        self.app.addonexcludedregion.create(region=mkt.regions.GBR.id)
         obj, doc = self._get_doc()
         self.assertSetEqual(doc['region_exclusions'],
                             set([mkt.regions.BRA.id, mkt.regions.GBR.id]))
@@ -120,7 +121,7 @@ class TestWebappIndexer(TestCase):
         nomination_date = self.days_ago(3).replace(microsecond=0)
 
         version_factory(
-            webapp=self.app, version='43.0',
+            addon=self.app, version='43.0',
             has_editor_comment=True,
             has_info_request=True,
             created=created_date,
@@ -134,13 +135,13 @@ class TestWebappIndexer(TestCase):
         eq_(doc['latest_version']['nomination_date'], nomination_date)
 
     def test_extract_is_escalated(self):
-        EscalationQueue.objects.create(webapp=self.app)
+        EscalationQueue.objects.create(addon=self.app)
         obj, doc = self._get_doc()
         eq_(doc['is_escalated'], True)
         self.assertCloseToNow(doc['escalation_date'])
 
     def test_extract_is_rereviewed(self):
-        RereviewQueue.objects.create(webapp=self.app)
+        RereviewQueue.objects.create(addon=self.app)
         obj, doc = self._get_doc()
         eq_(doc['is_rereviewed'], True)
         self.assertCloseToNow(doc['rereview_date'])
@@ -152,13 +153,13 @@ class TestWebappIndexer(TestCase):
 
     def test_extract_content_ratings(self):
         ContentRating.objects.create(
-            webapp=self.app, ratings_body=mkt.ratingsbodies.CLASSIND.id,
+            addon=self.app, ratings_body=mkt.ratingsbodies.CLASSIND.id,
             rating=0)
         ContentRating.objects.create(
-            webapp=self.app, ratings_body=mkt.ratingsbodies.GENERIC.id,
+            addon=self.app, ratings_body=mkt.ratingsbodies.GENERIC.id,
             rating=0)
         ContentRating.objects.create(
-            webapp=self.app, ratings_body=mkt.ratingsbodies.PEGI.id,
+            addon=self.app, ratings_body=mkt.ratingsbodies.PEGI.id,
             rating=mkt.ratingsbodies.PEGI_12.id)
 
         obj, doc = self._get_doc()
@@ -207,11 +208,13 @@ class TestWebappIndexer(TestCase):
         obj, doc = self._get_doc()
         eq_(doc['installs_allowed_from'], ['http://a.com', 'http://b.com'])
 
+    @mock.patch('mkt.search.indexers.MATURE_REGION_IDS', [42])
     def test_installs_to_popularity(self):
         # No installs.
         obj, doc = self._get_doc()
-        # Boost is multiplied by 4 if it's public.
-        eq_(doc['boost'], 1 * 4)
+        # Boost is multiplied by BOOST_MULTIPLIER_FOR_PUBLIC_CONTENT if it's
+        # public.
+        eq_(doc['boost'], 1 * BOOST_MULTIPLIER_FOR_PUBLIC_CONTENT)
         eq_(doc['popularity'], 0)
 
         # Many installs.
@@ -219,12 +222,12 @@ class TestWebappIndexer(TestCase):
         # Test an adolescent region.
         self.app.popularity.create(region=2, value=10.0)
         # Test a mature region.
-        self.app.popularity.create(region=7, value=10.0)
+        self.app.popularity.create(region=42, value=10.0)
 
         obj, doc = self._get_doc()
         eq_(doc['boost'], get_boost(self.app))
         eq_(doc['popularity'], 50)
-        eq_(doc['popularity_7'], 10)
+        eq_(doc['popularity_42'], 10)
         # Adolescent regions popularity value is not stored.
         ok_('popularity_2' not in doc)
 
@@ -232,22 +235,23 @@ class TestWebappIndexer(TestCase):
     def test_popularity_qa_app(self):
         self.app.popularity.create(region=0, value=50.0)
         obj, doc = self._get_doc()
-        eq_(doc['boost'], 1 * 4)
+        eq_(doc['boost'], 1 * BOOST_MULTIPLIER_FOR_PUBLIC_CONTENT)
         eq_(doc['popularity'], 0)
         eq_(doc['popularity_7'], 0)
         eq_(doc['trending'], 0)
         eq_(doc['trending_7'], 0)
 
+    @mock.patch('mkt.search.indexers.MATURE_REGION_IDS', [42])
     def test_trending(self):
         self.app.trending.create(region=0, value=10.0)
         # Test an adolescent region.
         self.app.trending.create(region=2, value=50.0)
         # Test a mature region.
-        self.app.trending.create(region=7, value=50.0)
+        self.app.trending.create(region=42, value=50.0)
 
         obj, doc = self._get_doc()
         eq_(doc['trending'], 10.0)
-        eq_(doc['trending_7'], 50.0)
+        eq_(doc['trending_42'], 50.0)
         # Adolescent regions trending value is not stored.
         ok_('trending_2' not in doc)
 
