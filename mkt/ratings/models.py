@@ -9,7 +9,7 @@ from celery import task
 
 from tower import ugettext_lazy as _
 
-from mkt.site.models import ManagerBase, ModelBase
+from mkt.site.models import ManagerBase, ModelBase, TransformQuerySet
 from mkt.translations.fields import save_signal, TranslatedField
 from mkt.users.models import UserProfile
 
@@ -35,7 +35,7 @@ class ReviewManager(ManagerBase):
         return self.filter(reply_to__isnull=True)
 
 
-class ReviewQuerySet(models.query.QuerySet):
+class ReviewQuerySet(TransformQuerySet):
     """
     A queryset modified for soft deletion.
     """
@@ -46,7 +46,7 @@ class ReviewQuerySet(models.query.QuerySet):
 
 
 class Review(ModelBase):
-    webapp = models.ForeignKey('webapps.Webapp', related_name='_reviews')
+    addon = models.ForeignKey('webapps.Webapp', related_name='_reviews')
     version = models.ForeignKey('versions.Version', related_name='reviews',
                                 null=True)
     user = models.ForeignKey('users.UserProfile', related_name='_reviews_all')
@@ -65,7 +65,7 @@ class Review(ModelBase):
     deleted = models.BooleanField(default=False)
 
     # Denormalized fields for easy lookup queries.
-    # TODO: index on webapp, user, latest
+    # TODO: index on addon, user, latest
     is_latest = models.BooleanField(
         default=True, editable=False,
         help_text="Is this the user's latest review for the add-on?")
@@ -81,18 +81,24 @@ class Review(ModelBase):
         ordering = ('-created',)
         unique_together = ('version', 'user', 'reply_to')
         index_together = (
-            ('webapp', 'reply_to', 'is_latest', 'created'),
-            ('webapp', 'reply_to', 'lang'),
+            ('addon', 'reply_to', 'is_latest', 'created'),
+            ('addon', 'reply_to', 'lang'),
         )
 
     def get_url_path(self):
-        return '/app/%s/ratings/%s' % (self.webapp.app_slug, self.id)
+        return '/app/%s/ratings/%s' % (self.addon.app_slug, self.id)
 
     def delete(self):
         self.update(deleted=True)
 
     def undelete(self):
-        self.update(deleted=False)
+        # We need to bypass the regular save(), which doesn't like the fact
+        # that our base manager filters out deleted objects.
+        self.__class__.with_deleted.filter(pk=self.pk).update(deleted=False)
+        # We still want signals to happen though, so get a clean instance and
+        # re-save() with a non-deleted instance.
+        self.reload()
+        self.save()
 
     @classmethod
     def get_replies(cls, reviews):
@@ -119,12 +125,12 @@ class Review(ModelBase):
         from . import tasks
 
         if update_denorm:
-            pair = self.webapp_id, self.user_id
+            pair = self.addon_id, self.user_id
             # Do this immediately so is_latest is correct. Use default
             # to avoid slave lag.
             tasks.update_denorm(pair, using='default')
         # Review counts have changed, so run the task and trigger a reindex.
-        tasks.webapp_review_aggregates.delay(self.webapp_id, using='default')
+        tasks.addon_review_aggregates.delay(self.addon_id, using='default')
 
     @staticmethod
     def transformer(reviews):
