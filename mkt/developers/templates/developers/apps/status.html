@@ -405,7 +405,7 @@
                     <a href="{{ addon.get_dev_url('enable') }}" class="button" id="enable-addon">
                       {{ _('Show This App') }}</a>
                   {% elif not addon.is_disabled %}
-                    <a href="#" class="button" id="disable-addon">
+                    <a href="#" class="button disable-addon" id="disable-addon">
                       {{ _('Hide This App') }}</a>
                   {% endif %}
                 </td>
@@ -424,7 +424,7 @@
                     {% endif %}
                   </p>
                 </td>
-                {% if addon.can_be_deleted() %}
+                {% if check_addon_ownership(request, addon) and addon.can_be_deleted() %}
                   <tr>
                     <td>
                       <a href="#" class="button bad delete-button" id="delete-addon">
