@@ -289,12 +289,12 @@ class TestDeveloperRoleAccess(mkt.site.tests.TestCase):
     def test_disable(self):
         res = self.client.get(self.webapp.get_dev_url('versions'))
         doc = pq(res.content)
-        eq_(doc('#delete-addon').length, 0)
+        eq_(doc('#delete-addon').length, 1)
         eq_(doc('#disable-addon').length, 1)
 
     def test_enable(self):
         self.webapp.update(disabled_by_user=True)
         res = self.client.get(self.webapp.get_dev_url('versions'))
         doc = pq(res.content)
-        eq_(doc('#delete-addon').length, 0)
+        eq_(doc('#delete-addon').length, 1)
         eq_(doc('#enable-addon').length, 1)

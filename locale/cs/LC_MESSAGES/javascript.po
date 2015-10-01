@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: REMORA 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2015-08-12 08:25-0700\n"
-"PO-Revision-Date: 2015-08-27 10:53+0000\n"
+"POT-Creation-Date: 2015-09-21 09:48-0700\n"
+"PO-Revision-Date: 2015-09-28 17:35+0000\n"
 "Last-Translator: Michal <michal.stanke@mikk.cz>\n"
 "Language-Team: Mozilla.cz <info@mozilla.cz>\n"
 "Language: cs\n"
@@ -12,7 +12,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;\n"
 "X-Generator: Pootle 2.5.0\n"
-"X-POOTLE-MTIME: 1440672784.0\n"
+"X-POOTLE-MTIME: 1443461725.0\n"
 
 #: media/js/common/upload-base.js:61
 msgid "The filetype you uploaded isn't recognized."
@@ -236,11 +236,27 @@ msgstr "Stav úspěšně změněn na \"{0}\""
 msgid "Could not change status to \"{0}\""
 msgstr "Nelze změnit stav na \"{0}\""
 
-#: media/js/devreg/lookup-tool.js:112
+#: media/js/devreg/lookup-tool.js:70
+msgid "Group membership \"{0}\" added"
+msgstr "Členství ve skupině \"{0}\" přidáno"
+
+#: media/js/devreg/lookup-tool.js:84
+msgid "Could not add group \"{0}\""
+msgstr "Nelze přidat skupinu \"{0}\""
+
+#: media/js/devreg/lookup-tool.js:108
+msgid "Group membership \"{0}\" removed"
+msgstr "Odebráno členství ve skupině \"{0}\""
+
+#: media/js/devreg/lookup-tool.js:114
+msgid "Could not remove group \"{0}\""
+msgstr "Nelze odebrat skupinu \"{0}\""
+
+#: media/js/devreg/lookup-tool.js:183
 msgid "Show All Results"
 msgstr "Zobrazit všechny výsledky"
 
-#: media/js/devreg/lookup-tool.js:115
+#: media/js/devreg/lookup-tool.js:186
 msgid "Over {0} results found, consider refining your search."
 msgstr "Nalezeno více než {0} výsledků, zvažte přeformulování svého dotazu."
 
@@ -329,15 +345,9 @@ msgstr "Rozpoznáno: {0}"
 #: media/js/devreg/payments-manage.js:32
 msgid "Deleting payment account \"{0}\" will remove the payment account from the following apps. Applications without a payment account will no longer be available for sale."
 msgid_plural "Deleting payment account \"{0}\" will remove the payment account from the following app. Applications without a payment account will no longer be available for sale."
-msgstr[0] ""
-"Smazání účtu plateb \"{0}\" odebere účet od následující aplikace. Aplikace bez "
-"účtu nebudou k dispozici pro prodej."
-msgstr[1] ""
-"Smazání účtu plateb \"{0}\" odebere účet od následujících aplikací. Aplikace "
-"bez účtu nebudou k dispozici pro prodej."
-msgstr[2] ""
-"Smazání účtu plateb \"{0}\" odebere účet od následujících aplikací. Aplikace "
-"bez účtu nebudou k dispozici pro prodej."
+msgstr[0] "Smazání účtu plateb \"{0}\" odebere účet od následující aplikace. Aplikace bez účtu nebudou k dispozici pro prodej."
+msgstr[1] "Smazání účtu plateb \"{0}\" odebere účet od následujících aplikací. Aplikace bez účtu nebudou k dispozici pro prodej."
+msgstr[2] "Smazání účtu plateb \"{0}\" odebere účet od následujících aplikací. Aplikace bez účtu nebudou k dispozici pro prodej."
 
 #: media/js/devreg/payments-manage.js:45
 msgid "{appName} payment accounts:"

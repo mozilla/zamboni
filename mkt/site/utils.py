@@ -561,7 +561,7 @@ def app_factory(status=mkt.STATUS_PUBLIC, version_kw={}, file_kw={}, **kw):
         # If a nomination date was set on the version, then it might have been
         # erased at post_save by addons.models.watch_status() or
         # mkt.webapps.models.watch_status().
-        version.save()
+        version.update(nomination=version_kw['nomination'])
 
     if rated or complete:
         make_rated(app)
@@ -573,6 +573,16 @@ def app_factory(status=mkt.STATUS_PUBLIC, version_kw={}, file_kw={}, **kw):
         app.previews.create()
 
     return app
+
+
+def extension_factory(status=mkt.STATUS_PUBLIC, **kw):
+    from mkt.extensions.models import Extension
+    name = u'Extension %s' % unicode(uuid.uuid4()).replace('-', '')
+
+    extension = Extension.objects.create(
+        name=name, slug=name.replace(' ', '-').lower()[:30], **kw)
+    extension.versions.create(status=status, version='0.1')
+    return extension
 
 
 def file_factory(**kw):

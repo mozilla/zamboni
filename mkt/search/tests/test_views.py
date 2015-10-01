@@ -24,6 +24,7 @@ from mkt.operators.models import OperatorPermission
 from mkt.prices.models import Price
 from mkt.regions.middleware import RegionMiddleware
 from mkt.search.filters import SortingFilter
+from mkt.search.forms import COLOMBIA_WEBSITE
 from mkt.search.views import SearchView
 from mkt.site.fixtures import fixture
 from mkt.site.helpers import absolutify
@@ -1074,14 +1075,21 @@ class TestSuggestionsView(ESTestCase):
     def test_not_finds_invalid_statuses(self):
         for status in [mkt.STATUS_PENDING, mkt.STATUS_APPROVED,
                        mkt.STATUS_UNLISTED, mkt.STATUS_DISABLED,
-                       mkt.STATUS_DELETED, mkt.STATUS_REJECTED,
-                       mkt.STATUS_BLOCKED]:
+                       mkt.STATUS_REJECTED, mkt.STATUS_BLOCKED]:
             self.app2.update(status=status)
             self.refresh('webapp')
             res = self.client.get(self.url, data={'q': 'second',
                                                   'lang': 'en-US'})
             eq_(res.status_code, 200)
             eq_(json.loads(res.content)[1], [])
+
+    def test_not_finds_deleted(self):
+        self.app2.delete()
+        self.refresh('webapp')
+        res = self.client.get(self.url, data={'q': 'second',
+                                              'lang': 'en-US'})
+        eq_(res.status_code, 200)
+        eq_(json.loads(res.content)[1], [])
 
 
 class TestNonPublicSearchView(RestOAuth, ESTestCase):
@@ -1134,14 +1142,23 @@ class TestNonPublicSearchView(RestOAuth, ESTestCase):
             eq_(objs[0]['name'], self.app2.name)
 
     def test_not_finds_invalid_statuses(self):
-        for status in [mkt.STATUS_DISABLED, mkt.STATUS_DELETED,
-                       mkt.STATUS_REJECTED, mkt.STATUS_BLOCKED]:
+        for status in [mkt.STATUS_DISABLED, mkt.STATUS_REJECTED,
+                       mkt.STATUS_BLOCKED]:
             self.app2.update(status=status)
             self.refresh('webapp')
             res = self.client.get(self.url, data={'q': 'second',
                                                   'lang': 'en-US'})
             eq_(res.status_code, 200)
             eq_(len(res.json['objects']), 0)
+
+    def test_not_finds_deleted(self):
+        self.app2.delete()
+        self.refresh('webapp')
+        res = self.client.get(self.url, data={
+            'q': 'second', 'lang': 'en-US', 'region': 'us'
+        })
+        eq_(res.status_code, 200)
+        eq_(len(res.json['objects']), 0)
 
     def test_not_finds_excluded_region(self):
         self.app2.addonexcludedregion.create(region=mkt.regions.USA.id)
@@ -1210,8 +1227,7 @@ class TestNoRegionSearchView(RestOAuth, ESTestCase):
     def test_not_finds_invalid_statuses(self):
         for status in [mkt.STATUS_PENDING, mkt.STATUS_APPROVED,
                        mkt.STATUS_UNLISTED, mkt.STATUS_DISABLED,
-                       mkt.STATUS_DELETED, mkt.STATUS_REJECTED,
-                       mkt.STATUS_BLOCKED]:
+                       mkt.STATUS_REJECTED, mkt.STATUS_BLOCKED]:
             self.app2.update(status=status)
             self.refresh('webapp')
             res = self.client.get(self.url, data={
@@ -1219,6 +1235,15 @@ class TestNoRegionSearchView(RestOAuth, ESTestCase):
             })
             eq_(res.status_code, 200)
             eq_(len(res.json['objects']), 0)
+
+    def test_not_finds_deleted(self):
+        self.app2.delete()
+        self.refresh('webapp')
+        res = self.client.get(self.url, data={
+            'q': 'second', 'lang': 'en-US', 'region': 'us'
+        })
+        eq_(res.status_code, 200)
+        eq_(len(res.json['objects']), 0)
 
 
 class TestRocketbarView(ESTestCase):
@@ -1382,6 +1407,11 @@ class TestMultiSearchView(RestOAuth, ESTestCase):
         Webapp.get_indexer().unindexer(_all=True)
         self.refresh(('webapp', 'website'))
 
+    def _add_co_tag(self, website):
+        co = Tag.objects.get_or_create(tag_text=COLOMBIA_WEBSITE)[0]
+        website.keywords.add(co)
+        self.reindex(Website)
+
     def test_verbs(self):
         self._allowed_verbs(self.url, ['get'])
 
@@ -1512,6 +1542,15 @@ class TestMultiSearchView(RestOAuth, ESTestCase):
         res = self.anon.get(self.url, data={'tag': 'featured-game'})
         eq_(res.status_code, 200)
         eq_(len(res.json['objects']), 2)
+
+    def test_colombia(self):
+        self._add_co_tag(self.website)
+        res = self.client.get(self.url, {'doc_type': 'website',
+                                         'region': 'mx'})
+        eq_(res.json['meta']['total_count'], 0)
+        res_co = self.client.get(self.url, {'doc_type': 'website',
+                                            'region': 'co'})
+        eq_(res_co.json['meta']['total_count'], 0)
 
 
 class TestOpenMobileACLSearchView(RestOAuth, ESTestCase):

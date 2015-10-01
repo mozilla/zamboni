@@ -75,7 +75,7 @@
                 {% set file_status = addon.current_version.all_files[0].status %}
                 <p>
                   {# L10n: {0} is an app version string. {1} is a file status like 'approved'. #}
-                  {{ _('Version <b>{0}</b> of your app is <b>{1}</b> and <b>Active</b>')|fe(addon.current_version.version, mkt.MKT_STATUS_FILE_CHOICES[file_status]) }}.
+                  {{ _('Version <b>{0}</b> of your app is <b>{1}</b> and <b>Active</b>')|fe(addon.current_version.version, mkt.STATUS_FILE_CHOICES[file_status]) }}.
                 </p>
               {% endif %}
               {% if addon.current_version and addon.latest_version != addon.current_version %}
@@ -83,7 +83,7 @@
                 {# L10n: {0} is an app version string. {1} is a file status like 'approved'. #}
                 <p>
                   {# L10n: {0} is an app version string. {1} is a file status like 'approved'. #}
-                  {{ _('Version <b>{0}</b> of your app is <b>{1}</b>')|fe(addon.latest_version.version, mkt.MKT_STATUS_FILE_CHOICES[file_status]) }}.
+                  {{ _('Version <b>{0}</b> of your app is <b>{1}</b>')|fe(addon.latest_version.version, mkt.STATUS_FILE_CHOICES[file_status]) }}.
                 </p>
                 {% if file_status == mkt.STATUS_PENDING %}{{ queue_position(addon, 'p') }}{% endif %}
               {% endif %}
@@ -390,48 +390,59 @@
     {% if check_addon_ownership(request, addon, dev=True) %}
       {% set is_disabled = addon.disabled_by_user and addon.status != mkt.STATUS_DISABLED %}
       <section>
-        <h2>{{ _('List App') if is_disabled else _('Delist App') }}</h2>
-        <div class="island c">
-          <p>
-            {% if is_disabled %}
-              {% trans %}
-                Your app's listing is disabled and will not appear in the Firefox
-                Marketplace. You may re-list it at any time.
-              {% endtrans %}
-            {% else %}
-              {% trans %}
-                Delisting your app will prevent it from appearing anywhere in the
-                Marketplace.
-              {% endtrans %}
-            {% endif %}
-          </p>
-          <p class="listing-footer">
-            {% if is_disabled %}
-              <a href="{{ addon.get_dev_url('enable') }}" class="button" id="enable-addon">
-                {{ _('List App') }}</a>
-            {% elif not addon.is_disabled %}
-              <a href="#" class="button" id="disable-addon">
-                {{ _('Delist App') }}</a>
-            {% endif %}
-          </p>
-        </div>
-      </section>
-    {% endif %}
-
-    {% if check_addon_ownership(request, addon) and addon.can_be_deleted() %}
-      <h2>{{ _('Delete App') }}</h2>
-
-      <section>
+        <h2>{{ _('Available Actions') }}</h2>
         <div class="island c">
           <p>
             {% trans %}
-            Deleting your app will permanently delete it from the site. <strong>There is no going back.</strong>
+              You can perform the following actions on this app.
             {% endtrans %}
           </p>
-          <p class="listing-footer">
-            <a href="#" class="button bad delete-button" id="delete-addon">
-              {{ _('Delete App') }}</a>
-          </p>
+          <table id="addon-actions">
+            <tbody>
+              <tr>
+                <td class="addon-btn">
+                  {% if is_disabled %}
+                    <a href="{{ addon.get_dev_url('enable') }}" class="button" id="enable-addon">
+                      {{ _('Show This App') }}</a>
+                  {% elif not addon.is_disabled %}
+                    <a href="#" class="button disable-addon" id="disable-addon">
+                      {{ _('Hide This App') }}</a>
+                  {% endif %}
+                </td>
+                <td>
+                  <p>
+                    {% if is_disabled %}
+                      {% trans %}
+                        This app is hidden from all users and is not listed anywhere. You can make it publicly available again at any time.
+                      {% endtrans %}
+                    {% else %}
+                      {% trans members_url=addon.get_dev_url('owner') %}
+                        <strong>Caution:</strong> Removes your app from all listings in the Marketplace, but does not 
+                        completely remove your app. Returns a 404 error to anyone (including you and your  
+                        <a href="{{ members_url }}">Team Members</a>) trying to access the URL. You can reverse this action.
+                      {% endtrans %}
+                    {% endif %}
+                  </p>
+                </td>
+                {% if check_addon_ownership(request, addon) and addon.can_be_deleted() %}
+                  <tr>
+                    <td>
+                      <a href="#" class="button bad delete-button" id="delete-addon">
+                        {{ _('Delete This App') }}</a>
+                    </td>
+                    <td>
+                      <p>
+                        {% trans %}
+                        <strong>Caution: </strong>Permenantly and completely removes your app from the Marketplace. You
+                        cannot reverse this action.
+                        {% endtrans %}
+                      </p>
+                    </td>
+                  </tr>
+                {% endif %}
+              </tr>
+            </tbody>
+          </table>
         </div>
       </section>
     {% endif %}

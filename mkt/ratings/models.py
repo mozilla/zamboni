@@ -9,7 +9,7 @@ from celery import task
 
 from tower import ugettext_lazy as _
 
-from mkt.site.models import ManagerBase, ModelBase
+from mkt.site.models import ManagerBase, ModelBase, TransformQuerySet
 from mkt.translations.fields import save_signal, TranslatedField
 from mkt.users.models import UserProfile
 
@@ -35,7 +35,7 @@ class ReviewManager(ManagerBase):
         return self.filter(reply_to__isnull=True)
 
 
-class ReviewQuerySet(models.query.QuerySet):
+class ReviewQuerySet(TransformQuerySet):
     """
     A queryset modified for soft deletion.
     """
@@ -92,7 +92,13 @@ class Review(ModelBase):
         self.update(deleted=True)
 
     def undelete(self):
-        self.update(deleted=False)
+        # We need to bypass the regular save(), which doesn't like the fact
+        # that our base manager filters out deleted objects.
+        self.__class__.with_deleted.filter(pk=self.pk).update(deleted=False)
+        # We still want signals to happen though, so get a clean instance and
+        # re-save() with a non-deleted instance.
+        self.reload()
+        self.save()
 
     @classmethod
     def get_replies(cls, reviews):

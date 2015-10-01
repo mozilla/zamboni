@@ -2,6 +2,7 @@
 import collections
 import json
 import uuid
+from datetime import datetime
 from urlparse import urlparse
 
 from django.conf import settings
@@ -88,7 +89,8 @@ class TestPermission(RestOAuth):
         self.assertSetEqual(
             ['admin', 'developer', 'localizer', 'lookup', 'curator',
              'reviewer', 'webpay', 'website_submitter', 'stats',
-             'revenue_stats'],
+             'revenue_stats', 'content_tools_login',
+             'content_tools_addon_submit', 'content_tools_addon_review'],
             res.json['permissions'].keys()
         )
         ok_(not all(res.json['permissions'].values()))
@@ -453,7 +455,10 @@ class TestLoginHandler(TestCase):
              'webpay': False,
              'website_submitter': False,
              'stats': False,
-             'revenue_stats': False})
+             'revenue_stats': False,
+             'content_tools_login': False,
+             'content_tools_addon_submit': False,
+             'content_tools_addon_review': False})
         eq_(data['apps']['installed'], [])
         eq_(data['apps']['purchased'], [])
         eq_(data['apps']['developed'], [])
@@ -564,7 +569,10 @@ class TestFxaLoginHandler(TestCase):
              'webpay': False,
              'website_submitter': False,
              'stats': False,
-             'revenue_stats': False})
+             'revenue_stats': False,
+             'content_tools_login': False,
+             'content_tools_addon_submit': False,
+             'content_tools_addon_review': False})
         eq_(data['apps']['installed'], [])
         eq_(data['apps']['purchased'], [])
         eq_(data['apps']['developed'], [])
@@ -935,3 +943,39 @@ class TestGroupsViewSet(RestOAuth):
     def test_remove_group_fail_no_group(self):
         res = self.do_delete(123456)
         eq_(res.status_code, 400, res.content)
+
+
+class TestTOSView(RestOAuth):
+    fixtures = fixture('user_2519')
+
+    def setUp(self):
+        super(TestTOSView, self).setUp()
+        self.url = reverse('api-v2:account-devtos')
+        self.user = UserProfile.objects.get(pk=2519)
+
+    def test_verbs(self):
+        self._allowed_verbs(self.url, ('post'))
+
+    def test_has_cors(self):
+        self.assertCORS(self.client.post(self.url), 'post')
+
+    def test_anon(self):
+        res = self.anon.post(self.url)
+        eq_(res.status_code, 403)
+
+    def test_get(self):
+        res = self.client.get(self.url)
+        eq_(res.status_code, 405)
+
+    def test_already_signed(self):
+        self.user.update(read_dev_agreement=datetime.now())
+        res = self.client.post(self.url)
+        eq_(res.status_code, 400)
+
+    def test_sign(self):
+        self.user.update(read_dev_agreement=None)
+        eq_(self.user.read_dev_agreement, None)
+        res = self.client.post(self.url)
+        eq_(res.status_code, 201)
+        updated_user = UserProfile.objects.get(pk=self.user.pk)
+        eq_(type(updated_user.read_dev_agreement), datetime)

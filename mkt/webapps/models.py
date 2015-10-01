@@ -58,7 +58,7 @@ from mkt.translations.models import attach_trans_dict
 from mkt.translations.utils import find_language, to_language
 from mkt.users.models import UserForeignKey, UserProfile
 from mkt.versions.models import Version
-from mkt.webapps import query, signals
+from mkt.webapps import signals
 from mkt.webapps.indexers import WebappIndexer
 from mkt.webapps.utils import (dehydrate_content_rating, get_locale_properties,
                                get_cached_minifest, get_supported_locales)
@@ -340,7 +340,6 @@ class WebappManager(ManagerBase):
 
     def get_queryset(self):
         qs = super(WebappManager, self).get_queryset()
-        qs = qs._clone(klass=query.IndexQuerySet)
         if not self.include_deleted:
             qs = qs.exclude(status=mkt.STATUS_DELETED)
         return qs.transform(Webapp.transformer)
@@ -575,6 +574,16 @@ class Webapp(UUIDModelMixin, OnChangeMixin, ModelBase):
             tasks.delete_preview_files.delay(preview)
 
         return True
+
+    def undelete(self):
+        # We need to bypass the regular save(), which doesn't like the fact
+        # that our base manager filters out deleted objects. We still want
+        # signals to happen though, so re-save() once the instance is no longer
+        # in deleted state.
+        cls = self.__class__
+        cls.with_deleted.filter(pk=self.pk).update(status=self.highest_status)
+        self.reload()
+        self.save()
 
     @use_master
     def clean_slug(self):

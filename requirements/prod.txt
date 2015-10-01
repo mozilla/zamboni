@@ -24,7 +24,7 @@ cookies==2.2.1
 cssselect==0.9.1
 # cssutils is required by app-validator
 cssutils==0.9.7b3
-curling==0.4
+curling==0.5.1
 # defusedxml is required by djangorestframework
 defusedxml==0.4.1
 dennis==0.4.2
@@ -35,6 +35,7 @@ django-cache-nuggets==0.1.1
 django-celery==3.1.16
 django-cronjobs==0.2.3
 django_csp==2.0.3
+django-environ==0.3.0
 django-extensions==1.5.0
 django-filter==0.9.2
 django-multidb-router==0.5.1
@@ -46,6 +47,7 @@ django-statsd-mozilla==0.3.10
 django-storages-redux==1.2.3
 django-waffle==0.10
 drf-compound-fields==0.2.2
+drf-nested-routers==0.10.0
 easy-thumbnails==2.2
 elasticsearch==1.4.0
 email-reply-parser==0.2.0
@@ -67,7 +69,7 @@ kombu==3.0.26
 heka-py==0.30.3
 heka-py-cef==0.3.1
 langid==1.1.4dev
-marketplace-constants==0.13.0
+marketplace-constants==0.14.0
 monolith.client==0.9
 mozilla-logger==0.2
 mozpay==2.0.0
@@ -116,7 +118,7 @@ tower==0.4.1
 urllib3==1.10.3
 
 ## Not on pypi.
--e git+https://github.com/mozilla/app-validator.git@fd2ccf8643f27fe935203cb1071662077b2c1101#egg=app-validator
+-e git+https://github.com/mozilla/app-validator.git@7d45c525ae912db833a2423062bc3559b7cece13#egg=app-validator
 -e git+https://github.com/mozilla/happyforms.git@729612c2a824a7e8283d416d2084bf506c671e24#egg=happyforms
 
 ## Temporary fork.

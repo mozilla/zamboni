@@ -3,6 +3,7 @@ import hmac
 import json
 import uuid
 import urlparse
+from datetime import datetime
 
 from django import http
 from django.conf import settings
@@ -25,6 +26,7 @@ from rest_framework.mixins import DestroyModelMixin, ListModelMixin
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.throttling import UserRateThrottle
+from rest_framework.views import APIView
 from rest_framework.viewsets import GenericViewSet
 
 import mkt
@@ -37,7 +39,7 @@ from mkt.account.serializers import (AccountSerializer, FeedbackSerializer,
                                      FxALoginSerializer, GroupsSerializer,
                                      LoginSerializer,
                                      NewsletterSerializer,
-                                     PermissionsSerializer)
+                                     PermissionsSerializer, TOSSerializer)
 from mkt.api.authentication import (RestAnonymousAuthentication,
                                     RestOAuthAuthentication,
                                     RestSharedSecretAuthentication)
@@ -284,12 +286,17 @@ class FxALoginView(CORSMixin, CreateAPIViewWithoutModel):
                 'source': 'firefox-accounts',
             }
         }
+
+        context = {'request': request}
+
         # Serializers give up if they aren't passed an instance, so we
         # do that here despite PermissionsSerializer not needing one
         # really.
-        permissions = PermissionsSerializer(context={'request': request},
-                                            instance=True)
+        permissions = PermissionsSerializer(context=context, instance=True)
         data.update(permissions.data)
+
+        # Has the user signed the developer agreement?
+        data['tos'] = TOSSerializer(context=context, instance=True).data
 
         # Add ids of installed/purchased/developed apps.
         data['apps'] = user_relevant_apps(profile)
@@ -445,4 +452,18 @@ class GroupsViewSet(CORSMixin, ListModelMixin, DestroyModelMixin,
         except IntegrityError, e:
             raise ParseError('User is already in that group? %s' % e)
 
+        return Response(status=status.HTTP_201_CREATED)
+
+
+class TOSView(CORSMixin, APIView):
+    allowed_methods = ['post']
+    authentication_classes = [RestOAuthAuthentication,
+                              RestSharedSecretAuthentication]
+    cors_allowed_methods = ['post']
+    permission_classes = (IsAuthenticated,)
+
+    def post(self, request):
+        if request.user.read_dev_agreement is not None:
+            return Response(status=status.HTTP_400_BAD_REQUEST)
+        request.user.update(read_dev_agreement=datetime.now())
         return Response(status=status.HTTP_201_CREATED)

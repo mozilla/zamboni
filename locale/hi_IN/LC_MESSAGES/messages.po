@@ -2,9 +2,9 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2015-08-26 09:24-0700\n"
-"PO-Revision-Date: 2015-08-29 13:43+0000\n"
-"Last-Translator: umesh <umeshsnwl@gmail.com>\n"
+"POT-Creation-Date: 2015-09-21 09:48-0700\n"
+"PO-Revision-Date: 2015-09-05 08:46+0000\n"
+"Last-Translator: Priyank <priyank01agarwal@gmail.com>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: hi_IN\n"
 "MIME-Version: 1.0\n"
@@ -12,7 +12,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Generator: Pootle 2.5.0\n"
-"X-POOTLE-MTIME: 1440855780.0\n"
+"X-POOTLE-MTIME: 1441442792.0\n"
 
 #: mkt/abuse/forms.py:70
 msgid "Abuse reports needing investigation: %s"
@@ -42,15 +42,15 @@ msgstr "क्षेत्र में कम से कम एक {num} पा
 msgid "The language code {lang_code} is invalid."
 msgstr "{lang_code} भाषा कोड अमान्य है."
 
-#: mkt/api/forms.py:110 mkt/reviewers/forms.py:207
+#: mkt/api/forms.py:110 mkt/reviewers/forms.py:211
 msgid "Unknown"
 msgstr "अनजान"
 
-#: mkt/api/forms.py:111 mkt/developers/forms_payments.py:54 mkt/reviewers/forms.py:208 mkt/submit/forms.py:330
+#: mkt/api/forms.py:111 mkt/developers/forms_payments.py:54 mkt/reviewers/forms.py:212 mkt/submit/forms.py:330
 msgid "Yes"
 msgstr "हाँ"
 
-#: mkt/api/forms.py:112 mkt/developers/forms_payments.py:54 mkt/lookup/templates/lookup/user_summary.html:57 mkt/reviewers/forms.py:209 mkt/submit/forms.py:331
+#: mkt/api/forms.py:112 mkt/developers/forms_payments.py:54 mkt/lookup/templates/lookup/user_summary.html:78 mkt/reviewers/forms.py:213 mkt/submit/forms.py:331
 msgid "No"
 msgstr "नहीं"
 
@@ -58,27 +58,27 @@ msgstr "नहीं"
 msgid "Form could not be submitted."
 msgstr "फार्म जमा नहीं किया जा सका."
 
-#: mkt/comm/forms.py:22
+#: mkt/comm/forms.py:28
 msgid "Note body is empty."
 msgstr "नोट बॉडी खाली है."
 
-#: mkt/comm/forms.py:26
+#: mkt/comm/forms.py:32
 msgid "Invalid note type."
 msgstr "अवैध नोट प्रकार."
 
-#: mkt/comm/forms.py:41
+#: mkt/comm/forms.py:47
 msgid "Version %s does not exist"
 msgstr "%s संस्करण उपलब्ध नहीं हैं"
 
-#: mkt/comm/forms.py:45
+#: mkt/comm/forms.py:51
 msgid "Attachment:"
 msgstr "संलग्नक:"
 
-#: mkt/comm/forms.py:46 mkt/submit/forms.py:280
+#: mkt/comm/forms.py:52 mkt/submit/forms.py:280
 msgid "Description:"
 msgstr "विवरण:"
 
-#: mkt/comm/forms.py:57
+#: mkt/comm/forms.py:63
 msgid "Attachment exceeds maximum size of %s."
 msgstr "संलग्नक %s के अधिकतम आकार से अधिक है."
 
@@ -1123,7 +1123,7 @@ msgstr "ज़म्बिया"
 msgid "Zimbabwe"
 msgstr "ज़िम्बाब्वे"
 
-#: mkt/constants/base.py:26 mkt/lookup/views.py:179
+#: mkt/constants/base.py:26 mkt/lookup/views.py:184
 msgid "Incomplete"
 msgstr "अपूर्ण"
 
@@ -1143,11 +1143,11 @@ msgstr "बाज़ार से प्रतिबंधित"
 msgid "Deleted"
 msgstr "हटाए गए"
 
-#: mkt/constants/base.py:31 mkt/constants/comm.py:47 mkt/reviewers/helpers.py:192 mkt/site/log.py:178
+#: mkt/constants/base.py:31 mkt/constants/comm.py:47 mkt/reviewers/helpers.py:192 mkt/site/log.py:176
 msgid "Rejected"
 msgstr "अस्वीकृत"
 
-#: mkt/constants/base.py:34 mkt/constants/comm.py:53 mkt/site/log.py:377
+#: mkt/constants/base.py:34 mkt/constants/comm.py:53 mkt/site/log.py:375
 msgid "Approved but private"
 msgstr "स्वीकृत लेकिन निजी"
 
@@ -1163,7 +1163,7 @@ msgstr "असूचीबद्ध"
 msgid "Obsolete"
 msgstr "अप्रचलित"
 
-#: mkt/constants/base.py:43 mkt/constants/comm.py:46 mkt/constants/payments.py:66 mkt/site/log.py:157
+#: mkt/constants/base.py:43 mkt/constants/comm.py:46 mkt/constants/payments.py:66 mkt/site/log.py:155
 msgid "Approved"
 msgstr "अनुमोदित"
 
@@ -1401,7 +1401,7 @@ msgstr "प्रतिबंध लगा दिया"
 msgid "Reviewer comment"
 msgstr "समीक्षक टिप्पणी"
 
-#: mkt/constants/comm.py:50 mkt/reviewers/forms.py:193 mkt/site/log.py:198
+#: mkt/constants/comm.py:50 mkt/reviewers/forms.py:197 mkt/site/log.py:196
 msgid "Escalated"
 msgstr "परिवर्धित"
 
@@ -1413,7 +1413,7 @@ msgstr "निजी समीक्षक टिप्पणी"
 msgid "App resubmission"
 msgstr "एप्प पुनः प्रस्तुतीकरण"
 
-#: mkt/constants/comm.py:54 mkt/site/log.py:426
+#: mkt/constants/comm.py:54 mkt/site/log.py:424
 msgid "Escalation cleared"
 msgstr "संवर्धित को मंजूरी दे दी"
 
@@ -1425,7 +1425,7 @@ msgstr "दुरुपयोग की उच्च रिपोर्ट क�
 msgid "Escalated due to High Refund Requests"
 msgstr "वापसी के उच्च अनुरोधों के कारण परिवर्धित किया गया"
 
-#: mkt/constants/comm.py:57 mkt/site/log.py:474
+#: mkt/constants/comm.py:57 mkt/site/log.py:472
 msgid "Re-review cleared"
 msgstr "पुनः समीक्षा को मंजूरी दे दी"
 
@@ -1501,7 +1501,7 @@ msgstr "पुनः समीक्षा करने वालों के �
 msgid "Public reviewer comment"
 msgstr "लोक समीक्षक की टिप्पणी"
 
-#: mkt/constants/comm.py:76 mkt/site/log.py:547
+#: mkt/constants/comm.py:76 mkt/site/log.py:545
 msgid "Abuse reports investigation"
 msgstr "दुरुपयोग की गई रिपोर्ट की जांच"
 
@@ -1511,9 +1511,7 @@ msgstr "अनुप्रयोग प्रबंधन API"
 
 #: mkt/constants/features.py:21
 msgid "The app requires the `navigator.mozApps` API to install and manage other apps."
-msgstr ""
-"एप्लिकेशन को स्थापित करने और अन्य ऍप्लिकेशन्स का प्रबंधन करने के लिए "
-"`navigator.mozApps` एपीआई की आवश्यकता है."
+msgstr "एप्लिकेशन को स्थापित करने और अन्य ऍप्लिकेशन्स का प्रबंधन करने के लिए `navigator.mozApps` एपीआई की आवश्यकता है."
 
 #: mkt/constants/features.py:26
 msgid "Packaged Apps Install API"
@@ -1521,9 +1519,7 @@ msgstr "पैकेज किए गए एप्लिकेशन एपी�
 
 #: mkt/constants/features.py:27
 msgid "The app requires the `navigator.mozApps.installPackage` API to install other packaged apps."
-msgstr ""
-"एप्लिकेशन को अन्य पैकेजों की स्थापना करने के लिए "
-"`navigator.mozApps.installPackage` एपीआई की आवश्यकता है."
+msgstr "एप्लिकेशन को अन्य पैकेजों की स्थापना करने के लिए `navigator.mozApps.installPackage` एपीआई की आवश्यकता है."
 
 #: mkt/constants/features.py:33
 msgid "Web Payment"
@@ -1547,8 +1543,7 @@ msgstr "एम्बिएंट लाइट सेंसर"
 
 #: mkt/constants/features.py:45
 msgid "The app requires an ambient light sensor (the `ondevicelight` API)."
-msgstr ""
-"इस अनुप्रयोग को एम्बिएंट लाइट सेंसर(एक `ondevicelight` API)  की ज़रूरत है."
+msgstr "इस अनुप्रयोग को एम्बिएंट लाइट सेंसर(एक `ondevicelight` API)  की ज़रूरत है."
 
 #: mkt/constants/features.py:50
 msgid "Archive"
@@ -1584,14 +1579,11 @@ msgstr "डिवाइस स्टोरेज"
 
 #: mkt/constants/features.py:73
 msgid "The app requires the Device Storage API to access files on the filesystem."
-msgstr ""
-"इस एप्लिकेशन फाइल सिस्टम पर फ़ाइलों का उपयोग करने के लिए Device Storage API "
-"की आवश्यकता है."
+msgstr "इस एप्लिकेशन फाइल सिस्टम पर फ़ाइलों का उपयोग करने के लिए Device Storage API की आवश्यकता है."
 
 #: mkt/constants/features.py:79
 msgid "The app requires the platform to support IndexedDB."
-msgstr ""
-"इस एप्लिकेशन को IndexedDB का समर्थन करने के लिए प्लेटफार्म की आवश्यकता है."
+msgstr "इस एप्लिकेशन को IndexedDB का समर्थन करने के लिए प्लेटफार्म की आवश्यकता है."
 
 #: mkt/constants/features.py:84
 msgid "Geolocation"
@@ -1599,9 +1591,7 @@ msgstr "जियोलोकेशन"
 
 #: mkt/constants/features.py:85
 msgid "The app requires the platform to support the `navigator.geolocation` API."
-msgstr ""
-"इस एप्लिकेशन को `navigator.geolocation` एपीआई का समर्थन करने के लिए "
-"प्लेटफार्म की आवश्यकता है."
+msgstr "इस एप्लिकेशन को `navigator.geolocation` एपीआई का समर्थन करने के लिए प्लेटफार्म की आवश्यकता है."
 
 #: mkt/constants/features.py:90
 msgid "Idle"
@@ -1609,9 +1599,7 @@ msgstr "बेकार"
 
 #: mkt/constants/features.py:91
 msgid "The app requires the platform to support the `addIdleObserver` API."
-msgstr ""
-"इस एप्लिकेशन को `addIdleObserver` एपीआई का समर्थन करने के लिए प्लेटफार्म की "
-"आवश्यकता है."
+msgstr "इस एप्लिकेशन को `addIdleObserver` एपीआई का समर्थन करने के लिए प्लेटफार्म की आवश्यकता है."
 
 #: mkt/constants/features.py:96
 msgid "Network Information"
@@ -1619,9 +1607,7 @@ msgstr "नेटवर्क सूचना"
 
 #: mkt/constants/features.py:97
 msgid "The app requires the ability to get information about the network connection (the `navigator.mozConnection` API)."
-msgstr ""
-"इस एप्लिकेशन को नेटवर्क कनेक्शन(एक `navigator.mozConnection`API) के बारे में "
-"जानकारी प्राप्त करने की क्षमता की आवश्यकता है."
+msgstr "इस एप्लिकेशन को नेटवर्क कनेक्शन(एक `navigator.mozConnection`API) के बारे में जानकारी प्राप्त करने की क्षमता की आवश्यकता है."
 
 #: mkt/constants/features.py:103
 msgid "Network Stats"
@@ -1637,8 +1623,7 @@ msgstr "निकटता"
 
 #: mkt/constants/features.py:110
 msgid "The app requires a proximity sensor (the `ondeviceproximity` API)."
-msgstr ""
-"यह एप्प प्रोक्सिमिटी सेंसर की आकांक्षा करता है ( `ondeviceproximity` एपीआई)।"
+msgstr "यह एप्प प्रोक्सिमिटी सेंसर की आकांक्षा करता है ( `ondeviceproximity` एपीआई)।"
 
 #: mkt/constants/features.py:115
 msgid "Simple Push"
@@ -1654,9 +1639,7 @@ msgstr "स्क्रीन अनुकूलन"
 
 #: mkt/constants/features.py:121
 msgid "The app requires the platform to support the `ondeviceorientation` API."
-msgstr ""
-"इस एप्लिकेशन को `ondeviceorientation` एपीआई का समर्थन करने के लिए प्लेटफार्म "
-"की आवश्यकता है."
+msgstr "इस एप्लिकेशन को `ondeviceorientation` एपीआई का समर्थन करने के लिए प्लेटफार्म की आवश्यकता है."
 
 #: mkt/constants/features.py:126
 msgid "Time/Clock"
@@ -1676,9 +1659,7 @@ msgstr "यह एप्प उपकरण से कंपन समर्थ�
 
 #: mkt/constants/features.py:138
 msgid "The app requires the `navigator.mozFM` or `navigator.mozFMRadio` APIs."
-msgstr ""
-"एप्प `navigator.mozFM` या `navigator.mozFMRadio` एपाआईयों की आकांक्षा करता "
-"है।"
+msgstr "एप्प `navigator.mozFM` या `navigator.mozFMRadio` एपाआईयों की आकांक्षा करता है।"
 
 #: mkt/constants/features.py:144
 msgid "The app requires the `navigator.mozSms` API."
@@ -1690,9 +1671,7 @@ msgstr "छूयें"
 
 #: mkt/constants/features.py:149
 msgid "The app requires the platform to support touch events. This option indicates that the app will not function when used with a mouse."
-msgstr ""
-"इस एप्प को स्पर्श घटनाओं का समर्थन करने के लिए मंच आवश्यक है. यह विकल्प "
-"संकेत देता है कि यह एप्प तब कार्य नहीं करेगी जब माउस का उपयोग किया जाएगा."
+msgstr "इस एप्प को स्पर्श घटनाओं का समर्थन करने के लिए मंच आवश्यक है. यह विकल्प संकेत देता है कि यह एप्प तब कार्य नहीं करेगी जब माउस का उपयोग किया जाएगा."
 
 #: mkt/constants/features.py:155
 msgid "Smartphone-Sized Displays (qHD)"
@@ -1702,10 +1681,7 @@ msgstr "स्मार्टफोन-के आकर की डिस्प�
 msgid ""
 "The app requires the platform to have a smartphone-sized display (having qHD resolution). This option indicates that the app will be unusable on larger displays (e.g., tablets, desktop, large or "
 "high-DPI phones)."
-msgstr ""
-"इस एप्प को एक स्मार्टफोन-के आकर की डिस्प्ले मंच की आवश्यकता है (qhd जैसे "
-"स्थिरता). यह विकल्प संकेत देता है की यह एप्प बड़े डिस्प्लेज़ पर अनुपयोगी होगी "
-"(उदाहरणार्थ, टैबलेट्स, डेस्कटॉप, बड़े अथवा अधिक-डीपीआई फ़ोन)."
+msgstr "इस एप्प को एक स्मार्टफोन-के आकर की डिस्प्ले मंच की आवश्यकता है (qhd जैसे स्थिरता). यह विकल्प संकेत देता है की यह एप्प बड़े डिस्प्लेज़ पर अनुपयोगी होगी (उदाहरणार्थ, टैबलेट्स, डेस्कटॉप, बड़े अथवा अधिक-डीपीआई फ़ोन)."
 
 #: mkt/constants/features.py:166
 msgid "The app requires that the platform can decode and play MP3 files."
@@ -1757,10 +1733,7 @@ msgstr "कोटा प्रबंधन"
 
 #: mkt/constants/features.py:209
 msgid "The app requires the platform to allow persistent storage limit increases above the normally allowed limits for an app (`window.StorageInfo` or `window.persistentStorage`)."
-msgstr ""
-"इस एप्प को चाहिए कि इसका मंच भण्डारण सीमा पर कोई निचली सीमा न रखे , यानी "
-"भण्डारण सामान्य भण्डारण सीमा से जयादा होगा(`window.StorageInfo` or "
-"`window.persistentStorage`)."
+msgstr "इस एप्प को चाहिए कि इसका मंच भण्डारण सीमा पर कोई निचली सीमा न रखे , यानी भण्डारण सामान्य भण्डारण सीमा से जयादा होगा(`window.StorageInfo` or `window.persistentStorage`)."
 
 #: mkt/constants/features.py:217
 msgid "Camera"
@@ -1768,9 +1741,7 @@ msgstr "कैमरा"
 
 #: mkt/constants/features.py:218
 msgid "The app requires the platform to allow access to video from the device camera via a LocalMediaStream object."
-msgstr ""
-"अनुप्रयोग को एक LocalMediaStream वस्तु के माध्यम से डिवाइस कैमरे से वीडियो "
-"के उपयोग की अनुमति के लिए मंच की आवश्यकता है."
+msgstr "अनुप्रयोग को एक LocalMediaStream वस्तु के माध्यम से डिवाइस कैमरे से वीडियो के उपयोग की अनुमति के लिए मंच की आवश्यकता है."
 
 #: mkt/constants/features.py:224
 msgid "Microphone"
@@ -1778,9 +1749,7 @@ msgstr "माइक्रोफोन"
 
 #: mkt/constants/features.py:225
 msgid "The app requires the platform to allow access to audio from the device microphone."
-msgstr ""
-"इस एप्लिकेशन को माइक्रोफोन से ऑडियो के उपयोग की अनुमति के लिए मंच की "
-"आवश्यकता है."
+msgstr "इस एप्लिकेशन को माइक्रोफोन से ऑडियो के उपयोग की अनुमति के लिए मंच की आवश्यकता है."
 
 #: mkt/constants/features.py:230
 msgid "Screen Capture"
@@ -1792,59 +1761,59 @@ msgstr ""
 
 #: mkt/constants/features.py:237
 msgid "WebRTC MediaStream"
-msgstr ""
+msgstr "वेबआरटीसी संचारस्रोत"
 
 #: mkt/constants/features.py:238
 msgid "The app requires the platform to allow web real-time communication browser-to-browser inbound media streams."
-msgstr ""
+msgstr "इस एप्लीकेशन के मंच को चाहिए कि वह वेब के ब्राउज़र से ब्राउज़र के वास्तविक संचार को अनुमति दे."
 
 #: mkt/constants/features.py:244
 msgid "WebRTC DataChannel"
-msgstr ""
+msgstr "वेबआरटीसी डेटाचैनल"
 
 #: mkt/constants/features.py:245
 msgid "The app requires the platform to allow peer-to-peer exchange of data other than audio and video."
-msgstr ""
+msgstr "इस एप्लीकेशन के मंच को चाहिए कि वह ऑडियो और वीडियो के अलावा अन्य डेटा के सहकर्मी से सहकर्मी विनिमय हेतु अनुमति दे."
 
 #: mkt/constants/features.py:251
 msgid "WebRTC PeerConnection"
-msgstr ""
+msgstr "वेबआरटीसी पीयरकनेक्शन"
 
 #: mkt/constants/features.py:252
 msgid "The app requires the platform to allow communication of streaming data between peers."
-msgstr ""
+msgstr "इस एप्लीकेशन के लिए ऐसा मंच चाहिए जो कि साथियों के बीच डेटा स्ट्रीमिंग के संचार की अनुमति दे."
 
 #: mkt/constants/features.py:258
 msgid "Web Speech Synthesis"
-msgstr ""
+msgstr "वेब व्याख्यान संकलन"
 
 #: mkt/constants/features.py:259
 msgid "The app requires the platform to allow the use of text-to-speech."
-msgstr ""
+msgstr "इस एप्लीकेशन के लिए ऐसा मंच चाहिए जो कि पाठ से भाषण के उपयोग की अनुमति दे."
 
 #: mkt/constants/features.py:264
 msgid "Web Speech Recognition"
-msgstr ""
+msgstr "वेब मैं भाषण की पहचान"
 
 #: mkt/constants/features.py:265
 msgid "The app requires the platform to allow the use of speech-to-text."
-msgstr ""
+msgstr "इस एप्लीकेशन के लिए ऐसा मंच चाहिए जो कि भाषण से पाठ के उपयोग की अनुमति दे."
 
 #: mkt/constants/features.py:270
 msgid "Pointer Lock"
-msgstr ""
+msgstr "पॉइन्टर लॉक"
 
 #: mkt/constants/features.py:271
 msgid "The app requires the platform to provide additional information and control about the pointer."
-msgstr ""
+msgstr "एप्लिकेशन सूचक के बारे में अतिरिक्त जानकारी और नियंत्रण प्रदान करने के लिए मंच की आवश्यकता है."
 
 #: mkt/constants/features.py:277
 msgid "Notifications"
-msgstr ""
+msgstr "अधिसूचना"
 
 #: mkt/constants/features.py:278
 msgid "The app requires the platform to allow the displaying phone and desktop notifications to the user."
-msgstr ""
+msgstr "इस एप्लीकेशन के लिए ऐसा मंच चाहिए जो कि फोन और डेस्कटॉप सूचनाएं उपयोगकर्ता को प्रदर्शित करे."
 
 #: mkt/constants/features.py:284
 msgid "Alarms"
@@ -1852,7 +1821,7 @@ msgstr "एलार्म"
 
 #: mkt/constants/features.py:285
 msgid "The app requires the platform to provide access to the device alarm settings to schedule notifications and events at specific time."
-msgstr ""
+msgstr "इस एप्लीकेशन के लिए ऐसा मंच चाहिए जो कि विशिष्ट समय में सूचनाओं और घटनाओं को अनुसूचित करने के लिए डिवाइस अलार्म सेटिंग की एक्सेस प्रदान करे."
 
 #: mkt/constants/features.py:292
 msgid "SystemXHR"
@@ -1860,7 +1829,7 @@ msgstr "सिस्टमXHR"
 
 #: mkt/constants/features.py:293
 msgid "The app requires the platform to allow the sending of asynchronous HTTP requests without the restrictions of the same-origin policy."
-msgstr ""
+msgstr "इस एप्लीकेशन के लिए ऐसा मंच चाहिए जो कि मूल नीति के प्रतिबंध के बिना अतुल्यकालिक HTTP अनुरोध भेजने की अनुमति प्रदान करे."
 
 #: mkt/constants/features.py:299
 msgid "TCP Sockets"
@@ -1868,7 +1837,7 @@ msgstr " TCP साकेट"
 
 #: mkt/constants/features.py:300
 msgid "The app requires the platform to allow opening raw TCP sockets."
-msgstr ""
+msgstr "इस एप्लीकेशन के लिए ऐसा मंच चाहिए जो कि नए TCP सॉकेट्स खोलने की अनुमति प्रदान करे."
 
 #: mkt/constants/features.py:305
 msgid "Third-Party Keyboard Support"
@@ -1884,7 +1853,7 @@ msgstr "विभिन्न नेटवर्क सूचना"
 
 #: mkt/constants/features.py:312
 msgid "The app requires the ability to get information about multiple network connections."
-msgstr ""
+msgstr "इस एप्लीकेशन के लिए विभिन्न नेटवर्क कनेक्शन के बारे में जानकारी चाहिए."
 
 #: mkt/constants/features.py:318
 msgid "Mobile ID"
@@ -1892,15 +1861,15 @@ msgstr "मोबाइल ID"
 
 #: mkt/constants/features.py:319
 msgid "The app requires access to the `navigator.getMobileIdAssertion` API."
-msgstr ""
+msgstr "इस एप्लीकेशन के लिए `navigator.getMobileIdAssertion' एपीआई मैं एक्सेस की ज़रूरत है."
 
 #: mkt/constants/features.py:324
 msgid "Asm.js Precompilation"
-msgstr ""
+msgstr "Asm.js पूर्वसंकलन"
 
 #: mkt/constants/features.py:325
 msgid "The app requires the device to support precompilation of asm.js code."
-msgstr ""
+msgstr "इस एप्लीकेशन को ऐसे माध्यम की आवश्यकता है जो asm.js के पूर्व संकलन को समर्थन करे."
 
 #: mkt/constants/features.py:330
 msgid "512MB RAM Device"
@@ -1924,11 +1893,11 @@ msgstr "NFC"
 
 #: mkt/constants/features.py:343
 msgid "The app requires access to the Near Field Communication (NFC) API."
-msgstr ""
+msgstr "एप्लिकेशन को नियर फील्ड कम्युनिकेशन ( एनएफसी ) एपीआई के लिए उपयोग की आवश्यकता है."
 
 #: mkt/constants/payments.py:40 mkt/constants/payments.py:48
 msgid "Chargeback"
-msgstr ""
+msgstr "शुल्कवापसी"
 
 #: mkt/constants/payments.py:41
 msgid "Other"
@@ -1936,542 +1905,542 @@ msgstr " दूसरा"
 
 #: mkt/constants/payments.py:42 mkt/constants/payments.py:49
 msgid "Purchase"
-msgstr ""
+msgstr "खरीदें"
 
 #: mkt/constants/payments.py:43 mkt/constants/payments.py:50
 msgid "Refund"
-msgstr ""
+msgstr "धन की वापसी"
 
 #: mkt/constants/payments.py:44
 msgid "Voluntary"
-msgstr ""
+msgstr "स्वैच्छिक"
 
 #: mkt/constants/payments.py:63 mkt/constants/payments.py:119
 msgid "Pending"
-msgstr ""
+msgstr "अपूर्ण"
 
 #: mkt/constants/payments.py:69
 msgid "Approved Instantly"
-msgstr ""
+msgstr "शीघ्र अनुमोदित"
 
 #: mkt/constants/payments.py:72
 msgid "Declined"
-msgstr ""
+msgstr "गिरावट आई"
 
 #: mkt/constants/payments.py:75 mkt/constants/payments.py:121
 msgid "Failed"
-msgstr ""
+msgstr "विफल"
 
 #: mkt/constants/payments.py:79 mkt/constants/payments.py:80
 msgid "The payment was received, but not completed."
-msgstr ""
+msgstr "भुगतान प्राप्त किया, किंतु पूर्ण नहीं हुआ."
 
 #: mkt/constants/payments.py:81
 msgid "The payment failed."
-msgstr ""
+msgstr "भुगतान विफल रहा."
 
 #: mkt/constants/payments.py:82
 msgid "The reversal failed."
-msgstr ""
+msgstr "उत्क्रमण विफल रहा."
 
 #: mkt/constants/payments.py:83
 msgid "The payment was received, but not completed and is awaiting processing."
-msgstr ""
+msgstr "भुगतान प्राप्त किया गया था, लेकिन पूरा नहीं किया और प्रसंस्करण का इंतजार है."
 
 #: mkt/constants/payments.py:120
 msgid "Completed"
-msgstr ""
+msgstr "समाप्त"
 
 #: mkt/constants/platforms.py:7 mkt/constants/platforms.py:27 mkt/constants/tests/test_platforms.py:15
 msgid "Firefox for Desktop"
-msgstr ""
+msgstr "डेस्कटॉप के लिए फ़ायरफ़ॉक्स"
 
 #: mkt/constants/platforms.py:41 mkt/constants/platforms.py:45
 msgid "Fully open mobile ecosystem"
-msgstr ""
+msgstr "पूर्णतया ओपन मोबाइल परितंत्र"
 
 #: mkt/constants/platforms.py:42 mkt/constants/platforms.py:46
 msgid "Windows, Mac and Linux"
-msgstr ""
+msgstr "विंडोज, मैक और लिनक्स"
 
 #: mkt/constants/platforms.py:43 mkt/constants/platforms.py:47 mkt/ecosystem/templates/ecosystem/partners.html:95
 msgid "Android smartphones"
-msgstr ""
+msgstr "एंड्रॉयड स्मार्टफोन्स"
 
 #: mkt/constants/platforms.py:44 mkt/constants/platforms.py:48
 msgid "Tablets"
-msgstr ""
+msgstr "टेबलेट्स"
 
 #: mkt/constants/ratingsbodies.py:5
 msgid "For all ages"
-msgstr ""
+msgstr "सभी उम्र के लिए"
 
 #. L10n: %d is the age in years. For ages %d and higher.
 #: mkt/constants/ratingsbodies.py:7
 msgid "For ages %d+"
-msgstr ""
+msgstr "%d+ उम्र के लिए"
 
 #: mkt/constants/ratingsbodies.py:8
 msgid "Rating Rejected"
-msgstr ""
+msgstr "मूल्यांकन अस्वीकृत"
 
 #: mkt/constants/ratingsbodies.py:9
 msgid "Rating Pending"
-msgstr ""
+msgstr "अपूर्ण मूल्यांकन"
 
 #: mkt/constants/ratingsbodies.py:91
 msgid "Department of Justice, Rating, Titles and Qualification"
-msgstr ""
+msgstr "न्याय, रेटिंग , शीर्षक और योग्यता के विभाग"
 
 #: mkt/constants/ratingsbodies.py:144 mkt/constants/ratingsbodies.py:146
 msgid "Generic"
-msgstr ""
+msgstr "सामान्य"
 
 #: mkt/constants/ratingsbodies.py:198
 msgid "Entertainment Software Self-Regulation Body"
-msgstr ""
+msgstr "मनोरंजन सॉफ्टवेयर स्व नियमन निकाय"
 
 #: mkt/constants/ratingsbodies.py:207
 msgid "Everyone"
-msgstr ""
+msgstr "सभी"
 
 #: mkt/constants/ratingsbodies.py:214
 msgid "Everyone 10+"
-msgstr ""
+msgstr "सभी 10+"
 
 #: mkt/constants/ratingsbodies.py:221
 msgid "Teen"
-msgstr ""
+msgstr "किशोर"
 
 #: mkt/constants/ratingsbodies.py:228
 msgid "Mature 17+"
-msgstr ""
+msgstr "परिपक्व 17+"
 
 #: mkt/constants/ratingsbodies.py:235
 msgid "Adults Only 18+"
-msgstr ""
+msgstr "केवल वयस्क 18+"
 
 #. L10n: `18+` is age eighteen and over.
 #. L10n: North and South American, but not Brazil.
 #: mkt/constants/ratingsbodies.py:249
 msgid "All Americas except Brazil"
-msgstr ""
+msgstr "ब्राजील को छोड़कर सभी अमेरिकी"
 
 #: mkt/constants/ratingsbodies.py:250
 msgid "Entertainment Software Rating Board"
-msgstr ""
+msgstr "मनोरंजन सॉफ्टवेयर मूल्यांकन परिषद्"
 
 #: mkt/constants/ratingsbodies.py:294
 msgid "Europe"
-msgstr ""
+msgstr "यूरोप"
 
 #: mkt/constants/ratingsbodies.py:295
 msgid "Pan European Game Information"
-msgstr ""
+msgstr "पैन युरोपियन खेल सूचना"
 
 #: mkt/constants/regions.py:61
 msgid "Rest of World"
-msgstr ""
+msgstr "बाकी की दुनिया"
 
 #: mkt/constants/regions.py:89
 msgid "Bonaire, Sint Eustatius and Saba"
-msgstr ""
+msgstr "बोनेयर, सिंट एऊस्टतीउस और सबा"
 
 #: mkt/constants/regions.py:100
 msgid "Bolivia, Plurinational State of"
-msgstr ""
+msgstr "बोलीविया, प्लूरीनेशनल का राज्य"
 
 #: mkt/constants/regions.py:115
 msgid "Congo, Democratic Republic of the"
-msgstr ""
+msgstr "कांगो लोकतांत्रिक गणराज्य"
 
 #: mkt/constants/regions.py:120
 msgid "Cabo Verde"
-msgstr ""
+msgstr "काबो वर्डे"
 
 #: mkt/constants/regions.py:153
 msgid "Guinea-Conakry"
-msgstr ""
+msgstr "गिनी-कोनाक्री"
 
 #: mkt/constants/regions.py:166
 msgid "Heard Island and McDonald Islands"
-msgstr ""
+msgstr "हर्ड द्वीप एवं मेकडोनाल्ड द्वीप"
 
 #: mkt/constants/regions.py:192
 msgid "Lao People's Democratic Republic"
-msgstr ""
+msgstr "लाओ पीपुल्स डेमोक्रेटिक रिपब्लिक"
 
 #: mkt/constants/regions.py:195
 msgid "Libya"
-msgstr ""
+msgstr "लीबिया"
 
 #: mkt/constants/regions.py:197
 msgid "Liechtenstein"
-msgstr ""
+msgstr "लीख़्टेनश्टाइन"
 
 #: mkt/constants/regions.py:204
 msgid "Saint Martin (French part)"
-msgstr ""
+msgstr "सेंट मार्टिन (फ्रेंच भाग)"
 
 #: mkt/constants/regions.py:212
 msgid "Macedonia, the former Yugoslav Republic of"
-msgstr ""
+msgstr "मैसेडोनिया, पूर्व यूगोस्लाव गणराज्य की"
 
 #: mkt/constants/regions.py:251
 msgid "Palestine, State of"
-msgstr ""
+msgstr "फिलिस्तीन, राज्य"
 
 #: mkt/constants/regions.py:256
 msgid "Russia"
-msgstr ""
+msgstr "रूस"
 
 #: mkt/constants/regions.py:260
 msgid "Senegal"
-msgstr ""
+msgstr "सेनेगल"
 
 #: mkt/constants/regions.py:263
 msgid "Saint Helena, Ascension and Tristan da Cunha"
-msgstr ""
+msgstr "सेंट हेलेना, एसेंशन एवं त्रिस्तान दा कून्हा"
 
 #: mkt/constants/regions.py:295
 msgid "Taiwan"
-msgstr ""
+msgstr "ताइवान"
 
 #: mkt/constants/regions.py:296
 msgid "Tanzania"
-msgstr ""
+msgstr "तंज़ानिया"
 
 #: mkt/constants/regions.py:303
 msgid "Holy See"
-msgstr ""
+msgstr "होली सी"
 
 #: mkt/constants/regions.py:305
 msgid "Venezuela"
-msgstr ""
+msgstr "वेनेजुएला"
 
 #: mkt/constants/reviewers.py:7 mkt/developers/templates/developers/validate_app.html:16 mkt/search/forms.py:29 mkt/submit/templates/submit/manifest.html:49
 msgid "Hosted"
-msgstr ""
+msgstr "मेजबानी"
 
 #: mkt/constants/reviewers.py:8 mkt/developers/templates/developers/validate_app.html:54 mkt/search/forms.py:30 mkt/submit/templates/submit/manifest.html:83
 msgid "Packaged"
-msgstr ""
+msgstr "पैकेज्ड"
 
 #: mkt/constants/submit.py:5
 msgid "Agreement"
-msgstr ""
+msgstr "समझौता"
 
 #: mkt/constants/submit.py:6 mkt/developers/templates/developers/apps/preload/submit.html:11 mkt/developers/templates/developers/apps/ratings/ratings_edit.html:121
 msgid "Submit"
-msgstr ""
+msgstr "जमा"
 
-#: mkt/constants/submit.py:7 mkt/reviewers/templates/reviewers/includes/details.html:5 mkt/reviewers/templates/reviewers/includes/mobile_details.html:39 mkt/webapps/models.py:1436
+#: mkt/constants/submit.py:7 mkt/reviewers/templates/reviewers/includes/details.html:5 mkt/reviewers/templates/reviewers/includes/mobile_details.html:39 mkt/webapps/models.py:1447
 msgid "Details"
-msgstr ""
+msgstr "विवरण    "
 
 #: mkt/constants/submit.py:8 mkt/submit/templates/submit/next_steps.html:3
 msgid "Next Steps"
-msgstr ""
+msgstr "अगले कदम"
 
 #: mkt/detail/templates/detail/helpers/device_list.html:10
 msgid "(Unsupported)"
-msgstr ""
+msgstr "(असमर्थित)"
 
 #: mkt/developers/api_payments.py:104
 msgid "Could not connect to payment server."
-msgstr ""
+msgstr "भुगतान सर्वर से जुड़ नहीं पाया."
 
 #: mkt/developers/api_payments.py:128
 msgid "Cannot delete shared account"
-msgstr ""
+msgstr "साझा खाता नहीं हटाया जा सकता"
 
 #: mkt/developers/cron.py:128
 msgid "Content rating changed to Adult."
-msgstr ""
+msgstr "अंतर्वस्तु मूल्यांकन वयस्क में परिवर्तित."
 
-#: mkt/developers/forms.py:65
+#: mkt/developers/forms.py:64
 msgid "You cannot select {region}."
-msgstr ""
+msgstr "आप चुन नहीं सकते {region}."
 
-#: mkt/developers/forms.py:123
+#: mkt/developers/forms.py:122
 msgid "All team members must have read and agreed to the developer agreement."
-msgstr ""
+msgstr "दल के समस्त सदस्यों का डेवलपर समझौते को पढ़ना एवं स्वीकृत करना अनिवार्य."
 
-#: mkt/developers/forms.py:154
+#: mkt/developers/forms.py:153
 msgid "Must have at least one owner."
-msgstr ""
+msgstr "न्यूनातिन्यून एक मालिक होना अनिवार्य."
 
-#: mkt/developers/forms.py:157
+#: mkt/developers/forms.py:156
 msgid "At least one team member must be listed."
-msgstr ""
+msgstr "न्यूनातिन्यून दल के एक सदस्य का सूचीबद्ध अनिवार्य."
 
-#: mkt/developers/forms.py:161
+#: mkt/developers/forms.py:160
 msgid "A team member can only be listed once."
-msgstr ""
+msgstr "एक टीम का सदस्य केवल एक ही बार सूचीबद्ध किया जा सकता है.                "
 
-#: mkt/developers/forms.py:188
+#: mkt/developers/forms.py:187
 msgid "Oops, looks like you already submitted that manifest for %s, which is currently public. <a href=\"%s\">Edit app</a>"
-msgstr ""
+msgstr "उफ़, ऐसा प्रतीत हो रहा है कि आप %s के लिए मेनीफिस्ट पहले ही जमा कर चुके हैं, जोकि वर्तमान में सार्वजनिक है. <a href=\"%s\">ऐप्प पुनः शुरू करें</a>"
 
-#: mkt/developers/forms.py:192
+#: mkt/developers/forms.py:191
 msgid "Oops, looks like you already submitted that manifest for %s, which is currently pending. <a href=\"%s\">Edit app</a>"
-msgstr "उफ, ऐसा प्रतीत हो रहा है कि आप %s के लिए मेनीफिस्ट पहले ही जमा कर चुके हैं, जोकि विचाराधीन है। <a href=\"%s\">ऐप्प संपादित करें</a>"
+msgstr "उफ, ऐसा प्रतीत हो रहा है कि आप %s के लिए मेनीफिस्ट पहले ही जमा कर चुके हैं, जोकि वर्तमान में सार्वजनिक है <a href=\"%s\">ऐप्प संपादित करें</a>"
 
-#: mkt/developers/forms.py:196
+#: mkt/developers/forms.py:195
 msgid "Oops, looks like you already submitted that manifest for %s, which is currently incomplete. <a href=\"%s\">Resume app</a>"
 msgstr "उफ़, ऐसा प्रतीत हो रहा है कि आप %s के लिए मेनीफिस्ट पहले ही जमा कर चुके हैं, जोकि अपूर्ण है। <a href=\"%s\">ऐप्प पुनः शुरू करें</a>"
 
-#: mkt/developers/forms.py:200
+#: mkt/developers/forms.py:199
 msgid "Oops, looks like you already submitted that manifest for %s, which is currently rejected. <a href=\"%s\">Edit app</a>"
 msgstr "उफ़, ऐसा प्रतीत हो रहा है कि आप %s के लिए मेनीफिस्ट पहले ही जमा कर चुके हैं, जोकि वर्तमान में अस्वीकृत है। <a href=\"%s\">ऐप्प संपादित करें</a>"
 
-#: mkt/developers/forms.py:204
+#: mkt/developers/forms.py:203
 msgid "Oops, looks like you already submitted that manifest for %s, which is currently banned on Marketplace. <a href=\"%s\">Edit app</a>"
 msgstr "उफ़, ऐसा प्रतीत हो रहा है कि आप %s के लिए मेनीफिस्ट पहले ही जमा कर चुके हैं, जोकि वर्तमान में बाज़ार में प्रतिबंधित है। <a href=\"%s\">ऐप्प संपादित करें</a>"
 
-#: mkt/developers/forms.py:208
+#: mkt/developers/forms.py:207
 msgid "Oops, looks like you already submitted that manifest for %s, which is currently disabled. <a href=\"%s\">Edit app</a>"
 msgstr "उफ़, ऐसा प्रतीत हो रहा है कि आप %s के लिए मेनीफिस्ट पहले ही जमा कर चुके हैं, जोकि वर्तमान में निर्योग्य है। <a href=\"%s\">ऐप्प संपादित करें</a>"
 
-#: mkt/developers/forms.py:223
+#: mkt/developers/forms.py:222
 msgid "An app already exists on this domain; only one app per domain is allowed."
 msgstr "एक ऐप्प पहले से ही इस डोमेन पर मौजूद है; केवल एक ऐप्प प्रति डोमेन की अनुमति है।"
 
-#: mkt/developers/forms.py:339 mkt/websites/forms.py:80
+#: mkt/developers/forms.py:337 mkt/websites/forms.py:80
 msgid "Invalid region(s) selected."
 msgstr "अमान्य क्षेत्र चयनित।"
 
-#: mkt/developers/forms.py:400 mkt/webapps/models.py:1345
+#: mkt/developers/forms.py:398 mkt/webapps/models.py:1356
 msgid "You must upload at least one screenshot or video."
 msgstr "आपको कम से कम एक स्क्रीनशॉट या विडियो अपलोड करना होगा।"
 
-#: mkt/developers/forms.py:441
+#: mkt/developers/forms.py:439
 msgid "Packaged app too large for submission. Packages must be smaller than %s."
-msgstr ""
+msgstr "प्रस्तुत करने के लिए पैकेज्ड एप्प बहुत बड़ी है. पैकेज %s की तुलना में कम होना चाहिए."
 
-#: mkt/developers/forms.py:456
+#: mkt/developers/forms.py:462
 msgid "Error extracting manifest from zip file."
-msgstr ""
+msgstr "ज़िप फ़ाइल से व्यक्त करने में त्रुटि."
 
-#: mkt/developers/forms.py:524
+#: mkt/developers/forms.py:532
 msgid "Hosted URL:"
-msgstr ""
+msgstr "मेजबानी यूआरएल:"
 
-#: mkt/developers/forms.py:525
+#: mkt/developers/forms.py:533
 msgid "A URL to where your app is hosted on the web, if it exists. This allows users to try out your app before installing it."
-msgstr ""
+msgstr "जिस यूआरएल के नाम पर वेब मैं एप्प स्थापित की गई है, यदि वह अस्तित्व मैं है. इससे उपभोगकर्ता अप्प को स्थापित करने से पहले ही उसका उपयोग कर पायेंगे."
 
-#: mkt/developers/forms.py:530
+#: mkt/developers/forms.py:538
 msgid "Provide a detailed description of your app"
 msgstr "अपने ऐप्प का विस्तृत विवरण प्रदान करेंं"
 
-#: mkt/developers/forms.py:531
+#: mkt/developers/forms.py:539
 msgid "This description will appear on the details page."
-msgstr ""
+msgstr "यह विवरण विवरण पृष्ठ पर दिखाई देगा."
 
-#: mkt/developers/forms.py:534 mkt/submit/forms.py:288
+#: mkt/developers/forms.py:542 mkt/submit/forms.py:288
 msgid "Search Keywords:"
-msgstr ""
+msgstr "संकेतशब्द खोजें:"
 
-#: mkt/developers/forms.py:536 mkt/developers/templates/developers/apps/edit/basic.html:143 mkt/submit/forms.py:290
+#: mkt/developers/forms.py:544 mkt/developers/templates/developers/apps/edit/basic.html:143 mkt/submit/forms.py:290
 msgid "The search keywords are used to return search results in the Firefox Marketplace. Be sure to include a keywords that accurately reflect your app."
-msgstr ""
+msgstr "खोज कीवर्ड फ़ायरफ़ॉक्स बाज़ार में खोज परिणामों को वापस लाने के लिए उपयोग किया जाता है. सही रूप में आपके एप्लिकेशन को प्रतिबिंबित करने वाले एक कीवर्ड को शामिल करना न भूलें."
 
-#: mkt/developers/forms.py:591 mkt/submit/forms.py:374
+#: mkt/developers/forms.py:599 mkt/submit/forms.py:374
 msgid "This slug is already in use. Please choose another."
-msgstr ""
+msgstr "यह स्लग पहले से ही उपयोग में है. कृपया दूसरा चुनें."
 
-#: mkt/developers/forms.py:594 mkt/submit/forms.py:378
+#: mkt/developers/forms.py:602 mkt/submit/forms.py:378
 msgid "The slug cannot be \"%s\". Please choose another."
-msgstr ""
+msgstr "यह स्लग \"% s \" नहीं हो सकता. कृपया दूसरा चुनें."
 
-#: mkt/developers/forms.py:622
+#: mkt/developers/forms.py:630
 msgid "Manifest URL changed from {before_url} to {after_url}"
-msgstr ""
+msgstr "मैनिफ़ेस्ट का यूआरएल {before_url} से {after_url} मैं परिवर्तित हो गया है"
 
-#: mkt/developers/forms.py:659
+#: mkt/developers/forms.py:667
 msgid "Please specify your app's Privacy Policy"
 msgstr "कृपया अपनी गोपनीयता नीति का वर्णन करें"
 
-#: mkt/developers/forms.py:680
+#: mkt/developers/forms.py:688
 msgid "Before changing your default locale you must have a name and description in that locale. You are missing %s."
-msgstr ""
+msgstr "अपनी स्थानीय भाषा को रूपान्तरित करने से पहले आपके पास सामान भाषा मैं नाम तथा विवरण होना अनिवार्य है. आप %s को चूक रहे हैं."
 
-#: mkt/developers/forms.py:739 mkt/submit/templates/submit/details.html:125
+#: mkt/developers/forms.py:747 mkt/submit/templates/submit/details.html:125
 msgid "You must provide either a website, an email, or both."
-msgstr ""
+msgstr "आप या तो वेबसाइट या ईमेल या दोनों उपलब्ध करायें."
 
-#: mkt/developers/forms.py:764
+#: mkt/developers/forms.py:772
 msgid "Your comments"
 msgstr "आपकी टिप्पणियाँ"
 
-#: mkt/developers/forms.py:791
+#: mkt/developers/forms.py:799
 msgid "<b>Published</b>: Visible to everyone in the Marketplace and included in search results and listing pages."
 msgstr "<b>प्रकाशित</b>: बाज़ार में सभी को दृश्य और खोज परीणामों तथा सूची पृष्ठों में शामिल"
 
-#: mkt/developers/forms.py:795
+#: mkt/developers/forms.py:803
 msgid "<b>Unlisted</b>: Visible to only people with the URL and does not appear in search results and listing pages."
-msgstr ""
+msgstr "<b>असूचीबद्ध</b>: केवल यूआरएल जानने वाले लोगो को ही दृश्य हो तथा खोज परिणामों तथा सूचीबद्ध पृष्ठों पर आकृत न हो."
 
-#: mkt/developers/forms.py:811
+#: mkt/developers/forms.py:819
 msgid "App Visibility:"
 msgstr "एप्प दृश्यता :"
 
-#: mkt/developers/forms.py:813
+#: mkt/developers/forms.py:821
 msgid "<b>Limit to my team</b>: Visible to only Team Members."
-msgstr ""
+msgstr "<b>मेरे समूह तक ही सीमित हो</b>: केवल समूह के सदस्यों को ही दृष्य हो."
 
-#: mkt/developers/forms.py:859
+#: mkt/developers/forms.py:867
 msgid "Choose the regions your app will be listed in:"
-msgstr ""
+msgstr "उन क्षेत्रों को चुनिए जिन पर आपकी एप्लीकेशन सूचीबद्ध होगी:"
 
-#: mkt/developers/forms.py:861 mkt/developers/forms.py:962
+#: mkt/developers/forms.py:869 mkt/developers/forms.py:970
 msgid "You must select at least one region."
-msgstr ""
+msgstr "आपका न्यूनातिन्यून एक क्षेत्र चुनना अनिवार्य."
 
-#: mkt/developers/forms.py:866
+#: mkt/developers/forms.py:874
 msgid "Enable new regions"
-msgstr ""
+msgstr "नए क्षेत्रों को सक्रिय करें"
 
-#: mkt/developers/forms.py:869
+#: mkt/developers/forms.py:877
 msgid "Make my app available in most regions"
-msgstr ""
+msgstr "अधिकांश क्षेत्रों में मेरे अनुप्रयोग उपलब्ध करायें"
 
-#: mkt/developers/forms.py:870
+#: mkt/developers/forms.py:878
 msgid "Choose where my app is made available"
-msgstr ""
+msgstr "चुनें कि कहाँ मेरा एप्प उपलब्ध कराया जाए"
 
-#: mkt/developers/forms.py:1023 mkt/developers/templates/developers/apps/edit/basic.html:189 mkt/lookup/templates/lookup/website_edit.html:76 mkt/lookup/templates/lookup/website_summary.html:44
-#: mkt/reviewers/templates/reviewers/includes/details.html:125 mkt/reviewers/templates/reviewers/includes/mobile_details.html:135 mkt/search/forms.py:97 mkt/websites/forms.py:23
+#: mkt/developers/forms.py:1031 mkt/developers/templates/developers/apps/edit/basic.html:189 mkt/lookup/templates/lookup/website_edit.html:76 mkt/lookup/templates/lookup/website_summary.html:44
+#: mkt/reviewers/templates/reviewers/includes/details.html:125 mkt/reviewers/templates/reviewers/includes/mobile_details.html:135 mkt/search/forms.py:101 mkt/websites/forms.py:23
 msgid "Categories"
-msgstr ""
+msgstr "श्रेणियाँ"
 
 #. L10n: {0} is the number of categories.
-#: mkt/developers/forms.py:1048 mkt/webapps/serializers.py:276 mkt/websites/forms.py:61
+#: mkt/developers/forms.py:1056 mkt/webapps/serializers.py:276 mkt/websites/forms.py:61
 msgid "You can have only {0} category."
 msgid_plural "You can have only {0} categories."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "आपके पास केवल {0}श्रेणी हो सकती हैं."
+msgstr[1] "आपके पास केवल {0}श्रेणियाँ हो सकती हैं."
 
-#: mkt/developers/forms.py:1062
+#: mkt/developers/forms.py:1070
 msgid "Agree"
-msgstr ""
+msgstr "सहमत"
 
-#: mkt/developers/forms.py:1079
+#: mkt/developers/forms.py:1087
 msgid "Please enter a valid email address."
 msgstr "कृपया वैध ईमेल पता दर्ज करें."
 
-#: mkt/developers/forms.py:1082
+#: mkt/developers/forms.py:1090
 msgid "Your email address"
 msgstr "आपका ईमेल पता"
 
-#: mkt/developers/forms.py:1085
+#: mkt/developers/forms.py:1093
 msgid "Text"
-msgstr ""
+msgstr "मूलपाठ"
 
-#: mkt/developers/forms.py:1089
+#: mkt/developers/forms.py:1097
 msgid "You must agree to the Privacy Policy."
-msgstr ""
+msgstr "आपका गोपनीयता नीति से सहमत होना अनिवार्य."
 
-#: mkt/developers/forms.py:1090 mkt/developers/forms_payments.py:397 mkt/developers/templates/developers/apps/edit/language.html:9
+#: mkt/developers/forms.py:1098 mkt/developers/forms_payments.py:397 mkt/developers/templates/developers/apps/edit/language.html:9
 msgid "Country"
 msgstr "देश"
 
-#: mkt/developers/forms.py:1124 mkt/developers/templates/developers/transactions.html:41 mkt/lookup/templates/lookup/transaction_summary.html:27 mkt/operators/templates/operators/preloads.html:14
+#: mkt/developers/forms.py:1132 mkt/developers/templates/developers/transactions.html:41 mkt/lookup/templates/lookup/transaction_summary.html:27 mkt/operators/templates/operators/preloads.html:14
 #: mkt/reviewers/templates/reviewers/apps_reviewing.html:21 mkt/reviewers/templates/reviewers/queue.html:31 mkt/reviewers/templates/reviewers/includes/additional_review_table.html:18
 #: mkt/reviewers/templates/reviewers/includes/additional_review_table.html:20 mkt/reviewers/templates/reviewers/includes/search_results.html:5
 msgid "App"
 msgstr "एप्प"
 
-#: mkt/developers/forms.py:1126
+#: mkt/developers/forms.py:1134
 msgid "Transaction Type"
-msgstr ""
+msgstr "लेन-देन का प्रकार"
 
-#: mkt/developers/forms.py:1129 mkt/developers/templates/developers/transactions.html:44 mkt/lookup/templates/lookup/transaction_summary.html:20
+#: mkt/developers/forms.py:1137 mkt/developers/templates/developers/transactions.html:44 mkt/lookup/templates/lookup/transaction_summary.html:20
 msgid "Transaction ID"
-msgstr ""
+msgstr "लेन-देन आईडी"
 
-#: mkt/developers/forms.py:1135
+#: mkt/developers/forms.py:1143
 msgid "From"
 msgstr "द्वारा"
 
-#: mkt/developers/forms.py:1138
+#: mkt/developers/forms.py:1146
 msgid "To"
 msgstr "को"
 
-#: mkt/developers/forms.py:1149
+#: mkt/developers/forms.py:1157
 msgid "Web site"
 msgstr "वेबसाइट"
 
-#: mkt/developers/forms.py:1150
+#: mkt/developers/forms.py:1158
 msgid "Command line"
 msgstr "कमाण्ड लाइन"
 
-#: mkt/developers/forms.py:1171
+#: mkt/developers/forms.py:1179
 msgid "Make this the Active version of my app as soon as it has been reviewed and approved."
-msgstr ""
+msgstr "इसे मेरी एप्लीकेशन का सक्रिय संस्करण बनायें जब यह पूर्ण रूप से समीक्षित तथा मंजूर कर दी गई हो ."
 
-#: mkt/developers/forms.py:1198
+#: mkt/developers/forms.py:1206
 msgid ""
 "Please consider my app as a candidate to be pre-loaded on a Firefox OS device. I agree to the terms and conditions outlined above. I understand that this document is not a commitment to pre-load my "
 "app."
-msgstr ""
+msgstr "कृपया मेरी एप्लीकेशन को एक उम्मीदवार ही मानें जो कि आपके फॉयरफॉक्स ओस उपकरण मैं पहले से लोड है. मैं ऊपर निर्देशित सभी नियम व शर्तों से सहमत हूँ. मैं समझता हूँ कि यह दस्तावेज़ एप्लीकेशन को पहले से लोड करने की प्रतिबद्धता नहीं है."
 
-#: mkt/developers/forms.py:1205
+#: mkt/developers/forms.py:1213
 msgid "Upload Your Test Plan (.pdf, .xls under 2.5MB)"
-msgstr ""
+msgstr "अपनी परीक्षण योजना अपलोड कीजिए(.pdf, .xls 2.5 MB से कम)"
 
-#: mkt/developers/forms.py:1221
+#: mkt/developers/forms.py:1229
 msgid "Test plan required."
-msgstr ""
+msgstr "इम्तहान योजना आवश्यक."
 
-#: mkt/developers/forms.py:1228
+#: mkt/developers/forms.py:1236
 msgid "File too large. Keep size under %s. Current size %s."
 msgstr "फाइल बहुत बड़ी है। आकार %s से नीचे रखें। मोजूदा आकार %s है।"
 
-#: mkt/developers/forms.py:1234
+#: mkt/developers/forms.py:1242
 msgid "Invalid file type {0}. Only {1} files are supported."
 msgstr "अमान्य फाइल प्रकार {0}। केवल {1} फाइलें समर्थित हैं।"
 
-#: mkt/developers/forms.py:1258
+#: mkt/developers/forms.py:1266
 msgid "Please enter a valid submission ID."
-msgstr ""
+msgstr "कृपया एक वैध निवेदन आईडी दर्ज कीजिए."
 
-#: mkt/developers/forms.py:1274
+#: mkt/developers/forms.py:1282
 msgid "This IARC certificate is already being used for another app. Please create a new IARC Ratings Certificate."
-msgstr ""
+msgstr "यह आईएआरसी प्रमाणपत्र पहले से ही किसी अन्य अनुप्रयोग के लिए इस्तेमाल किया जा चुका है. कृपया एक नया आईएआरसी रेटिंग प्रमाण पत्र बनाने की कृपा कीजिए."
 
-#: mkt/developers/forms.py:1309 mkt/developers/forms.py:1321
+#: mkt/developers/forms.py:1317 mkt/developers/forms.py:1329
 msgid "Invalid submission ID or security code."
-msgstr ""
+msgstr "जमा किया पहचान पत्र अथवा सुरक्षा कूट अमान्य."
 
 #: mkt/developers/forms_payments.py:57
 msgid "App Price"
-msgstr ""
+msgstr "एप्प मूल्य"
 
 #: mkt/developers/forms_payments.py:110
 msgid "Free (with in-app payments)"
-msgstr ""
+msgstr "नि:शुल्क (बस-एप्प भुगतान के साथ)"
 
 #: mkt/developers/forms_payments.py:122
 msgid "Promotional Pricing"
-msgstr ""
+msgstr "प्रोमोशनल मूल्य निर्धारण"
 
 #: mkt/developers/forms_payments.py:135
 msgid "Only supports carrier billing"
-msgstr ""
+msgstr "केवल वाहक बिलिंग का समर्थन करता है"
 
 #: mkt/developers/forms_payments.py:138
 msgid "Only supports credit-card billing"
-msgstr ""
+msgstr "केवल क्रेडिट कार्ड बिलिंग का समर्थन करता है"
 
 #: mkt/developers/forms_payments.py:142
 msgid "Supports all billing methods"
-msgstr ""
+msgstr "समस्त भुकतान तरीके समर्थित"
 
 #: mkt/developers/forms_payments.py:214
 msgid "If app is Free, in-app payments must be enabled"
-msgstr ""
+msgstr "यदि अप्प मुफ्त है, इन-एप्प भुगतान चालू होना जरूरी"
 
 #: mkt/developers/forms_payments.py:221
 msgid "Not a valid choice"
@@ -2479,11 +2448,11 @@ msgstr "मान्य चयन नहीं"
 
 #: mkt/developers/forms_payments.py:326 mkt/developers/templates/developers/payments/premium.html:301
 msgid "This is a paid upgrade of"
-msgstr ""
+msgstr "यह एक भुगतान उन्नयन है"
 
 #: mkt/developers/forms_payments.py:327
 msgid "Not an upgrade"
-msgstr ""
+msgstr "अपग्रेड नहीं है"
 
 #: mkt/developers/forms_payments.py:369
 msgid "Bank Account Holder Name"
@@ -2495,19 +2464,19 @@ msgstr "कम्पनी नाम"
 
 #: mkt/developers/forms_payments.py:373
 msgid "Vendor Name"
-msgstr ""
+msgstr "विक्रयी का नाम"
 
 #: mkt/developers/forms_payments.py:375
 msgid "Financial Email"
-msgstr ""
+msgstr "वित्तीय ईमेल"
 
 #: mkt/developers/forms_payments.py:378
 msgid "Administrative Email"
-msgstr ""
+msgstr "प्रशासनिक ईमेल"
 
 #: mkt/developers/forms_payments.py:381
 msgid "Support Email"
-msgstr ""
+msgstr "ईमेल समर्थक"
 
 #: mkt/developers/forms_payments.py:385
 msgid "Address"
@@ -2527,7 +2496,7 @@ msgstr "राज्य/प्रांत/क्षेत्र"
 
 #: mkt/developers/forms_payments.py:393
 msgid "Zip/Postal Code"
-msgstr ""
+msgstr "जिप/डाक कोड"
 
 #: mkt/developers/forms_payments.py:395
 msgid "Phone"
@@ -2535,7 +2504,7 @@ msgstr "दूरभाष"
 
 #: mkt/developers/forms_payments.py:400
 msgid "I prefer to be paid in"
-msgstr ""
+msgstr "मैं भुगतान किया जाना पसंद करता हूँ "
 
 #: mkt/developers/forms_payments.py:403
 msgid "VAT Number"
@@ -2548,19 +2517,19 @@ msgstr "बैंक खाता संख्या"
 #. l10n: SWIFT is http://bit.ly/15e7RJx and might not need translating.
 #: mkt/developers/forms_payments.py:409
 msgid "SWIFT code"
-msgstr ""
+msgstr "स्विफ्ट कोड"
 
 #: mkt/developers/forms_payments.py:411
 msgid "Bank Name"
-msgstr ""
+msgstr "बैंक का नाम"
 
 #: mkt/developers/forms_payments.py:413
 msgid "Bank Address"
-msgstr ""
+msgstr "बैंक का पता"
 
 #: mkt/developers/forms_payments.py:415
 msgid "Bank Address 2"
-msgstr ""
+msgstr "बैंक का पता 2"
 
 #: mkt/developers/forms_payments.py:417
 msgid "Bank City/Municipality"
@@ -2572,7 +2541,7 @@ msgstr "बैंक राज्य/प्रांत/क्षेत्र"
 
 #: mkt/developers/forms_payments.py:422
 msgid "Bank Zip/Postal Code"
-msgstr ""
+msgstr "बैंक ज़िप/डाक कोड"
 
 #: mkt/developers/forms_payments.py:424
 msgid "Bank Country"
@@ -2599,138 +2568,138 @@ msgid "Account name"
 msgstr "खाता नाम"
 
 #: mkt/developers/forms_payments.py:620 mkt/developers/templates/developers/apps/edit/basic.html:21 mkt/developers/templates/developers/payments/in-app-products.html:49
-#: mkt/lookup/templates/lookup/website_edit.html:20 mkt/reviewers/templates/reviewers/leaderboard.html:24 mkt/search/forms.py:21 mkt/submit/templates/submit/details.html:57
-#: mkt/webapps/templates/webapps/impala/listing/sorter.html:5 mkt/websites/forms.py:32
+#: mkt/lookup/templates/lookup/group_summary.html:20 mkt/lookup/templates/lookup/website_edit.html:20 mkt/reviewers/templates/reviewers/leaderboard.html:24 mkt/search/forms.py:21
+#: mkt/submit/templates/submit/details.html:57 mkt/webapps/templates/webapps/impala/listing/sorter.html:5 mkt/websites/forms.py:32
 msgid "Name"
 msgstr "नाम"
 
 #: mkt/developers/forms_payments.py:621 mkt/developers/templates/developers/apps/edit/support.html:21 mkt/ecosystem/templates/ecosystem/partners.html:126
 #: mkt/ecosystem/templates/ecosystem/partners.html:127 mkt/lookup/templates/lookup/user_summary.html:19
 msgid "Email"
-msgstr ""
+msgstr "ईमेल"
 
 #: mkt/developers/forms_payments.py:642
 msgid "No payment account set up for that app"
-msgstr ""
+msgstr "इस एप्प के लिए कोई भुकतान खाता स्थापित नहीं है"
 
 #: mkt/developers/helpers.py:31 mkt/developers/helpers.py:50
 msgid "Developers"
-msgstr ""
+msgstr "डेवलपर्स"
 
 #: mkt/developers/helpers.py:51 mkt/site/context_processors.py:66 templates/base.html:65
 msgid "My Submissions"
-msgstr ""
+msgstr "मेरे द्वारा जमा"
 
 #. L10n: {0} is the name of the account.
-#: mkt/developers/models.py:138
+#: mkt/developers/models.py:135
 msgid "Donate to {0}"
-msgstr ""
+msgstr "दान करें {0}"
 
-#: mkt/developers/models.py:488
+#: mkt/developers/models.py:493
 msgid "Review"
-msgstr ""
+msgstr "निरीक्षण"
 
-#: mkt/developers/models.py:491 mkt/developers/templates/developers/apps/version_edit.html:4
+#: mkt/developers/models.py:496 mkt/developers/templates/developers/apps/version_edit.html:4
 msgid "Version {0}"
-msgstr ""
+msgstr "संस्करण {0}"
 
 #: mkt/developers/providers.py:284
 msgid "Reference Implementation"
-msgstr ""
+msgstr "संदर्भ कार्यान्वित"
 
-#: mkt/developers/tasks.py:468
+#: mkt/developers/tasks.py:471
 msgid "No manifest was found at that URL. Check the address and try again."
-msgstr ""
+msgstr "इस यूआरएल से कुछ प्रदर्शित नहीं हुआ. कृपया यूआरएल को जाँचे व फिर से प्रयास करें."
 
-#: mkt/developers/tasks.py:474
+#: mkt/developers/tasks.py:477
 msgid "Manifests must be served with the HTTP header \"Content-Type: application/x-web-app-manifest+json\". See %s for more information."
 msgstr ""
 
-#: mkt/developers/tasks.py:483
+#: mkt/developers/tasks.py:486
 msgid "Your manifest must be less than %s bytes."
-msgstr ""
+msgstr "आपकी सूची %s बाइट से कम होनी चाहिए."
 
-#: mkt/developers/tasks.py:491
+#: mkt/developers/tasks.py:494
 msgid "Your manifest file was not encoded as valid UTF-8."
-msgstr ""
+msgstr "आपकी घोषणा फ़ाइल वैध UTF-8 के रूप में एन्कोड नहीं की गई थी."
 
-#: mkt/developers/tasks.py:502
+#: mkt/developers/tasks.py:505
 msgid "The manifest's encoding does not match the charset provided in the HTTP Content-Type."
 msgstr ""
 
-#: mkt/developers/tasks.py:533 mkt/developers/tasks.py:539 mkt/reviewers/forms.py:42 mkt/reviewers/forms.py:66
+#: mkt/developers/tasks.py:536 mkt/developers/tasks.py:542 mkt/reviewers/forms.py:42 mkt/reviewers/forms.py:66
 msgid "and"
-msgstr ""
+msgstr "एवं"
 
-#: mkt/developers/tasks.py:553
+#: mkt/developers/tasks.py:556
 msgid "{region} region added to the Firefox Marketplace"
-msgstr ""
+msgstr "{region} क्षेत्र फ़ायरफ़ॉक्स बाज़ार में जोड़ दिया गया है"
 
-#: mkt/developers/tasks.py:557
+#: mkt/developers/tasks.py:560
 msgid "New regions added to the Firefox Marketplace"
-msgstr ""
+msgstr "नए क्षेत्रों को फ़ायरफ़ॉक्स बाज़ार में जोड़ दिया गया है"
 
 #: mkt/developers/utils.py:60
 msgid "Video support not enabled."
-msgstr ""
+msgstr "वीडियो का समर्थन सक्षम नहीं किया गया है"
 
 #: mkt/developers/utils.py:73
 msgid "Icons must be either PNG or JPG."
-msgstr ""
+msgstr "आइकॉन या तो पीएनजी या जेपीजी होने चाहिए ."
 
 #: mkt/developers/utils.py:75
 msgid "Images must be either PNG or JPG."
-msgstr ""
+msgstr "आइकॉन या तो पीएनजी या जेपीजी होने चाहिए ."
 
 #: mkt/developers/utils.py:80
 msgid "Icons cannot be animated."
-msgstr ""
+msgstr "प्रतीकों को एनिमेट नहीं किया जा सकता."
 
 #: mkt/developers/utils.py:82
 msgid "Images cannot be animated."
-msgstr ""
+msgstr "चित्रों को एनिमेट नहीं किया जा सकता."
 
 #: mkt/developers/utils.py:92
 msgid "Please use files smaller than %s."
-msgstr ""
+msgstr "कृपया %s से छोटी फाइल्स का उपयोग करें."
 
 #: mkt/developers/utils.py:103
 msgid "Icon could not be opened."
-msgstr ""
+msgstr "आइकन खुल नहीं सका."
 
 #: mkt/developers/utils.py:105
 msgid "Preview could not be opened."
-msgstr ""
+msgstr "पूर्वावलोकन नहीं हो सका."
 
 #: mkt/developers/utils.py:107
 msgid "Promo image could not be opened."
-msgstr ""
+msgstr "प्रोमो छवि को खोला नहीं जा सका."
 
 #: mkt/developers/utils.py:114
 msgid "Icons must be at least 128px by 128px."
-msgstr ""
+msgstr "प्रतीक कम से कम 128px से 128px होने चाहिए."
 
 #: mkt/developers/utils.py:117
 msgid "Icons must be square."
-msgstr ""
+msgstr "प्रतीक वर्ग के आकर मैं होने चाहिए."
 
 #. L10n: {0} and {1} are the height/width of the preview
 #. in px.
 #: mkt/developers/utils.py:127
 msgid "App previews must be at least {0}px by {1}px or {1}px by {0}px."
-msgstr ""
+msgstr "एप्लीकेशन का पूर्वावलोकन आकार कम से कम {0}px से {1}px या {1}px से {0}px होना चाहिए."
 
 #: mkt/developers/views.py:153
 msgid "Paid apps cannot be deleted. Disable this app instead."
-msgstr ""
+msgstr "भुकतान वाली ऍप्लिकेशन्स को नहीं हटाया जा सकता. एप्लीकेशन को हटाने के बजाय निष्क्रिय करें."
 
 #: mkt/developers/views.py:163
 msgid "App deleted."
-msgstr ""
+msgstr "एप्लीकेशन हटा दी गई है."
 
 #: mkt/developers/views.py:168
 msgid "Password was incorrect. App was not deleted."
-msgstr ""
+msgstr " पासवर्ड अशुद्ध था. एप्लीकेशन नहीं हट सकी."
 
 #: mkt/developers/views.py:212
 msgid "App successfully resubmitted."
@@ -2740,7 +2709,7 @@ msgstr ""
 msgid "New version successfully added."
 msgstr ""
 
-#: mkt/developers/views.py:309 mkt/developers/views.py:571 mkt/developers/views_payments.py:113 mkt/developers/views_payments.py:449 mkt/reviewers/views.py:698
+#: mkt/developers/views.py:309 mkt/developers/views.py:571 mkt/developers/views_payments.py:113 mkt/developers/views_payments.py:449 mkt/reviewers/views.py:711
 msgid "Changes successfully saved."
 msgstr ""
 
@@ -2750,31 +2719,31 @@ msgstr ""
 
 #: mkt/developers/views.py:318
 msgid "Content ratings successfully saved."
-msgstr ""
+msgstr "सामग्री की रेटिंग सफलतापूर्वक संचित कर ली गई है."
 
 #: mkt/developers/views.py:442
 msgid "Application for preload successfully submitted."
-msgstr ""
+msgstr "प्रीलोड के लिए आवेदन सफलतापूर्वक पेश किया."
 
 #: mkt/developers/views.py:445
 msgid "There was an error with the form."
-msgstr ""
+msgstr "वहाँ प्रपत्र के साथ एक त्रुटि हुई."
 
 #: mkt/developers/views.py:475
 msgid "Version successfully edited."
-msgstr ""
+msgstr "संस्करण सफलतापूर्वक संशोधित."
 
 #: mkt/developers/views.py:510
 msgid "Version successfully made active."
-msgstr ""
+msgstr "संस्करण सफलतापूर्वक सक्रिय हुआ."
 
 #: mkt/developers/views.py:524
 msgid "Version \"{0}\" deleted."
-msgstr ""
+msgstr "संस्करण \"{0}\" नष्ट."
 
 #: mkt/developers/views.py:659
 msgid "There was an error with the submission."
-msgstr ""
+msgstr "पेश करने के साथ कोई त्रुटि थी."
 
 #: mkt/developers/views.py:701
 msgid "An error occurred validating the manifest."
@@ -2786,39 +2755,39 @@ msgstr ""
 
 #: mkt/developers/views.py:1006
 msgid "Terms of service accepted."
-msgstr ""
+msgstr "सेवा की शर्तें स्वीकृत."
 
 #: mkt/developers/views.py:1018
 msgid "Users with the admin role cannot use the API."
-msgstr ""
+msgstr "व्यवस्थापक भूमिका रखने वाले उपयोगकर्ता एपीआई का उपयोग नहीं कर सकते हैं."
 
 #: mkt/developers/views.py:1027
 msgid "No such API key."
-msgstr ""
+msgstr "ऐसी कोई एपीआई कुंजी नहीं."
 
 #: mkt/developers/views.py:1033
 msgid "New API key generated."
-msgstr ""
+msgstr "नयी एपीआई कुंजी उत्पादित."
 
 #: mkt/developers/views.py:1051
 msgid "Created blocklisted version."
-msgstr ""
+msgstr "अवरोधित सूची का संस्करण तैयार है."
 
 #: mkt/developers/views.py:1053
 msgid "App already blocklisted."
-msgstr ""
+msgstr "एप्लीकेशन पहले से ही अवरोधित सूची मैं है."
 
 #: mkt/developers/views_payments.py:88 mkt/developers/views_payments.py:106
 msgid "We encountered a problem connecting to the payment server."
-msgstr ""
+msgstr "हमें भुगतान सर्वर से जुड़ने में समस्या का सामना करना पड़ा."
 
 #: mkt/developers/views_payments.py:175 mkt/files/forms.py:28
 msgid "All"
-msgstr ""
+msgstr "समस्त"
 
 #: mkt/developers/views_payments.py:176
 msgid "Credit card"
-msgstr ""
+msgstr "क्रेडिट कार्ड"
 
 #: mkt/developers/views_payments.py:177
 msgid "Carrier"
@@ -2920,7 +2889,7 @@ msgid "You must set up <a href=\"%(next_url)s\">%(next_step_name)s</a>."
 msgstr ""
 
 #: mkt/developers/templates/developers/login.html:3 mkt/developers/templates/developers/skeleton_impala.html:13 mkt/ecosystem/templates/ecosystem/landing.html:171
-#: mkt/ecosystem/templates/ecosystem/partners.html:12 mkt/ecosystem/templates/ecosystem/partners.html:81 mkt/purchase/templates/purchase/receipt.html:59 mkt/site/helpers.py:305
+#: mkt/ecosystem/templates/ecosystem/partners.html:12 mkt/ecosystem/templates/ecosystem/partners.html:81 mkt/purchase/templates/purchase/receipt.html:59 mkt/site/helpers.py:302
 #: mkt/zadmin/templates/admin/base.html:19 templates/base.html:13
 msgid "Firefox Marketplace"
 msgstr ""
@@ -2946,7 +2915,7 @@ msgid "Update Message of the Day"
 msgstr ""
 
 #: mkt/developers/templates/developers/motd.html:14 mkt/developers/templates/developers/payments/in-app-product-row.html:32 mkt/reviewers/templates/reviewers/motd.html:15
-#: mkt/reviewers/templates/reviewers/review.html:211
+#: mkt/reviewers/templates/reviewers/review.html:218
 msgid "Save"
 msgstr ""
 
@@ -3160,7 +3129,7 @@ msgid "Edit Listing"
 msgstr ""
 
 #: mkt/developers/templates/developers/apps/edit.html:13 mkt/developers/templates/developers/includes/macros.html:17 mkt/developers/templates/developers/payments/includes/regions_toggle.html:7
-#: mkt/lookup/templates/lookup/app_summary.html:32 mkt/lookup/templates/lookup/user_summary.html:75 mkt/reviewers/templates/reviewers/includes/queue_search_mobile.html:46
+#: mkt/lookup/templates/lookup/app_summary.html:32 mkt/lookup/templates/lookup/user_summary.html:96 mkt/reviewers/templates/reviewers/includes/queue_search_mobile.html:46
 #: mkt/translations/templates/translations/all-locales.html:6
 msgid "None"
 msgstr ""
@@ -3224,9 +3193,9 @@ msgstr ""
 
 #: mkt/developers/templates/developers/apps/status.html:7 mkt/developers/templates/developers/apps/status.html:202 mkt/developers/templates/developers/apps/listing/item_actions_app.html:60
 #: mkt/developers/templates/developers/apps/preload/home.html:3 mkt/developers/templates/developers/apps/preload/submit.html:3 mkt/developers/templates/developers/includes/addons_edit_nav.html:8
-#: mkt/developers/templates/developers/payments/in-app-products.html:52 mkt/lookup/forms.py:70 mkt/lookup/forms.py:75 mkt/lookup/templates/lookup/app_summary.html:61
-#: mkt/lookup/templates/lookup/app_summary.html:156 mkt/lookup/templates/lookup/website_edit.html:97 mkt/lookup/templates/lookup/website_summary.html:52 mkt/reviewers/forms.py:182
-#: mkt/reviewers/forms.py:231 mkt/reviewers/templates/reviewers/review.html:29 mkt/reviewers/templates/reviewers/includes/details.html:21
+#: mkt/developers/templates/developers/payments/in-app-products.html:52 mkt/lookup/forms.py:71 mkt/lookup/forms.py:76 mkt/lookup/templates/lookup/app_summary.html:61
+#: mkt/lookup/templates/lookup/app_summary.html:156 mkt/lookup/templates/lookup/website_edit.html:97 mkt/lookup/templates/lookup/website_summary.html:52 mkt/reviewers/forms.py:186
+#: mkt/reviewers/forms.py:235 mkt/reviewers/templates/reviewers/review.html:29 mkt/reviewers/templates/reviewers/includes/details.html:21
 #: mkt/reviewers/templates/reviewers/includes/search_results.html:8
 msgid "Status"
 msgstr ""
@@ -3522,7 +3491,7 @@ msgstr ""
 #: mkt/developers/templates/developers/apps/listing/delete_form.html:27 mkt/developers/templates/developers/payments/includes/accept_terms.html:12
 #: mkt/developers/templates/developers/payments/includes/account_list.html:68 mkt/developers/templates/developers/payments/includes/add_payment_account_bango.html:142
 #: mkt/developers/templates/developers/payments/includes/add_payment_account_reference.html:29 mkt/developers/templates/developers/payments/includes/edit_payment_account_bango.html:127
-#: mkt/developers/templates/developers/payments/includes/edit_payment_account_reference.html:30 mkt/lookup/templates/lookup/user_summary.html:115 mkt/lookup/templates/lookup/user_summary.html:118
+#: mkt/developers/templates/developers/payments/includes/edit_payment_account_reference.html:30 mkt/lookup/templates/lookup/user_summary.html:136 mkt/lookup/templates/lookup/user_summary.html:139
 #: mkt/lookup/templates/lookup/website_edit.html:114 mkt/reviewers/templates/reviewers/includes/macros.html:31 mkt/translations/templates/translations/trans-menu.html:50
 #: mkt/translations/templates/translations/trans-menu.html:62
 msgid "Cancel"
@@ -3694,7 +3663,7 @@ msgid "View API documentation"
 msgstr ""
 
 #: mkt/developers/templates/developers/apps/edit/basic.html:77 mkt/reviewers/templates/reviewers/includes/details.html:26 mkt/reviewers/templates/reviewers/includes/mobile_details.html:53
-#: mkt/search/forms.py:151
+#: mkt/search/forms.py:155
 msgid "Manifest URL"
 msgstr ""
 
@@ -4064,7 +4033,7 @@ msgstr ""
 #: mkt/developers/templates/developers/apps/listing/item_actions_app.html:68 mkt/developers/templates/developers/apps/ratings/ratings_edit.html:4
 #: mkt/developers/templates/developers/apps/ratings/ratings_edit.html:11 mkt/developers/templates/developers/apps/ratings/ratings_edit.html:15
 #: mkt/developers/templates/developers/apps/ratings/ratings_summary.html:3 mkt/developers/templates/developers/apps/ratings/ratings_summary.html:8
-#: mkt/developers/templates/developers/apps/ratings/ratings_summary.html:20 mkt/developers/templates/developers/includes/addons_edit_nav.html:12 mkt/webapps/models.py:1443
+#: mkt/developers/templates/developers/apps/ratings/ratings_summary.html:20 mkt/developers/templates/developers/includes/addons_edit_nav.html:12 mkt/webapps/models.py:1454
 msgid "Content Ratings"
 msgstr ""
 
@@ -4573,81 +4542,82 @@ msgstr ""
 
 #: mkt/developers/templates/developers/payments/includes/add_payment_account_bango.html:5
 msgid "Add Bango Account"
-msgstr ""
+msgstr "बैंगो खाता जोड़ें"
 
 #: mkt/developers/templates/developers/payments/includes/add_payment_account_bango.html:8 mkt/developers/templates/developers/payments/includes/edit_payment_account_bango.html:8
+#, fuzzy
 msgid "Please see the <a target=\"_blank\" href=\"%(url)s\">documentation on Payment Accounts</a>."
-msgstr ""
+msgstr "कृपया देखें <a target=\"_blank\" href=\"%(url)s\">भुगतान खातों का प्रलेखन</a>."
 
 #: mkt/developers/templates/developers/payments/includes/add_payment_account_bango.html:25
 msgid "Usually 9, 10 or 11 digits. Example: 0114584906."
-msgstr ""
+msgstr "सामान्यतः 9, 10 अथवा 11 अंक. उदाहरण: 0114584906."
 
 #: mkt/developers/templates/developers/payments/includes/add_payment_account_bango.html:32
 msgid "Either 8 or 11 characters. Example: WFBIUS6WPDX."
-msgstr ""
+msgstr "या तो 8 अथवा 11 अक्षर. उदाहरण: WFBIUS6WPDX."
 
 #: mkt/developers/templates/developers/payments/includes/add_payment_account_bango.html:42 mkt/developers/templates/developers/payments/includes/edit_payment_account_bango.html:36
 msgid "Optional"
-msgstr ""
+msgstr "उदाहरण"
 
 #: mkt/developers/templates/developers/payments/includes/add_payment_account_bango.html:109
 msgid "Name of registered company or individual."
-msgstr ""
+msgstr "व्यक्तिगत अथवा पंजीकृत कंपनी का नाम."
 
 #: mkt/developers/templates/developers/payments/includes/add_payment_account_bango.html:134
 msgid "Name of account on the Marketplace (not sent to Bango)."
-msgstr ""
+msgstr "मार्केटप्लेस पर खाते का नाम (बैंगो को नहीं भेजा)."
 
 #: mkt/developers/templates/developers/payments/includes/add_payment_account_bango.html:139 mkt/developers/templates/developers/payments/includes/add_payment_account_reference.html:26
 msgid "Register Payment Account"
-msgstr ""
+msgstr "भुगतान खाता पंजीकृत करें"
 
 #: mkt/developers/templates/developers/payments/includes/add_payment_account_bango.html:150 mkt/developers/templates/developers/payments/includes/add_payment_account_reference.html:37
 #: mkt/developers/templates/developers/payments/includes/edit_payment_account_bango.html:135 mkt/developers/templates/developers/payments/includes/edit_payment_account_reference.html:38
 msgid "Processing Request..."
-msgstr ""
+msgstr "याचिका प्रक्रमण..."
 
 #: mkt/developers/templates/developers/payments/includes/add_payment_account_bango.html:152 mkt/developers/templates/developers/payments/includes/add_payment_account_reference.html:38
 #: mkt/developers/templates/developers/payments/includes/edit_payment_account_bango.html:137 mkt/developers/templates/developers/payments/includes/edit_payment_account_reference.html:39
 msgid "Please wait while we contact the payment server."
-msgstr ""
+msgstr "कृपया प्रतीक्षा करें जब तक हम भुगतान सर्वर से संपर्क कर रहे हैं."
 
 #: mkt/developers/templates/developers/payments/includes/add_payment_account_reference.html:5
 msgid "Add Reference Account"
-msgstr ""
+msgstr "अनुमोदक खाता जोड़ें"
 
 #: mkt/developers/templates/developers/payments/includes/edit_payment_account_bango.html:5
 msgid "Modify Bango Account"
-msgstr ""
+msgstr "बैंगो खाता रूपांतर करें"
 
 #: mkt/developers/templates/developers/payments/includes/edit_payment_account_bango.html:119
 msgid "A name to refer to the account on the Marketplace, not sent to Bango."
-msgstr ""
+msgstr "मार्केटप्लेस पर खाते को उद्घृत करने के लिए एक नाम, बैंगो को नहीं भेजा हुआ."
 
 #: mkt/developers/templates/developers/payments/includes/edit_payment_account_bango.html:124 mkt/developers/templates/developers/payments/includes/edit_payment_account_reference.html:27
 msgid "Update Account"
-msgstr ""
+msgstr "खाता नवीनीकरण"
 
 #: mkt/developers/templates/developers/payments/includes/edit_payment_account_reference.html:5
 msgid "Modify Reference Account"
-msgstr ""
+msgstr "अनुमोदक खाता रूपांतर करें"
 
 #: mkt/developers/templates/developers/payments/includes/region_form.html:3
 msgid "Regions that require extra consideration:"
-msgstr ""
+msgstr "क्षेत्र जिन्हें जरूरी है अतिरिक्त मान:"
 
 #: mkt/developers/templates/developers/payments/includes/region_form.html:22
 msgid "You must <a href=\"{status_page}\">request a review</a> to have your app shown on low-memory devices."
-msgstr ""
+msgstr "आपको आवश्यक है <a href=\"{status_page}\">एक निरीक्षण अनुरोध</a> अपनी एप्प कम मेमोरी वाले यंत्रों पर दिखाई देने के लिए."
 
 #: mkt/developers/templates/developers/payments/includes/region_form_list.html:18
 msgid "low-memory devices"
-msgstr ""
+msgstr "कम मेमोरी वाले यंत्र"
 
 #: mkt/developers/templates/developers/payments/includes/regions_disabled.html:3
 msgid "Learn why some regions are restricted."
-msgstr ""
+msgstr "जानें क्यों कुछ क्षेत्र निषिद्ध हैं."
 
 #: mkt/developers/templates/developers/payments/includes/regions_inappropriate.html:2
 msgid "Your app will no longer be listed in certain regions because those regions do not support payments. We have transferred your region choices. Please review the changes before saving."
@@ -4715,39 +4685,40 @@ msgstr ""
 
 #: mkt/ecosystem/templates/ecosystem/base.html:54 mkt/ecosystem/templates/ecosystem/landing.html:57 mkt/ecosystem/templates/ecosystem/macros.html:175
 msgid "Deploying Your App"
-msgstr ""
+msgstr "आपकी एप्प का प्रस्तरण"
 
 #: mkt/ecosystem/templates/ecosystem/base.html:58 mkt/ecosystem/templates/ecosystem/landing.html:59 mkt/ecosystem/templates/ecosystem/macros.html:180
 msgid "Hosted Apps"
-msgstr ""
+msgstr "परिचारक एप्प"
 
 #: mkt/ecosystem/templates/ecosystem/base.html:62 mkt/ecosystem/templates/ecosystem/landing.html:61 mkt/ecosystem/templates/ecosystem/macros.html:184
 msgid "Packaged Apps"
-msgstr ""
+msgstr "लपेटी हुई एप्प्स"
 
 #: mkt/ecosystem/templates/ecosystem/base.html:66 mkt/ecosystem/templates/ecosystem/macros.html:197
 msgid "Badges, Banners, and Icons"
-msgstr ""
+msgstr "बिल्ले, बैनर, एवं प्रतिरूप"
 
 #: mkt/ecosystem/templates/ecosystem/landing.html:11
 msgid "Develop HTML5 Web Apps for an open marketplace."
-msgstr ""
+msgstr "बनायें HTML5 वेब एप्प्स ओपन मार्केटप्लेस हेतु."
 
 #: mkt/ecosystem/templates/ecosystem/landing.html:16
+#, fuzzy
 msgid "Learn how to design apps that provide a user experience optimized for Firefox OS &amp; Mobile"
-msgstr ""
+msgstr "सीखें ऐसी अप्प्स का परीरूपण जो प्रदान करती हैं उपयोगकर्ता अनुभव फ़ायरफ़ॉक्स ओएस के उपयुक्त &amp; मोबाइल"
 
 #: mkt/ecosystem/templates/ecosystem/landing.html:33
 msgid "All the tools, docs and references you'll need for development and testing of your app"
-msgstr ""
+msgstr "सारे उपकरण, दस्तावेज एवं अनुमोदक जिनकी आपको आवश्यकता होगी अपनी एप्प के आविष्कार एवं परीक्षण के लिए"
 
 #: mkt/ecosystem/templates/ecosystem/landing.html:50
 msgid "Find out how to distribute your apps on an open marketplace that puts users and developers first"
-msgstr ""
+msgstr "जानें कैसे अपनी एप्प्स का वितरण करते हैं एक ओपन मार्केटप्लेस पर जो की रखता है उपयोगकर्ता एवं डेवलपर्स को प्रथम"
 
 #: mkt/ecosystem/templates/ecosystem/landing.html:74
 msgid "Do you have an app ready for liftoff?"
-msgstr ""
+msgstr "क्या आपके पास तैयार है एक एप्प लिफ्टऑफ हेतु?"
 
 #: mkt/ecosystem/templates/ecosystem/landing.html:76
 msgid "Submit your app to the Marketplace"
@@ -4759,7 +4730,7 @@ msgstr ""
 
 #: mkt/ecosystem/templates/ecosystem/landing.html:117
 msgid "Look who's already here"
-msgstr ""
+msgstr "देखें कौन पहले से यहाँ है"
 
 #: mkt/ecosystem/templates/ecosystem/landing.html:120
 msgid "Are you a Web Company, Third-Party Service, or OEM looking to partner with Mozilla? <a href=\"%(partner_url)s\">Check out our Partners page for more info.</a>"
@@ -4839,39 +4810,39 @@ msgstr ""
 
 #: mkt/ecosystem/templates/ecosystem/macros.html:33
 msgid "Intro to Open Web Apps"
-msgstr ""
+msgstr "ओपन वेब एप्प्स का परिचय"
 
 #: mkt/ecosystem/templates/ecosystem/macros.html:37
 msgid "Intro to Firefox OS"
-msgstr ""
+msgstr "फ़ायरफ़ॉक्स ओएस का परिचय"
 
 #: mkt/ecosystem/templates/ecosystem/macros.html:57
 msgid "Chrono"
-msgstr ""
+msgstr "क्रोनो"
 
 #: mkt/ecosystem/templates/ecosystem/macros.html:65
 msgid "Face Value"
-msgstr ""
+msgstr "प्रत्यक्ष मूल्य"
 
 #: mkt/ecosystem/templates/ecosystem/macros.html:73
 msgid "Podcasts"
-msgstr ""
+msgstr "पोदकास्ट्स"
 
 #: mkt/ecosystem/templates/ecosystem/macros.html:81
 msgid "Roller"
-msgstr ""
+msgstr "रोलर"
 
 #: mkt/ecosystem/templates/ecosystem/macros.html:89
 msgid "Webfighter"
-msgstr ""
+msgstr "वेबफाइटर"
 
 #: mkt/ecosystem/templates/ecosystem/macros.html:97
 msgid "General Notes"
-msgstr ""
+msgstr "साधारण पत्री"
 
 #: mkt/ecosystem/templates/ecosystem/macros.html:109
 msgid "Intro to Manifests"
-msgstr ""
+msgstr "मैनीफेस्ट्स का परिचय"
 
 #: mkt/ecosystem/templates/ecosystem/macros.html:113
 msgid "For Current Web Developers"
@@ -4883,64 +4854,64 @@ msgstr "मौजूदा मोबाइल डेवलेपरों के
 
 #: mkt/ecosystem/templates/ecosystem/macros.html:121
 msgid "Using Apps Offline"
-msgstr ""
+msgstr "एप्प्स का ऑफलाइन प्रयोग"
 
 #: mkt/ecosystem/templates/ecosystem/macros.html:125
 msgid "Developing Game Apps"
 msgstr "खेल एप्पस् बनाना"
 
-#: mkt/ecosystem/templates/ecosystem/macros.html:129 mkt/lookup/templates/lookup/app_summary.html:119 mkt/lookup/templates/lookup/user_summary.html:35 mkt/lookup/templates/lookup/user_summary.html:39
-#: mkt/reviewers/templates/reviewers/queue.html:35 mkt/reviewers/templates/reviewers/includes/additional_review_table.html:26 mkt/webapps/models.py:1449
+#: mkt/ecosystem/templates/ecosystem/macros.html:129 mkt/lookup/templates/lookup/app_summary.html:119 mkt/lookup/templates/lookup/user_summary.html:56 mkt/lookup/templates/lookup/user_summary.html:60
+#: mkt/reviewers/templates/reviewers/queue.html:35 mkt/reviewers/templates/reviewers/includes/additional_review_table.html:26 mkt/webapps/models.py:1460
 msgid "Payments"
 msgstr "भुगतान"
 
 #: mkt/ecosystem/templates/ecosystem/macros.html:139
 msgid "App Generator"
-msgstr ""
+msgstr "एप्प जनक"
 
 #: mkt/ecosystem/templates/ecosystem/macros.html:143
 msgid "App Validator"
-msgstr ""
+msgstr "एप्प सत्यापनकर्ता"
 
 #: mkt/ecosystem/templates/ecosystem/macros.html:147
 msgid "App Manager"
-msgstr ""
+msgstr "एप्प प्रबंधक"
 
 #: mkt/ecosystem/templates/ecosystem/macros.html:155
 msgid "Firefox Developer Tools"
-msgstr ""
+msgstr "फ़ायरफ़ॉक्स डेवलपर उपकरण"
 
 #: mkt/ecosystem/templates/ecosystem/macros.html:166
 msgid "Marketplace Submission"
-msgstr ""
+msgstr "मार्केटप्लेस में जमा करें"
 
 #: mkt/ecosystem/templates/ecosystem/macros.html:170
 msgid "Marketplace Review Criteria"
-msgstr ""
+msgstr "मार्केटप्लेस निरीक्षण मानदंड"
 
 #: mkt/ecosystem/templates/ecosystem/macros.html:189
 msgid "Payments Status"
-msgstr ""
+msgstr "भुगतान स्थिति"
 
 #: mkt/ecosystem/templates/ecosystem/macros.html:236
 msgid "View with subtitles"
-msgstr ""
+msgstr "उपशीर्षकों के साथ देखें"
 
 #: mkt/ecosystem/templates/ecosystem/macros.html:269
 msgid "Made in partnership with our friends at Treehouse"
-msgstr ""
+msgstr "ट्रीहाउस में हमारे मित्रों की साझेदारी के साथ बना"
 
 #: mkt/ecosystem/templates/ecosystem/macros.html:271
 msgid "Check them out!"
-msgstr ""
+msgstr "उनकी जांच करें!"
 
 #: mkt/ecosystem/templates/ecosystem/partners.html:14
 msgid "Partner with Mozilla to distribute your apps through an open marketplace to over 450 million users"
-msgstr ""
+msgstr "मोज़िला के पार्टनर बनें अपनी एप्प्स एक ओपन मार्केटप्लेस के जरिए 450 मिलियन से ज्यादा उपयोगकर्ताओं में वितरित करने के लिए"
 
 #: mkt/ecosystem/templates/ecosystem/partners.html:20
 msgid "<a href=\"%(submit_url)s\" class=\"button\">Submit now</a> <span>or</span> <a href=\"%(api_url)s\" class=\"button api\">Submit via API</a>"
-msgstr ""
+msgstr "<a href=\"%(submit_url)s\" class=\"button\">अभी जमा करें</a> <span>अथवा</span> <a href=\"%(api_url)s\" class=\"button api\">API के जरिये जमा करें</a>"
 
 #: mkt/ecosystem/templates/ecosystem/partners.html:33
 msgid "With a powerful web platform, an open marketplace, and partners like you, we are ready to welcome the next 2 billion users online"
@@ -5024,7 +4995,7 @@ msgstr ""
 
 #: mkt/ecosystem/templates/ecosystem/publish_badges.html:38
 msgid "The badge should link to an app details page within the Firefox Marketplace<br> For example: https://marketplace.firefox.com/app/twitter"
-msgstr ""
+msgstr "बैज का एप्प विवरण पृष्ठ से फ़ायरफ़ॉक्स मार्केटप्लेस के अंतर्गत लिंक होना आवश्यक<br> उदाहरणार्थ: https://marketplace.firefox.com/app/twitter"
 
 #: mkt/ecosystem/templates/ecosystem/publish_badges.html:47
 msgid "Orange"
@@ -5032,7 +5003,7 @@ msgstr "नारंगी"
 
 #: mkt/ecosystem/templates/ecosystem/publish_badges.html:47
 msgid "Grey"
-msgstr ""
+msgstr "स्लेटी"
 
 #: mkt/ecosystem/templates/ecosystem/publish_badges.html:47
 msgid "Black"
@@ -5048,7 +5019,7 @@ msgstr "फ़ायरफ़ाॅक्स बाज़ार का लोग
 
 #: mkt/ecosystem/templates/ecosystem/support.html:14
 msgid "Frequently Asked Questions"
-msgstr ""
+msgstr "अक्सर पूछे जाने वाले प्रश्न"
 
 #: mkt/ecosystem/templates/ecosystem/support.html:18
 msgid "What should I know before creating an App?"
@@ -5060,11 +5031,11 @@ msgstr "मैं कैसे अपना एप्प फ़ायरफ़�
 
 #: mkt/ecosystem/templates/ecosystem/support.html:28
 msgid "I need help with the App Manifest."
-msgstr ""
+msgstr "मुझे एप्प मेनिफ़ेस्ट के साथ सहायता चाहिए."
 
 #: mkt/ecosystem/templates/ecosystem/support.html:33
 msgid "How do I create an installable App?"
-msgstr ""
+msgstr "मैं कैसे एक संस्थापनयोग्य एप्प की रचना करूँ?"
 
 #: mkt/ecosystem/templates/ecosystem/support.html:38
 msgid "How do payments work?"
@@ -5098,60 +5069,84 @@ msgstr ""
 msgid "Mozilla Web apps (Brazilian Portuguese)"
 msgstr ""
 
-#: mkt/extensions/utils.py:32
-msgid "The file \"manifest.json\" was not found at the root of the zip archive."
+#: mkt/extensions/models.py:304
+msgid "Version number must be higher than the latest version uploaded for this Add-on, which is \"%s\"."
 msgstr ""
 
-#: mkt/extensions/utils.py:36
-msgid "Addons need to be packaged into a valid zip archive."
+#: mkt/extensions/models.py:315
+msgid "An Add-on with this version number already exists."
 msgstr ""
 
-#: mkt/extensions/utils.py:52
-msgid "Could not decode the addon manifest file. Check your manifest file for special non-utf-8 characters."
-msgstr ""
-
-#: mkt/extensions/utils.py:60
-msgid "The addon manifest is not valid JSON."
-msgstr ""
-
-#: mkt/extensions/utils.py:72
-msgid "The \"%s\" field is missing or empty in the add-on manifest."
-msgstr ""
-
-#: mkt/extensions/views.py:53
-msgid "Missing file in request."
-msgstr ""
-
-#: mkt/extensions/views.py:72
+#: mkt/extensions/validation.py:22
 msgid "The file sent has an unsupported content-type"
 msgstr ""
 
-#: mkt/extensions/views.py:77
-msgid "The file sent is not a valid ZIP file."
+#: mkt/extensions/validation.py:24
+msgid "The `description` property cannot be longer than 132 characters."
 msgstr ""
 
-#: mkt/extensions/views.py:80
-msgid "The archive does not contain a 'manifest.json' file."
-msgstr ""
-
-#: mkt/extensions/views.py:85
+#: mkt/extensions/validation.py:27
 msgid "'manifest.json' in the archive is not a valid JSON file."
 msgstr ""
 
-#: mkt/extensions/views.py:112
-msgid "No upload identifier specified."
+#: mkt/extensions/validation.py:30
+msgid "'manifest.json' in the archive is not encoded in UTF-8."
 msgstr ""
 
-#: mkt/extensions/views.py:116
+#: mkt/extensions/validation.py:32
+msgid "The file sent is not a valid ZIP file."
+msgstr ""
+
+#: mkt/extensions/validation.py:33
+msgid "There is no `name` property in the manifest."
+msgstr ""
+
+#: mkt/extensions/validation.py:34
+msgid "The `name` property must be a string."
+msgstr ""
+
+#: mkt/extensions/validation.py:35
+msgid "The `name` property cannot be longer than 45 characters."
+msgstr ""
+
+#: mkt/extensions/validation.py:38
+msgid "The `name` property must be at least 1 character long."
+msgstr ""
+
+#: mkt/extensions/validation.py:41
+msgid "The archive does not contain a 'manifest.json' file."
+msgstr ""
+
+#: mkt/extensions/validation.py:44
+msgid "There is no `version` property in the manifest."
+msgstr ""
+
+#: mkt/extensions/validation.py:46
+msgid "The `version` property must be a string."
+msgstr ""
+
+#: mkt/extensions/validation.py:47
+msgid "The `version` property must be a string containing one to four dot-separated integers each between 0 and 65535."
+msgstr ""
+
+#: mkt/extensions/views.py:52
+msgid "No validation_id specified."
+msgstr ""
+
+#: mkt/extensions/views.py:56
 msgid "You need to be authenticated to perform this action."
 msgstr ""
 
-#: mkt/extensions/views.py:121
+#: mkt/extensions/views.py:61
 msgid "No such upload."
 msgstr ""
 
-#: mkt/extensions/views.py:124
+#: mkt/extensions/views.py:64
 msgid "The specified upload has not passed validation."
+msgstr ""
+
+#: mkt/extensions/views.py:101
+msgid "Missing file in request."
 msgstr ""
 
 #: mkt/feed/fields.py:186
@@ -5170,24 +5165,24 @@ msgstr ""
 msgid "Cannot diff a version against itself"
 msgstr ""
 
-#: mkt/files/helpers.py:170
+#: mkt/files/helpers.py:171
 msgid "That file no longer exists."
 msgstr "वह फाइल अब मौजूद नहीं है।"
 
 #. L10n: {0} is the file size limit of the file viewer.
-#: mkt/files/helpers.py:179
+#: mkt/files/helpers.py:180
 msgid "File size is over the limit of {0}."
 msgstr ""
 
-#: mkt/files/helpers.py:193
+#: mkt/files/helpers.py:194
 msgid "Problems decoding {0}."
 msgstr ""
 
-#: mkt/files/helpers.py:231
+#: mkt/files/helpers.py:232
 msgid "This file is not viewable online. Please download the file to view the contents."
 msgstr ""
 
-#: mkt/files/helpers.py:239
+#: mkt/files/helpers.py:240
 msgid "This file is a directory."
 msgstr ""
 
@@ -5223,15 +5218,19 @@ msgstr ""
 msgid "Developer name is required in the manifest in order to display it on the app's listing."
 msgstr ""
 
-#: mkt/files/utils.py:190
+#: mkt/files/utils.py:191
 msgid "Invalid file name in archive: {0}"
 msgstr ""
 
-#: mkt/files/utils.py:198
+#: mkt/files/utils.py:199
 msgid "File exceeding size limit in archive: {0}"
 msgstr ""
 
-#: mkt/files/utils.py:231
+#: mkt/files/utils.py:207
+msgid "Total size of files exeeding limit in archive: {0}"
+msgstr ""
+
+#: mkt/files/utils.py:238
 msgid "Invalid archive."
 msgstr ""
 
@@ -5363,51 +5362,51 @@ msgstr ""
 msgid "Your language pack version must be different to the one you are replacing."
 msgstr ""
 
-#: mkt/lookup/forms.py:40 mkt/lookup/templates/lookup/transaction_summary.html:11
+#: mkt/lookup/forms.py:41 mkt/lookup/templates/lookup/transaction_summary.html:11
 msgid "Transaction Lookup"
 msgstr ""
 
-#: mkt/lookup/forms.py:48
+#: mkt/lookup/forms.py:49
 msgid "Process a manual refund"
 msgstr ""
 
-#: mkt/lookup/forms.py:51
+#: mkt/lookup/forms.py:52
 msgid "Enter refund details to refund transaction"
 msgstr ""
 
-#: mkt/lookup/forms.py:64
+#: mkt/lookup/forms.py:65
 msgid "Reason for Deletion"
 msgstr ""
 
-#: mkt/lookup/forms.py:80
+#: mkt/lookup/forms.py:81
 msgid "Promo Image"
 msgstr ""
 
-#: mkt/lookup/forms.py:81
+#: mkt/lookup/forms.py:82
 msgid "Minimum size: {0}x{1}"
 msgstr ""
 
-#: mkt/lookup/views.py:196
+#: mkt/lookup/views.py:201
 msgid "A refund has already been processed."
 msgstr ""
 
-#: mkt/lookup/views.py:219
+#: mkt/lookup/views.py:224
 msgid "You cannot make a refund request for this transaction."
 msgstr ""
 
-#: mkt/lookup/views.py:243
+#: mkt/lookup/views.py:248
 msgid "Refund for this transaction now pending."
 msgstr ""
 
-#: mkt/lookup/views.py:251
+#: mkt/lookup/views.py:256
 msgid "Refund for this transaction successfully approved."
 msgstr ""
 
-#: mkt/lookup/views.py:256
+#: mkt/lookup/views.py:261
 msgid "Refund request for this transaction failed."
 msgstr ""
 
-#: mkt/lookup/views.py:354
+#: mkt/lookup/views.py:359
 msgid "Website saved."
 msgstr ""
 
@@ -5521,7 +5520,7 @@ msgstr ""
 msgid "Purchases"
 msgstr ""
 
-#: mkt/lookup/templates/lookup/app_summary.html:131 mkt/lookup/templates/lookup/user_summary.html:42
+#: mkt/lookup/templates/lookup/app_summary.html:131 mkt/lookup/templates/lookup/user_summary.html:63
 msgid "Refunds"
 msgstr ""
 
@@ -5563,6 +5562,34 @@ msgstr ""
 
 #: mkt/lookup/templates/lookup/base.html:14
 msgid "<small>Marketplace</small> Lookup Tool"
+msgstr ""
+
+#: mkt/lookup/templates/lookup/group_summary.html:11
+msgid "Group Lookup results for"
+msgstr ""
+
+#: mkt/lookup/templates/lookup/group_summary.html:13
+msgid "Group Summary"
+msgstr ""
+
+#: mkt/lookup/templates/lookup/group_summary.html:18
+msgid "Group Details"
+msgstr ""
+
+#: mkt/lookup/templates/lookup/group_summary.html:22
+msgid "Rules"
+msgstr ""
+
+#: mkt/lookup/templates/lookup/group_summary.html:24
+msgid "Notes"
+msgstr ""
+
+#: mkt/lookup/templates/lookup/group_summary.html:26
+msgid "Restricted (no API changes possible)"
+msgstr ""
+
+#: mkt/lookup/templates/lookup/group_summary.html:30
+msgid "Group Members"
 msgstr ""
 
 #: mkt/lookup/templates/lookup/transaction_summary.html:18
@@ -5661,64 +5688,68 @@ msgstr ""
 msgid "Groups"
 msgstr ""
 
-#: mkt/lookup/templates/lookup/user_summary.html:37
+#: mkt/lookup/templates/lookup/user_summary.html:33
+msgid "-"
+msgstr ""
+
+#: mkt/lookup/templates/lookup/user_summary.html:58
 msgid "Marketplace Credit"
 msgstr ""
 
-#: mkt/lookup/templates/lookup/user_summary.html:40
+#: mkt/lookup/templates/lookup/user_summary.html:61
 msgid "apps purchased"
 msgstr ""
 
-#: mkt/lookup/templates/lookup/user_summary.html:43
+#: mkt/lookup/templates/lookup/user_summary.html:64
 msgid "requested"
 msgstr ""
 
-#: mkt/lookup/templates/lookup/user_summary.html:44
+#: mkt/lookup/templates/lookup/user_summary.html:65
 msgid "auto-approved"
 msgstr ""
 
-#: mkt/lookup/templates/lookup/user_summary.html:50
+#: mkt/lookup/templates/lookup/user_summary.html:71
 msgid "Developer Program"
 msgstr ""
 
-#: mkt/lookup/templates/lookup/user_summary.html:52
+#: mkt/lookup/templates/lookup/user_summary.html:73
 msgid "Read agreement"
 msgstr ""
 
-#: mkt/lookup/templates/lookup/user_summary.html:60
+#: mkt/lookup/templates/lookup/user_summary.html:81
 msgid "Addresses"
 msgstr ""
 
-#: mkt/lookup/templates/lookup/user_summary.html:79
+#: mkt/lookup/templates/lookup/user_summary.html:100
 msgid "Submissions"
 msgstr ""
 
-#: mkt/lookup/templates/lookup/user_summary.html:87
+#: mkt/lookup/templates/lookup/user_summary.html:108
 msgid "Unnamed"
 msgstr ""
 
-#: mkt/lookup/templates/lookup/user_summary.html:98 mkt/lookup/templates/lookup/user_summary.html:106 mkt/lookup/templates/lookup/user_summary.html:110
-#: mkt/lookup/templates/lookup/user_summary.html:114
+#: mkt/lookup/templates/lookup/user_summary.html:119 mkt/lookup/templates/lookup/user_summary.html:127 mkt/lookup/templates/lookup/user_summary.html:131
+#: mkt/lookup/templates/lookup/user_summary.html:135
 msgid "Delete User"
 msgstr ""
 
-#: mkt/lookup/templates/lookup/user_summary.html:101
+#: mkt/lookup/templates/lookup/user_summary.html:122
 msgid "Deleting this user will <strong>permanently</strong> delete this user's account."
 msgstr ""
 
-#: mkt/lookup/templates/lookup/user_summary.html:111
+#: mkt/lookup/templates/lookup/user_summary.html:132
 msgid "Are you sure you wish to delete this user?"
 msgstr ""
 
-#: mkt/lookup/templates/lookup/user_summary.html:121
+#: mkt/lookup/templates/lookup/user_summary.html:142
 msgid "This user has already been deleted."
 msgstr ""
 
-#: mkt/lookup/templates/lookup/user_summary.html:123
+#: mkt/lookup/templates/lookup/user_summary.html:144
 msgid "Deleted by"
 msgstr ""
 
-#: mkt/lookup/templates/lookup/user_summary.html:126
+#: mkt/lookup/templates/lookup/user_summary.html:147
 msgid "Reason"
 msgstr ""
 
@@ -5794,10 +5825,15 @@ msgstr ""
 msgid "App Lookup"
 msgstr ""
 
-#: mkt/lookup/templates/lookup/includes/app_search.html:9 mkt/lookup/templates/lookup/includes/transaction_search.html:6 mkt/lookup/templates/lookup/includes/user_search.html:6
-#: mkt/lookup/templates/lookup/includes/website_search.html:9 mkt/reviewers/templates/reviewers/includes/queue_search.html:9 mkt/reviewers/templates/reviewers/includes/queue_search_mobile.html:10
-#: mkt/search/forms.py:92 mkt/search/forms.py:94 mkt/templates/mkt/header.html:9 mkt/templates/mkt/header.html:12 mkt/templates/mkt/header.html:13
+#: mkt/lookup/templates/lookup/includes/app_search.html:9 mkt/lookup/templates/lookup/includes/group_search.html:6 mkt/lookup/templates/lookup/includes/transaction_search.html:6
+#: mkt/lookup/templates/lookup/includes/user_search.html:6 mkt/lookup/templates/lookup/includes/website_search.html:9 mkt/reviewers/templates/reviewers/includes/queue_search.html:9
+#: mkt/reviewers/templates/reviewers/includes/queue_search_mobile.html:10 mkt/search/forms.py:96 mkt/search/forms.py:98 mkt/templates/mkt/header.html:9 mkt/templates/mkt/header.html:12
+#: mkt/templates/mkt/header.html:13
 msgid "Search"
+msgstr ""
+
+#: mkt/lookup/templates/lookup/includes/group_search.html:4
+msgid "Group Lookup"
 msgstr ""
 
 #: mkt/lookup/templates/lookup/includes/promo_img_form.html:5
@@ -5911,19 +5947,19 @@ msgstr ""
 msgid "Reviewed %s out of 5 stars"
 msgstr ""
 
-#: mkt/ratings/models.py:149
+#: mkt/ratings/models.py:155
 msgid "Spam or otherwise non-review content"
 msgstr ""
 
-#: mkt/ratings/models.py:150
+#: mkt/ratings/models.py:156
 msgid "Inappropriate language/dialog"
 msgstr ""
 
-#: mkt/ratings/models.py:151
+#: mkt/ratings/models.py:157
 msgid "Misplaced bug report or support request"
 msgstr ""
 
-#: mkt/ratings/models.py:152
+#: mkt/ratings/models.py:158
 msgid "Other (please specify)"
 msgstr ""
 
@@ -6038,23 +6074,27 @@ msgstr ""
 msgid "Device Type Override:"
 msgstr ""
 
-#: mkt/reviewers/forms.py:131
+#: mkt/reviewers/forms.py:126
+msgid "Nominate this app to be featured."
+msgstr ""
+
+#: mkt/reviewers/forms.py:133
 msgid "Choose a canned response..."
 msgstr ""
 
-#: mkt/reviewers/forms.py:185
+#: mkt/reviewers/forms.py:189
 msgid "Has Editor Comment"
 msgstr ""
 
-#: mkt/reviewers/forms.py:189
+#: mkt/reviewers/forms.py:193
 msgid "More Info Requested"
 msgstr ""
 
-#: mkt/reviewers/forms.py:197
+#: mkt/reviewers/forms.py:201
 msgid "Tarako-ready"
 msgstr ""
 
-#: mkt/reviewers/forms.py:201 mkt/reviewers/helpers.py:45 mkt/search/forms.py:100
+#: mkt/reviewers/forms.py:205 mkt/reviewers/helpers.py:45 mkt/search/forms.py:104
 msgid "Device"
 msgstr ""
 
@@ -6149,75 +6189,75 @@ msgstr ""
 msgid "Rejected or Unreviewed"
 msgstr ""
 
-#: mkt/reviewers/utils.py:400 mkt/reviewers/templates/reviewers/includes/additional_review_table.html:48 mkt/reviewers/templates/reviewers/includes/additional_review_table.html:59
+#: mkt/reviewers/utils.py:399 mkt/reviewers/templates/reviewers/includes/additional_review_table.html:48 mkt/reviewers/templates/reviewers/includes/additional_review_table.html:59
 msgid "Approve"
 msgstr ""
 
-#: mkt/reviewers/utils.py:401
+#: mkt/reviewers/utils.py:400
 msgid "This will approve the app and allow the author(s) to publish it."
 msgstr ""
 
-#: mkt/reviewers/utils.py:405 mkt/reviewers/templates/reviewers/includes/additional_review_table.html:49 mkt/reviewers/templates/reviewers/includes/additional_review_table.html:60
+#: mkt/reviewers/utils.py:404 mkt/reviewers/templates/reviewers/includes/additional_review_table.html:49 mkt/reviewers/templates/reviewers/includes/additional_review_table.html:60
 msgid "Reject"
 msgstr ""
 
-#: mkt/reviewers/utils.py:407
+#: mkt/reviewers/utils.py:406
 msgid "This will reject the app, remove it from the review queue and un-publish it if already published."
 msgstr ""
 
-#: mkt/reviewers/utils.py:412
+#: mkt/reviewers/utils.py:411
 msgid "Message developer"
 msgstr ""
 
-#: mkt/reviewers/utils.py:414
+#: mkt/reviewers/utils.py:413
 msgid "This will send the author(s) - and other thread subscribers - a message. This will not change the app's status."
 msgstr ""
 
-#: mkt/reviewers/utils.py:419
+#: mkt/reviewers/utils.py:418
 msgid "Escalate"
 msgstr ""
 
-#: mkt/reviewers/utils.py:421
+#: mkt/reviewers/utils.py:420
 msgid "Flag this app for an admin to review. The comments are sent to the admins, not the author(s)."
 msgstr ""
 
-#: mkt/reviewers/utils.py:426
+#: mkt/reviewers/utils.py:425
 msgid "Private comment"
 msgstr ""
 
-#: mkt/reviewers/utils.py:428
+#: mkt/reviewers/utils.py:427
 msgid "Make a private reviewer comment on this app. The message won't be visible to the author(s), and no notification will be sent them."
 msgstr ""
 
-#: mkt/reviewers/utils.py:434
+#: mkt/reviewers/utils.py:433
 msgid "Request Re-review"
 msgstr ""
 
-#: mkt/reviewers/utils.py:436
+#: mkt/reviewers/utils.py:435
 msgid "Add this app to the re-review queue. Any comments here won't be visible to the author(s), and no notification will be sent tothem."
 msgstr ""
 
-#: mkt/reviewers/utils.py:442
+#: mkt/reviewers/utils.py:441
 msgid "Clear Escalation"
 msgstr ""
 
-#: mkt/reviewers/utils.py:444
+#: mkt/reviewers/utils.py:443
 msgid "Clear this app from the escalation queue. The author(s) will get no email or see comments here."
 msgstr ""
 
-#: mkt/reviewers/utils.py:449
+#: mkt/reviewers/utils.py:448
 msgid "Clear Re-review"
 msgstr ""
 
-#: mkt/reviewers/utils.py:451
+#: mkt/reviewers/utils.py:450
 msgid "Clear this app from the re-review queue. The author(s) will get no email or see comments here."
 msgstr ""
 
-#: mkt/reviewers/utils.py:456
+#: mkt/reviewers/utils.py:455
 msgid "Ban app"
 msgstr ""
 
-#: mkt/reviewers/utils.py:458
+#: mkt/reviewers/utils.py:457
 msgid "Ban the app from Marketplace. Similar to Reject but the author(s) can't resubmit. To only be used in extreme cases."
 msgstr ""
 
@@ -6258,11 +6298,11 @@ msgstr ""
 msgid "Requirements changed by reviewer: {0}"
 msgstr ""
 
-#: mkt/reviewers/views.py:357
+#: mkt/reviewers/views.py:370
 msgid "\"{0}\" successfully processed (+{1} points, {2} total)."
 msgstr ""
 
-#: mkt/reviewers/views.py:359
+#: mkt/reviewers/views.py:372
 msgid "Review successfully processed."
 msgstr ""
 
@@ -6556,19 +6596,19 @@ msgstr ""
 
 #: mkt/reviewers/templates/reviewers/review.html:66
 msgid "More Information"
-msgstr ""
+msgstr "अधिक जानकारी"
 
 #: mkt/reviewers/templates/reviewers/review.html:67 mkt/reviewers/templates/reviewers/includes/review_history.html:2
 msgid "App History"
-msgstr ""
+msgstr "एप्प इतिहास"
 
 #: mkt/reviewers/templates/reviewers/review.html:68
 msgid "Resolution"
-msgstr ""
+msgstr "विश्लेषण"
 
 #: mkt/reviewers/templates/reviewers/review.html:100
 msgid "App submission incomplete"
-msgstr ""
+msgstr "एप्प आत्मसमर्पण अपूर्ण"
 
 #: mkt/reviewers/templates/reviewers/review.html:121
 msgid "You can still submit this form, however only do so if you know it won't conflict."
@@ -6598,11 +6638,11 @@ msgstr ""
 msgid "Device Override:"
 msgstr ""
 
-#: mkt/reviewers/templates/reviewers/review.html:197
+#: mkt/reviewers/templates/reviewers/review.html:204
 msgid "Minimum Requirements Override:"
 msgstr ""
 
-#: mkt/reviewers/templates/reviewers/review.html:207
+#: mkt/reviewers/templates/reviewers/review.html:214
 msgid "<strong>Warning!</strong> Another user was viewing this page before you."
 msgstr ""
 
@@ -6929,43 +6969,43 @@ msgstr "टैबलेट"
 msgid "All Categories"
 msgstr "सभी श्रेणियाँ"
 
-#: mkt/search/forms.py:86
+#: mkt/search/forms.py:90
 msgid "Search for apps"
 msgstr "एप्प के लिए खोजें"
 
-#: mkt/search/forms.py:102
+#: mkt/search/forms.py:106
 msgid "Device type"
 msgstr "उपकरण प्रकार"
 
-#: mkt/search/forms.py:146
+#: mkt/search/forms.py:150
 msgid "Premium types"
 msgstr ""
 
-#: mkt/search/forms.py:150
+#: mkt/search/forms.py:154
 msgid "App type"
 msgstr ""
 
-#: mkt/search/forms.py:154
+#: mkt/search/forms.py:158
 msgid "Installs allowed from"
 msgstr ""
 
-#: mkt/search/forms.py:155
+#: mkt/search/forms.py:159
 msgid "Everywhere"
 msgstr ""
 
-#: mkt/search/forms.py:157
+#: mkt/search/forms.py:161
 msgid "Works offline"
 msgstr ""
 
-#: mkt/search/forms.py:159
+#: mkt/search/forms.py:163
 msgid "Supported languages"
 msgstr ""
 
-#: mkt/search/forms.py:160
+#: mkt/search/forms.py:164
 msgid "Author name"
 msgstr ""
 
-#: mkt/search/forms.py:161
+#: mkt/search/forms.py:165
 msgid "Tags"
 msgstr ""
 
@@ -7022,516 +7062,516 @@ msgid "Home"
 msgstr ""
 
 #. L10n: relative time in the past, like '4 days ago'
-#: mkt/site/helpers.py:315
+#: mkt/site/helpers.py:312
 msgid "{0} ago"
 msgstr ""
 
-#: mkt/site/log.py:19
+#: mkt/site/log.py:17
 msgid "{addon} was created."
 msgstr ""
 
-#: mkt/site/log.py:27
+#: mkt/site/log.py:25
 msgid "{addon} properties edited."
 msgstr ""
 
-#: mkt/site/log.py:33
+#: mkt/site/log.py:31
 msgid "{addon} description edited."
 msgstr ""
 
-#: mkt/site/log.py:39
+#: mkt/site/log.py:37
 msgid "Categories edited for {addon}."
 msgstr ""
 
-#: mkt/site/log.py:45
+#: mkt/site/log.py:43
 msgid "{0.name} ({1}) added to {addon}."
 msgstr ""
 
 #. L10n: {0} is the user being removed, {1} is their role.
-#: mkt/site/log.py:53
+#: mkt/site/log.py:51
 msgid "{0.name} ({1}) removed from {addon}."
 msgstr ""
 
-#: mkt/site/log.py:60
+#: mkt/site/log.py:58
 msgid "Contributions for {addon}."
 msgstr ""
 
-#: mkt/site/log.py:65
+#: mkt/site/log.py:63
 msgid "{addon} disabled."
 msgstr ""
 
-#: mkt/site/log.py:71
+#: mkt/site/log.py:69
 msgid "{addon} enabled."
 msgstr ""
 
-#: mkt/site/log.py:78
+#: mkt/site/log.py:76
 msgid "Stats set public for {addon}."
 msgstr ""
 
-#: mkt/site/log.py:85
+#: mkt/site/log.py:83
 msgid "{addon} stats set to private."
 msgstr ""
 
 #. L10n: {0} is the status
-#: mkt/site/log.py:92
+#: mkt/site/log.py:90
 msgid "{addon} status changed to {0}."
 msgstr ""
 
-#: mkt/site/log.py:99
+#: mkt/site/log.py:97
 msgid "Preview added to {addon}."
 msgstr ""
 
-#: mkt/site/log.py:105
+#: mkt/site/log.py:103
 msgid "Preview edited for {addon}."
 msgstr ""
 
-#: mkt/site/log.py:111
+#: mkt/site/log.py:109
 msgid "Preview deleted from {addon}."
 msgstr ""
 
-#: mkt/site/log.py:117
+#: mkt/site/log.py:115
 msgid "{version} added to {addon}."
 msgstr ""
 
-#: mkt/site/log.py:124
+#: mkt/site/log.py:122
 msgid "{version} edited for {addon}."
 msgstr ""
 
 #. L10n: {0} is the version number
-#: mkt/site/log.py:132
+#: mkt/site/log.py:130
 msgid "Version {0} deleted from {addon}."
 msgstr ""
 
-#: mkt/site/log.py:139
+#: mkt/site/log.py:137
 msgid "File {0.name} added to {version} of {addon}."
 msgstr ""
 
-#: mkt/site/log.py:150
+#: mkt/site/log.py:148
 msgid "File {0} deleted from {version} of {addon}."
 msgstr ""
 
-#: mkt/site/log.py:156
+#: mkt/site/log.py:154
 msgid "{addon} {version} approved."
 msgstr ""
 
-#: mkt/site/log.py:166
+#: mkt/site/log.py:164
 msgid "{addon} {version} given preliminary review."
 msgstr ""
 
-#: mkt/site/log.py:167
+#: mkt/site/log.py:165
 msgid "Preliminarily approved"
 msgstr ""
 
-#: mkt/site/log.py:177
+#: mkt/site/log.py:175
 msgid "{addon} {version} rejected."
 msgstr ""
 
-#: mkt/site/log.py:187
+#: mkt/site/log.py:185
 msgid "{addon} {version} retained."
 msgstr ""
 
-#: mkt/site/log.py:188
+#: mkt/site/log.py:186
 msgid "Retained"
 msgstr ""
 
-#: mkt/site/log.py:197
+#: mkt/site/log.py:195
 msgid "{addon} {version} escalated."
 msgstr ""
 
-#: mkt/site/log.py:207
+#: mkt/site/log.py:205
 msgid "{addon} {version} review requested."
 msgstr ""
 
-#: mkt/site/log.py:208
+#: mkt/site/log.py:206
 msgid "Review requested"
 msgstr ""
 
-#: mkt/site/log.py:216
+#: mkt/site/log.py:214
 msgid "{addon} {version} more information requested."
 msgstr ""
 
-#: mkt/site/log.py:217
+#: mkt/site/log.py:215
 msgid "More information requested"
 msgstr ""
 
-#: mkt/site/log.py:225
+#: mkt/site/log.py:223
 msgid "{addon} {version} super review requested."
 msgstr ""
 
-#: mkt/site/log.py:226
+#: mkt/site/log.py:224
 msgid "Super review requested"
 msgstr ""
 
-#: mkt/site/log.py:233
+#: mkt/site/log.py:231
 msgid "Comment on {addon} {version}."
 msgstr ""
 
-#: mkt/site/log.py:234
+#: mkt/site/log.py:232
 msgid "Comment"
 msgstr ""
 
-#: mkt/site/log.py:243
+#: mkt/site/log.py:241
 msgid "{tag} added to {addon}."
 msgstr ""
 
-#: mkt/site/log.py:249
+#: mkt/site/log.py:247
 msgid "{tag} removed from {addon}."
 msgstr ""
 
-#: mkt/site/log.py:255
+#: mkt/site/log.py:253
 msgid "{addon} added to {collection}."
 msgstr ""
 
-#: mkt/site/log.py:261
+#: mkt/site/log.py:259
 msgid "{addon} removed from {collection}."
 msgstr ""
 
-#: mkt/site/log.py:267
+#: mkt/site/log.py:265
 msgid "{review} for {addon} written."
 msgstr ""
 
 #. L10n: {0} is a category name.
-#: mkt/site/log.py:275
+#: mkt/site/log.py:273
 msgid "{addon} featured in {0}."
 msgstr ""
 
 #. L10n: {0} is a category name.
-#: mkt/site/log.py:282
+#: mkt/site/log.py:280
 msgid "{addon} no longer featured in {0}."
 msgstr ""
 
-#: mkt/site/log.py:287
+#: mkt/site/log.py:285
 msgid "{addon} is now featured."
 msgstr ""
 
-#: mkt/site/log.py:293
+#: mkt/site/log.py:291
 msgid "{addon} is no longer featured."
 msgstr ""
 
 #. L10n: {0} is the application, {1} is the version of the app
-#: mkt/site/log.py:301
+#: mkt/site/log.py:299
 msgid "{0} {1} added."
 msgstr ""
 
 #. L10n: {0} is a user, {1} is their role
-#: mkt/site/log.py:308
+#: mkt/site/log.py:306
 msgid "{0.name} role changed to {1} for {addon}."
 msgstr ""
 
-#: mkt/site/log.py:315
+#: mkt/site/log.py:313
 msgid "{addon} policy changed."
 msgstr ""
 
-#: mkt/site/log.py:321
+#: mkt/site/log.py:319
 msgid "{addon} icon changed."
 msgstr ""
 
-#: mkt/site/log.py:327
+#: mkt/site/log.py:325
 msgid "{review} for {addon} approved."
 msgstr ""
 
-#: mkt/site/log.py:328
+#: mkt/site/log.py:326
 msgid "{user} approved {review} for {addon}."
 msgstr ""
 
-#: mkt/site/log.py:337
+#: mkt/site/log.py:335
 msgid "Review {review} for {addon} deleted."
 msgstr ""
 
-#: mkt/site/log.py:338
+#: mkt/site/log.py:336
 msgid "{user} deleted {review} for {addon}."
 msgstr ""
 
-#: mkt/site/log.py:345
+#: mkt/site/log.py:343
 msgid "Application max version for {version} updated."
 msgstr ""
 
-#: mkt/site/log.py:350
+#: mkt/site/log.py:348
 msgid "Authors emailed about compatibility of {version}."
 msgstr ""
 
-#: mkt/site/log.py:355
+#: mkt/site/log.py:353
 msgid "Email sent to Author about add-on compatibility."
 msgstr ""
 
-#: mkt/site/log.py:360
+#: mkt/site/log.py:358
 msgid "Password changed."
 msgstr ""
 
-#: mkt/site/log.py:365
+#: mkt/site/log.py:363
 msgid "{addon} changed to premium."
 msgstr ""
 
-#: mkt/site/log.py:370
+#: mkt/site/log.py:368
 msgid "{addon} manifest updated."
 msgstr ""
 
-#: mkt/site/log.py:376
+#: mkt/site/log.py:374
 msgid "{addon} {version} approved but private."
 msgstr ""
 
-#: mkt/site/log.py:385
+#: mkt/site/log.py:383
 msgid "{addon} purchased."
 msgstr ""
 
-#: mkt/site/log.py:390
+#: mkt/site/log.py:388
 msgid "{addon} installed."
 msgstr ""
 
-#: mkt/site/log.py:395
+#: mkt/site/log.py:393
 msgid "Refund requested for {addon}"
 msgstr ""
 
-#: mkt/site/log.py:400
+#: mkt/site/log.py:398
 msgid "Refund declined for {addon} for {0}."
 msgstr ""
 
-#: mkt/site/log.py:405
+#: mkt/site/log.py:403
 msgid "Refund granted for {addon} for {0}."
 msgstr ""
 
-#: mkt/site/log.py:410
+#: mkt/site/log.py:408
 msgid "Instant refund granted for {addon}."
 msgstr ""
 
-#: mkt/site/log.py:415
+#: mkt/site/log.py:413
 msgid "Account updated."
 msgstr ""
 
-#: mkt/site/log.py:420
+#: mkt/site/log.py:418
 msgid "Valid receipt was checked for {addon}."
 msgstr ""
 
-#: mkt/site/log.py:425
+#: mkt/site/log.py:423
 msgid "Escalation cleared for {addon}."
 msgstr ""
 
-#: mkt/site/log.py:433
+#: mkt/site/log.py:431
 msgid "{addon} banned."
 msgstr ""
 
-#: mkt/site/log.py:434
+#: mkt/site/log.py:432
 msgid "App banned"
 msgstr ""
 
-#: mkt/site/log.py:441
+#: mkt/site/log.py:439
 msgid "{addon} escalated because of high number of abuse reports."
 msgstr ""
 
-#: mkt/site/log.py:442
+#: mkt/site/log.py:440
 msgid "High Abuse Reports"
 msgstr ""
 
-#: mkt/site/log.py:449
+#: mkt/site/log.py:447
 msgid "{addon} escalated because of high number of refund requests."
 msgstr ""
 
-#: mkt/site/log.py:450
+#: mkt/site/log.py:448
 msgid "High Refund Requests"
 msgstr ""
 
-#: mkt/site/log.py:457
+#: mkt/site/log.py:455
 msgid "{addon} re-reviewed because of manifest change."
 msgstr ""
 
-#: mkt/site/log.py:458
+#: mkt/site/log.py:456
 msgid "Manifest Change"
 msgstr ""
 
-#: mkt/site/log.py:465
+#: mkt/site/log.py:463
 msgid "{addon} re-reviewed because app upgraded premium type."
 msgstr ""
 
-#: mkt/site/log.py:466
+#: mkt/site/log.py:464
 msgid "Premium Type Upgrade"
 msgstr ""
 
-#: mkt/site/log.py:473
+#: mkt/site/log.py:471
 msgid "Re-review cleared for {addon}."
 msgstr ""
 
-#: mkt/site/log.py:481
+#: mkt/site/log.py:479
 msgid "{addon} escalated by reviewer."
 msgstr ""
 
-#: mkt/site/log.py:482
+#: mkt/site/log.py:480
 msgid "Reviewer escalation"
 msgstr ""
 
-#: mkt/site/log.py:490
+#: mkt/site/log.py:488
 msgid "Video removed from {addon} because of a problem with the video."
 msgstr ""
 
-#: mkt/site/log.py:492
+#: mkt/site/log.py:490
 msgid "Video removed"
 msgstr ""
 
-#: mkt/site/log.py:497
+#: mkt/site/log.py:495
 msgid "{addon} re-review because of new device(s) added."
 msgstr ""
 
-#: mkt/site/log.py:498
+#: mkt/site/log.py:496
 msgid "Device(s) Added"
 msgstr ""
 
-#: mkt/site/log.py:505
+#: mkt/site/log.py:503
 msgid "{addon} device support manually changed by reviewer."
 msgstr ""
 
-#: mkt/site/log.py:506
+#: mkt/site/log.py:504
 msgid "Device(s) Changed by Reviewer"
 msgstr ""
 
-#: mkt/site/log.py:513
+#: mkt/site/log.py:511
 msgid "{addon} resubmitted for review."
 msgstr ""
 
-#: mkt/site/log.py:514
+#: mkt/site/log.py:512
 msgid "App Resubmission"
 msgstr ""
 
-#: mkt/site/log.py:521
+#: mkt/site/log.py:519
 msgid "{addon} auto-escalated because its a VIP app."
 msgstr ""
 
-#: mkt/site/log.py:522
+#: mkt/site/log.py:520
 msgid "VIP auto-escalation"
 msgstr ""
 
-#: mkt/site/log.py:529
+#: mkt/site/log.py:527
 msgid "{addon} re-reviewed because of manifest URL change."
 msgstr ""
 
-#: mkt/site/log.py:530
+#: mkt/site/log.py:528
 msgid "Manifest URL Change"
 msgstr ""
 
-#: mkt/site/log.py:537
+#: mkt/site/log.py:535
 msgid "{addon} auto-escalated because its a prerelease app."
 msgstr ""
 
-#: mkt/site/log.py:538
+#: mkt/site/log.py:536
 msgid "Prerelease auto-escalation"
 msgstr ""
 
-#: mkt/site/log.py:545
+#: mkt/site/log.py:543
 msgid "{addon} re-reviewed because abuse reports need investigation."
 msgstr ""
 
-#: mkt/site/log.py:554
+#: mkt/site/log.py:552
 msgid "{addon} manually flagged for re-review."
 msgstr ""
 
-#: mkt/site/log.py:555
+#: mkt/site/log.py:553
 msgid "Manual re-review"
 msgstr ""
 
-#: mkt/site/log.py:572
+#: mkt/site/log.py:570
 msgid "Created: {0}."
 msgstr ""
 
-#: mkt/site/log.py:578
+#: mkt/site/log.py:576
 msgid "Edited field: {2} set to: {0}."
 msgstr ""
 
-#: mkt/site/log.py:584
+#: mkt/site/log.py:582
 msgid "Deleted: {1}."
 msgstr ""
 
-#: mkt/site/log.py:590
+#: mkt/site/log.py:588
 msgid "User {user} edited, reason: {1}"
 msgstr ""
 
-#: mkt/site/log.py:596
+#: mkt/site/log.py:594
 msgid "User {user} anonymized."
 msgstr ""
 
-#: mkt/site/log.py:602
+#: mkt/site/log.py:600
 msgid "User {user} restricted."
 msgstr ""
 
-#: mkt/site/log.py:608
+#: mkt/site/log.py:606
 msgid "Admin {0} viewed activity log for {user}."
 msgstr ""
 
-#: mkt/site/log.py:615
+#: mkt/site/log.py:613
 msgid "{review} for {addon} updated."
 msgstr ""
 
-#: mkt/site/log.py:621
+#: mkt/site/log.py:619
 msgid "{addon} reviewed."
 msgstr ""
 
-#: mkt/site/log.py:627
+#: mkt/site/log.py:625
 msgid "User {0.name} added to {group}."
 msgstr ""
 
-#: mkt/site/log.py:635
+#: mkt/site/log.py:633
 msgid "User {0.name} removed from {group}."
 msgstr ""
 
-#: mkt/site/log.py:642
+#: mkt/site/log.py:640
 msgid "{addon} minimum requirements manually changed by reviewer."
 msgstr ""
 
-#: mkt/site/log.py:643
+#: mkt/site/log.py:641
 msgid "Requirements Changed by Reviewer"
 msgstr ""
 
-#: mkt/site/log.py:650
+#: mkt/site/log.py:648
 msgid "{addon} minimum requirements manually changed."
 msgstr ""
 
-#: mkt/site/log.py:651
+#: mkt/site/log.py:649
 msgid "Requirements Changed"
 msgstr ""
 
 #. L10n: {0} is the status
-#: mkt/site/log.py:659
+#: mkt/site/log.py:657
 msgid "{version} status changed to {0}."
 msgstr ""
 
 #. L10n: {0} is the status
-#: mkt/site/log.py:666
+#: mkt/site/log.py:664
 msgid "User {0.name} {0.id} deleted via lookup tool."
 msgstr ""
 
-#: mkt/site/log.py:672
+#: mkt/site/log.py:670
 msgid "{addon} content rating changed to Adult."
 msgstr ""
 
-#: mkt/site/log.py:678
+#: mkt/site/log.py:676
 msgid "{addon} content rating changed."
 msgstr ""
 
-#: mkt/site/log.py:683
+#: mkt/site/log.py:681
 msgid "Priority review requested for {addon}."
 msgstr ""
 
-#: mkt/site/log.py:684
+#: mkt/site/log.py:682
 msgid "Priority Review"
 msgstr ""
 
-#: mkt/site/log.py:692
+#: mkt/site/log.py:690
 msgid "{addon} {version} passed the {queue} review."
 msgstr ""
 
-#: mkt/site/log.py:699
+#: mkt/site/log.py:697
 msgid "{addon} {version} failed the {queue} review."
 msgstr ""
 
-#: mkt/site/log.py:706
+#: mkt/site/log.py:704
 msgid "Abuse report {report} for {addon} read."
 msgstr ""
 
-#: mkt/site/log.py:707
+#: mkt/site/log.py:705
 msgid "{user} marked read {report} for {addon}."
 msgstr ""
 
-#: mkt/site/log.py:715
+#: mkt/site/log.py:713
 msgid "Abuse report {report} for {website} read."
 msgstr ""
 
-#: mkt/site/log.py:716
+#: mkt/site/log.py:714
 msgid "{user} marked read {report} for {website}."
 msgstr ""
 
@@ -8070,62 +8110,62 @@ msgstr ""
 msgid "Listed"
 msgstr ""
 
-#: mkt/webapps/models.py:1336
+#: mkt/webapps/models.py:1347
 msgid "You must provide a support email or URL."
 msgstr ""
 
-#: mkt/webapps/models.py:1338
+#: mkt/webapps/models.py:1349
 msgid "You must provide an app name."
 msgstr ""
 
-#: mkt/webapps/models.py:1340
+#: mkt/webapps/models.py:1351
 msgid "You must provide at least one device type."
 msgstr ""
 
-#: mkt/webapps/models.py:1343
+#: mkt/webapps/models.py:1354
 msgid "You must provide at least one category."
 msgstr ""
 
-#: mkt/webapps/models.py:1410
+#: mkt/webapps/models.py:1421
 msgid "You must set up content ratings."
 msgstr ""
 
-#: mkt/webapps/models.py:1412
+#: mkt/webapps/models.py:1423
 msgid "You must set up a payment account."
 msgstr ""
 
-#: mkt/webapps/models.py:1437
+#: mkt/webapps/models.py:1448
 msgid "This app's submission process has not been fully completed."
 msgstr ""
 
-#: mkt/webapps/models.py:1444
+#: mkt/webapps/models.py:1455
 msgid "This app needs to get a content rating."
 msgstr ""
 
-#: mkt/webapps/models.py:1450
+#: mkt/webapps/models.py:1461
 msgid "This app needs a payment account set up."
 msgstr ""
 
 #. L10n: An app is awaiting approval for a particular region.
-#: mkt/webapps/models.py:2709
+#: mkt/webapps/models.py:2722
 msgid "awaiting approval"
 msgstr ""
 
 #. L10n: An app is rejected for a particular region.
-#: mkt/webapps/models.py:2711
+#: mkt/webapps/models.py:2724
 msgid "rejected"
 msgstr ""
 
 #. L10n: An app requires additional review for a particular region.
-#: mkt/webapps/models.py:2713
+#: mkt/webapps/models.py:2726
 msgid "requires additional review"
 msgstr ""
 
-#: mkt/webapps/models.py:2764
+#: mkt/webapps/models.py:2777
 msgid "{region} approval status"
 msgstr ""
 
-#: mkt/webapps/models.py:2773
+#: mkt/webapps/models.py:2786
 msgid "{region} nomination date"
 msgstr ""
 
