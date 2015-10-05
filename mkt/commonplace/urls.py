@@ -46,6 +46,10 @@ urlpatterns = patterns(
         name='commonplace.fireplace'),
     url('^fxa-authorize$', views.fxa_authorize,
         name='commonplace.fxa_authorize'),
+    url('^addons/', views.commonplace, {'repo': 'fireplace'},
+        name='addon-listing'),
+    url('^addon/%s/$' % mkt.ADDON_SLUG, views.commonplace,
+        {'repo': 'fireplace'}, name='addon-detail'),
     (r'^app/%s/' % mkt.APP_SLUG, include(fireplace_app_patterns)),
     (r'^website/(?P<pk>\d+)', include(fireplace_website_patterns)),
     url(r'^iframe-install.html/?$', views.iframe_install,
@@ -95,6 +99,8 @@ if settings.DEBUG:
     # More Fireplace stuff, only for local dev:
     urlpatterns += patterns(
         '',
+        fireplace_route('addon/.*'),
+        fireplace_route('addons'),
         fireplace_route('category/.*'),
         fireplace_route('categories'),
         fireplace_route('collection/.*'),

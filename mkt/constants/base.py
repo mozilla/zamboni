@@ -219,6 +219,7 @@ EDITOR_VIEWING_INTERVAL = 8  # How often we ping for "who's watching?"
 
 # For use in urls.
 ADDON_UUID = r'(?P<uuid>[\w]{8}-[\w]{4}-[\w]{4}-[\w]{4}-[\w]{12})'
+ADDON_SLUG = r"""(?P<addon_slug>[^/<>"']+)"""
 APP_SLUG = r"""(?P<app_slug>[^/<>"']+)"""
 
 # Reviewer Incentive Scores.
