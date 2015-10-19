@@ -207,8 +207,8 @@ class TestExtensionUpload(UploadCreationMixin, UploadTest):
         with mock.patch(
                 'mkt.extensions.models.private_storage') as storage_mock:
             storage_mock.exists.return_value = True
-            with self.assertRaises(RuntimeError):
-                version.handle_file_upload_operations(upload)
+            version.handle_file_upload_operations(upload)
+            eq_(storage_mock.get_available_name.call_count, 1)
 
 
 class TestExtensionAndExtensionVersionDeletion(TestCase):

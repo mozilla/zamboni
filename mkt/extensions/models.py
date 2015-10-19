@@ -483,19 +483,18 @@ class ExtensionVersion(ModelBase):
 
         Return the file size."""
         upload.path = smart_path(nfd_str(upload.path))
+        destination = self.file_path
 
         if private_storage.exists(self.file_path):
-            # The filename should not exist. If it does, it means we are trying
-            # to re-upload the same version. This should have been caught
-            # before, so just raise an exception.
-            raise RuntimeError(
-                'Trying to upload a file to a destination that already exists:'
-                ' %s' % self.file_path)
+            destination = private_storage.get_available_name(self.file_path)
+
+        if private_storage.exists(self.file_path):
+            raise RuntimeError('Unable to generate unique file name.')
 
         # Copy file from fileupload. This uses private_storage for now as the
         # unreviewed, unsigned filename is private.
         copy_stored_file(
-            upload.path, self.file_path,
+            upload.path, destination,
             src_storage=private_storage, dst_storage=private_storage)
 
         return private_storage.size(self.file_path)
