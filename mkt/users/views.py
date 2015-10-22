@@ -5,10 +5,15 @@ from django.utils.http import is_safe_url
 
 import commonware.log
 from django_browserid import BrowserIDBackend, get_audience
+from rest_framework.generics import RetrieveAPIView
+from rest_framework.permissions import AllowAny
+from rest_framework.response import Response
 from tower import ugettext as _
 
 import mkt
 from lib.metrics import record_action
+from mkt.api.authentication import (RestAnonymousAuthentication,
+                                    RestOAuthAuthentication)
 from mkt.site.decorators import json_view, login_required
 from mkt.site.utils import escape_all, log_cef
 
@@ -148,3 +153,21 @@ def logout(request):
     # Fire logged out signal.
     logged_out.send(None, request=request, response=response)
     return response
+
+
+class UserSessionView(RetrieveAPIView):
+    """
+    Check if request has a cookie-based user session active.
+    No CORS for possible security reasons.
+    """
+    authentication_classes = [RestOAuthAuthentication,
+                              RestAnonymousAuthentication]
+    permission_classes = (AllowAny,)
+
+    def retrieve(self, request, *args, **kwargs):
+        data = {}
+        if request.user.is_authenticated():
+            data['has_session'] = True
+        else:
+            data['has_session'] = False
+        return Response(data)

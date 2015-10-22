@@ -9,6 +9,7 @@ from nose.tools import eq_, ok_
 from pyquery import PyQuery as pq
 from waffle import helpers  # NOQA
 
+from mkt.api.tests.test_oauth import RestOAuth
 from mkt.site.fixtures import fixture
 from mkt.site.tests import TestCase
 from mkt.users.models import UserProfile
@@ -110,3 +111,26 @@ class TestLogout(TestCase):
         res = self.client.get(reverse('users.logout'))
         ok_('has_logged_in' in res.cookies)
         eq_(res.cookies['has_logged_in'].value, '1')
+
+
+class TestUserSessionView(RestOAuth):
+    fixtures = fixture('user_2519',)
+
+    def setUp(self):
+        super(TestUserSessionView, self).setUp()
+        self.user = UserProfile.objects.get(pk=2519)
+        self.url = reverse('api-v2:user-session')
+
+    def test_no_cors(self):
+        response = self.anon.get(self.url)
+        assert not 'Access-Control-Allow-Origin' in response
+
+    def test_no_session(self):
+        response = self.anon.get(self.url)
+        eq_(response.status_code, 200)
+        eq_(response.json['has_session'], False)
+
+    def test_session(self):
+        response = self.client.get(self.url)
+        eq_(response.status_code, 200)
+        eq_(response.json['has_session'], True)

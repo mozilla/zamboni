@@ -20,6 +20,7 @@ from mkt.search.views import (MultiSearchView, NonPublicSearchView,
                               RocketbarViewV2)
 from mkt.websites.views import (WebsiteMetadataScraperView, WebsiteSearchView,
                                 WebsiteView, WebsiteSubmissionViewSet)
+from mkt.users.views import UserSessionView
 
 
 feed = SimpleRouter()
@@ -124,4 +125,6 @@ urlpatterns = patterns(
         name='website-submissions'),
     url(r'^multi-search/', MultiSearchView.as_view(),
         name='multi-search-api'),
+    url(r'^user/session/', UserSessionView.as_view(),
+        name='user-session'),
 ) + v1_urls
