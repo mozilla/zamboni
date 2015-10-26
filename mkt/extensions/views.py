@@ -186,7 +186,8 @@ class ReviewerExtensionViewSet(CORSMixin, SlugOrIdMixin, MarketplaceView,
         'post': GroupPermission('ContentTools', 'AddonReview'),
         'get': GroupPermission('ContentTools', 'AddonReview'),
     }),)
-    queryset = Extension.objects.without_deleted().pending()
+    queryset = (Extension.objects.without_deleted().pending()
+                         .order_by('latest_version__created'))
     serializer_class = ExtensionSerializer
 
     @list_route(queryset=Extension.objects.without_deleted().public()
