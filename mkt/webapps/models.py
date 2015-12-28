@@ -221,7 +221,6 @@ class Preview(ModelBase):
     addon = models.ForeignKey('Webapp', related_name='previews')
     filetype = models.CharField(max_length=25)
     caption = TranslatedField()
-
     position = models.IntegerField(default=0)
     sizes = JSONField(max_length=25)
 
