@@ -252,7 +252,6 @@ class Migration(migrations.Migration):
                 ('created', models.DateTimeField(auto_now_add=True)),
                 ('modified', models.DateTimeField(auto_now=True)),
                 ('filetype', models.CharField(max_length=25)),
-                ('thumbtype', models.CharField(max_length=25)),
                 ('position', models.IntegerField(default=0)),
                 ('sizes', django_extensions.db.fields.json.JSONField(max_length=25)),
             ],
