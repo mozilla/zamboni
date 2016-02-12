@@ -617,7 +617,7 @@ class TestStatus(mkt.site.tests.TestCase):
     def setUp(self):
         self.webapp = Webapp.objects.get(id=337141)
         self.file = self.webapp.versions.latest().all_files[0]
-        self.file.update(status=mkt.STATUS_DISABLED)
+        self.file.update(status=mkt.STATUS_REJECTED)
         self.status_url = self.webapp.get_dev_url('versions')
         self.login('steamcube@mozilla.com')
 
@@ -1385,7 +1385,7 @@ class TestContentRatings(mkt.site.tests.TestCase):
         self.assertSetEqual([name.text for name in doc('.name')],
                             [body.name for body in ratings])
         self.assertSetEqual([name.text.strip() for name in doc('.descriptor')],
-                            ['Sexo'])
+                            ['Language', 'Sexo'])
         self.assertSetEqual(
             [name.text.strip() for name in doc('.interactive')],
             ['Users Interact'])
@@ -1465,7 +1465,7 @@ class TestContentRatingsV2(mkt.site.tests.TestCase):
     def test_existing_cert_form(self):
         response = content_ratings_edit(self.req, app_slug=self.app.app_slug)
         doc = pq(response.content)
-        # V1 fields are not present, V1 is (and empty).
+        # V1 fields are not present, V2 field is (and empty).
         ok_(not doc('#id_submission_id'))
         ok_(not doc('#id_security_code'))
         ok_(doc('#id_cert_id'))
@@ -1475,7 +1475,9 @@ class TestContentRatingsV2(mkt.site.tests.TestCase):
         self.app.set_iarc_certificate(cert_id)
         response = content_ratings_edit(self.req, app_slug=self.app.app_slug)
         doc = pq(response.content)
-        eq_(doc('#id_cert_id').attr('value'), cert_id)
+        # Still empty, we don't want to prefill that form since re-submit it
+        # with the same cert is useless.
+        ok_(not doc('#id_cert_id').attr('value'))
 
     def test_existing_cert_form_submit_error(self):
         self.req.method = 'POST'

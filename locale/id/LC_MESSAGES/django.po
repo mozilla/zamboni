@@ -7,9 +7,9 @@ msgid ""
 msgstr ""
 "Project-Id-Version: addons\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2016-02-03 15:04-0800\n"
-"PO-Revision-Date: 2016-02-05 07:20+0000\n"
-"Last-Translator: Timothy Aditya Sutantyo <timisutantyo@gmail.com>\n"
+"POT-Creation-Date: 2016-02-09 14:59-0800\n"
+"PO-Revision-Date: 2016-02-12 03:31+0000\n"
+"Last-Translator: Artanto Ishaam <artanto.ishaam@gmail.com>\n"
 "Language-Team: Bahasa Indonesia <id@li.org>\n"
 "Language: id\n"
 "MIME-Version: 1.0\n"
@@ -22,28 +22,28 @@ msgstr ""
 #: mkt/abuse/forms.py:70
 #, python-format
 msgid "Abuse reports needing investigation: %s"
-msgstr ""
+msgstr "Investigasi laporan penyalahgunaan: %s"
 
 #: mkt/abuse/forms.py:78 mkt/abuse/forms.py:92 mkt/ratings/forms.py:67
 msgid "Skip for now"
-msgstr ""
+msgstr "Lewatkan sekarang"
 
 #: mkt/abuse/forms.py:79 mkt/abuse/forms.py:93
 msgid "Mark all reports Read"
-msgstr ""
+msgstr "Tandai semua laporan Telah Dibaca"
 
 #: mkt/abuse/forms.py:80
 msgid "Flag for re-review"
-msgstr ""
+msgstr "Tandai untuk tinjau kembali"
 
 #: mkt/api/fields.py:22
 #, python-format
 msgid "Select a valid choice. %(value)s is not one of the available choices."
-msgstr ""
+msgstr "Pilih pilihan yang valid. %(value)s tidak ada dalam pilihan tersedia."
 
 #: mkt/api/fields.py:83
 msgid "The field must have a length of at least {num} characters."
-msgstr ""
+msgstr "Bidang harus memiliki panjang minimal {num} karakter."
 
 #: mkt/api/fields.py:85
 msgid "The language code {lang_code} is invalid."
@@ -52,7 +52,7 @@ msgstr "Kode bahasa {lang_code} tidak valid."
 #: mkt/api/fields.py:287
 #, python-format
 msgid "Invalid pk or slug \"%s\" - object does not exist"
-msgstr ""
+msgstr "Pk atau slug \"%s\" tidak valid - obyek tidak ada"
 
 #: mkt/api/forms.py:110 mkt/reviewers/forms.py:207
 msgid "Unknown"
@@ -72,59 +72,60 @@ msgstr "Tidak"
 
 #: mkt/api/serializers.py:67
 msgid "Form could not be submitted."
-msgstr ""
+msgstr "Formulir tidak dapat dikirim."
 
 #: mkt/comm/forms.py:28
 msgid "Note body is empty."
-msgstr ""
+msgstr "Badan catatan kosong."
 
 #: mkt/comm/forms.py:32
 msgid "Invalid note type."
-msgstr ""
+msgstr "Tipe catatan tidak valid."
 
 #: mkt/comm/forms.py:47
 #, python-format
 msgid "Version %s does not exist"
-msgstr ""
+msgstr "Versi %s tidak ada"
 
 #: mkt/comm/forms.py:51
 msgid "Attachment:"
-msgstr ""
+msgstr "Lampiran:"
 
 #: mkt/comm/forms.py:52 mkt/submit/forms.py:280
 msgid "Description:"
-msgstr ""
+msgstr "Deskripsi:"
 
 #: mkt/comm/forms.py:63
 #, python-format
 msgid "Attachment exceeds maximum size of %s."
-msgstr ""
+msgstr "Lampiran mencapai ukuran maksimum %s."
 
 #: mkt/comm/serializers.py:53
 msgid "Mozilla"
-msgstr ""
+msgstr "Mozilla"
 
 #: mkt/commonplace/templates/commonplace/includes/open_graph.html:10
 msgid ""
 "The Firefox Marketplace is the official source of apps for the Web Platform."
 msgstr ""
+"Firefox Marketplace merupakan sumber resmi dari aplikasi untuk Platform Web."
 
 #: mkt/constants/applications.py:6
 #: mkt/ecosystem/templates/ecosystem/partners.html:104 mkt/search/forms.py:45
 msgid "Desktop"
-msgstr ""
+msgstr "Desktop"
 
 #: mkt/constants/applications.py:13 mkt/constants/platforms.py:8
 #: mkt/constants/platforms.py:32 mkt/constants/tests/test_platforms.py:16
 #: mkt/constants/tests/test_platforms.py:33
 msgid "Firefox Mobile"
-msgstr ""
+msgstr "Firefox Mobile"
 
 #: mkt/constants/applications.py:20 mkt/constants/platforms.py:9
 #: mkt/constants/platforms.py:33 mkt/constants/tests/test_platforms.py:17
 #: mkt/constants/tests/test_platforms.py:34
 msgid "Firefox Tablet"
-msgstr ""
+msgstr "Firefox Tablet"
 
 #: mkt/constants/applications.py:27 mkt/constants/platforms.py:6
 #: mkt/constants/platforms.py:18 mkt/constants/tests/test_platforms.py:14
@@ -133,11 +134,11 @@ msgstr ""
 #: mkt/ecosystem/templates/ecosystem/partners.html:91 mkt/search/forms.py:47
 #: mkt/search/forms.py:55
 msgid "Firefox OS"
-msgstr ""
+msgstr "Firefox OS"
 
 #: mkt/constants/applications.py:34 mkt/search/forms.py:48
 msgid "Firefox OS TV"
-msgstr ""
+msgstr "Firefox OS TV"
 
 #: mkt/constants/apps.py:9
 msgid "User"
@@ -1178,33 +1179,33 @@ msgstr "Dilarang dari Marketplace"
 #: mkt/constants/base.py:31
 #: mkt/reviewers/templates/reviewers/moderatelog_detail.html:33
 msgid "Deleted"
-msgstr ""
+msgstr "Dihapus"
 
 #: mkt/constants/base.py:32 mkt/constants/comm.py:47
 #: mkt/reviewers/helpers.py:190 mkt/site/log.py:176
 msgid "Rejected"
-msgstr ""
+msgstr "Ditolak"
 
 #: mkt/constants/base.py:35 mkt/constants/comm.py:53 mkt/site/log.py:375
 msgid "Approved but private"
-msgstr ""
+msgstr "Disetujui namun rahasia"
 
 #: mkt/constants/base.py:36
 msgid "Blocked"
-msgstr ""
+msgstr "Diblok"
 
 #: mkt/constants/base.py:37
 msgid "Unlisted"
-msgstr ""
+msgstr "Tidak terdaftar"
 
 #: mkt/constants/base.py:43
 msgid "Obsolete"
-msgstr ""
+msgstr "Usang"
 
 #: mkt/constants/base.py:44 mkt/constants/comm.py:46
 #: mkt/constants/payments.py:66 mkt/site/log.py:155
 msgid "Approved"
-msgstr ""
+msgstr "Disetujui"
 
 # <option> text in a <select> for Author role in an add-on.
 #: mkt/constants/base.py:145
@@ -1234,23 +1235,23 @@ msgstr "Bebas"
 
 #: mkt/constants/base.py:174 mkt/search/forms.py:37
 msgid "Premium"
-msgstr ""
+msgstr "Premium"
 
 #: mkt/constants/base.py:175
 msgid "Premium with in-app payments"
-msgstr ""
+msgstr "Premium dengan pembayaran in-app"
 
 #: mkt/constants/base.py:176
 msgid "Free with in-app payments"
-msgstr ""
+msgstr "Gratis dengan pembayaran in-app"
 
 #: mkt/constants/base.py:177
 msgid "I'll use my own system for in-app payments"
-msgstr ""
+msgstr "Saya akan menggunakan sistem sendiri untuk pembayaran in-app"
 
 #: mkt/constants/base.py:241
 msgid "Manual Reviewer Points"
-msgstr ""
+msgstr "Poin Peninjau Manual"
 
 #: mkt/constants/base.py:242
 msgid "Web App Review"
@@ -1258,31 +1259,31 @@ msgstr "Ulasan Aplikasi Web"
 
 #: mkt/constants/base.py:243
 msgid "Packaged App Review"
-msgstr ""
+msgstr "Tinjauan Paket Aplikasi"
 
 #: mkt/constants/base.py:244
 msgid "Privileged App Review"
-msgstr ""
+msgstr "Tinjauan Aplikasi Istimewa"
 
 #: mkt/constants/base.py:245
 msgid "Web App Re-review"
-msgstr ""
+msgstr "Tinjauan ulang Aplikasi Web"
 
 #: mkt/constants/base.py:246
 msgid "Updated Packaged App Review"
-msgstr ""
+msgstr "Tinjauan Paket Aplikasi Terbarukan"
 
 #: mkt/constants/base.py:247
 msgid "Updated Privileged App Review"
-msgstr ""
+msgstr "Tinjauan Paket Aplikasi Terbarukan"
 
 #: mkt/constants/base.py:248
 msgid "Moderated App Review"
-msgstr ""
+msgstr "Tinjauan Aplikasi Termoderasi"
 
 #: mkt/constants/base.py:249
 msgid "App Review Moderation Reverted"
-msgstr ""
+msgstr "Moderasi Tinjauan Aplikasi Dikembalikan"
 
 #: mkt/constants/base.py:250
 msgid "Tarako App Review"
@@ -1298,39 +1299,39 @@ msgstr ""
 
 #: mkt/constants/base.py:286
 msgid "Level 1"
-msgstr ""
+msgstr "Tingkat 1"
 
 #: mkt/constants/base.py:287
 msgid "Level 2"
-msgstr ""
+msgstr "Tingkat 2"
 
 #: mkt/constants/base.py:288
 msgid "Level 3"
-msgstr ""
+msgstr "Tingkat 3"
 
 #: mkt/constants/base.py:289
 msgid "Level 4"
-msgstr ""
+msgstr "Tingkat 4"
 
 #: mkt/constants/base.py:290
 msgid "Level 5"
-msgstr ""
+msgstr "Tingkat 5"
 
 #: mkt/constants/base.py:291
 msgid "Level 6"
-msgstr ""
+msgstr "Tingkat 6"
 
 #: mkt/constants/base.py:292
 msgid "Level 7"
-msgstr ""
+msgstr "Tingkat 7"
 
 #: mkt/constants/base.py:293
 msgid "Level 8"
-msgstr ""
+msgstr "Tingkat 8"
 
 #: mkt/constants/base.py:294
 msgid "Level 9"
-msgstr ""
+msgstr "Tingkat 9"
 
 #: mkt/constants/categories.py:5
 msgid "Books & Comics"
@@ -2251,7 +2252,7 @@ msgstr "Затвердити"
 #: mkt/constants/submit.py:7
 #: mkt/reviewers/templates/reviewers/includes/details.html:5
 #: mkt/reviewers/templates/reviewers/includes/mobile_details.html:39
-#: mkt/webapps/models.py:1433
+#: mkt/webapps/models.py:1430
 msgid "Details"
 msgstr "Detail"
 
@@ -2342,7 +2343,7 @@ msgid ""
 "An app already exists on this domain; only one app per domain is allowed."
 msgstr ""
 
-#: mkt/developers/forms.py:328 mkt/webapps/models.py:1342
+#: mkt/developers/forms.py:328 mkt/webapps/models.py:1339
 msgid "You must upload at least one screenshot or video."
 msgstr ""
 
@@ -2356,110 +2357,100 @@ msgstr ""
 msgid "Error extracting manifest from zip file."
 msgstr ""
 
-#: mkt/developers/forms.py:462
-msgid "Hosted URL:"
-msgstr ""
-
 #: mkt/developers/forms.py:463
-msgid ""
-"A URL to where your app is hosted on the web, if it exists. This allows "
-"users to try out your app before installing it."
-msgstr ""
-
-#: mkt/developers/forms.py:468
 msgid "Provide a detailed description of your app"
 msgstr ""
 
-#: mkt/developers/forms.py:469
+#: mkt/developers/forms.py:464
 msgid "This description will appear on the details page."
 msgstr ""
 
-#: mkt/developers/forms.py:472 mkt/submit/forms.py:288
+#: mkt/developers/forms.py:467 mkt/submit/forms.py:288
 msgid "Search Keywords:"
 msgstr ""
 
-#: mkt/developers/forms.py:474
-#: mkt/developers/templates/developers/apps/edit/basic.html:148
+#: mkt/developers/forms.py:469
+#: mkt/developers/templates/developers/apps/edit/basic.html:131
 #: mkt/submit/forms.py:290
 msgid ""
 "The search keywords are used to return search results in the Firefox "
 "Marketplace. Be sure to include a keywords that accurately reflect your app."
 msgstr ""
 
-#: mkt/developers/forms.py:531 mkt/submit/forms.py:368
+#: mkt/developers/forms.py:526 mkt/submit/forms.py:368
 msgid "This slug is already in use. Please choose another."
 msgstr ""
 
-#: mkt/developers/forms.py:534 mkt/submit/forms.py:372
+#: mkt/developers/forms.py:529 mkt/submit/forms.py:372
 #, python-format
 msgid "The slug cannot be \"%s\". Please choose another."
 msgstr ""
 
-#: mkt/developers/forms.py:562
+#: mkt/developers/forms.py:557
 msgid "Manifest URL changed from {before_url} to {after_url}"
 msgstr ""
 
-#: mkt/developers/forms.py:599
+#: mkt/developers/forms.py:594
 msgid "Please specify your app's Privacy Policy"
 msgstr ""
 
-#: mkt/developers/forms.py:620
+#: mkt/developers/forms.py:615
 #, python-format
 msgid ""
 "Before changing your default locale you must have a name and description in "
 "that locale. You are missing %s."
 msgstr ""
 
-#: mkt/developers/forms.py:679 mkt/submit/templates/submit/details.html:128
+#: mkt/developers/forms.py:674 mkt/submit/templates/submit/details.html:128
 msgid "You must provide either a website, an email, or both."
 msgstr ""
 
-#: mkt/developers/forms.py:704
+#: mkt/developers/forms.py:699
 msgid "Your comments"
 msgstr "Komentar anda"
 
-#: mkt/developers/forms.py:731
+#: mkt/developers/forms.py:726
 msgid ""
 "<b>Published</b>: Visible to everyone in the Marketplace and included in "
 "search results and listing pages."
 msgstr ""
 
-#: mkt/developers/forms.py:735
+#: mkt/developers/forms.py:730
 msgid ""
 "<b>Unlisted</b>: Visible to only people with the URL and does not appear in "
 "search results and listing pages."
 msgstr ""
 
-#: mkt/developers/forms.py:751
+#: mkt/developers/forms.py:746
 msgid "App Visibility:"
 msgstr ""
 
-#: mkt/developers/forms.py:753
+#: mkt/developers/forms.py:748
 msgid "<b>Limit to my team</b>: Visible to only Team Members."
 msgstr ""
 
-#: mkt/developers/forms.py:802
+#: mkt/developers/forms.py:797
 msgid "Choose the regions your app will be listed in:"
 msgstr ""
 
-#: mkt/developers/forms.py:804 mkt/developers/forms.py:859
+#: mkt/developers/forms.py:799 mkt/developers/forms.py:854
 msgid "You must select at least one region."
 msgstr ""
 
-#: mkt/developers/forms.py:806
+#: mkt/developers/forms.py:801
 msgid "Enable new regions"
 msgstr ""
 
-#: mkt/developers/forms.py:809
+#: mkt/developers/forms.py:804
 msgid "Make my app available in most regions"
 msgstr ""
 
-#: mkt/developers/forms.py:810
+#: mkt/developers/forms.py:805
 msgid "Choose where my app is made available"
 msgstr ""
 
-#: mkt/developers/forms.py:913
-#: mkt/developers/templates/developers/apps/edit/basic.html:195
+#: mkt/developers/forms.py:908
+#: mkt/developers/templates/developers/apps/edit/basic.html:178
 #: mkt/lookup/templates/lookup/website_edit.html:84
 #: mkt/lookup/templates/lookup/website_summary.html:48
 #: mkt/reviewers/templates/reviewers/includes/details.html:125
@@ -2469,38 +2460,38 @@ msgid "Categories"
 msgstr "Kategori"
 
 #. L10n: {0} is the number of categories.
-#: mkt/developers/forms.py:938 mkt/webapps/serializers.py:299
+#: mkt/developers/forms.py:933 mkt/webapps/serializers.py:299
 #: mkt/websites/forms.py:62
 msgid "You can have only {0} category."
 msgid_plural "You can have only {0} categories."
 msgstr[0] "Anda hanya diperbolehkan memiliki {0} kategori."
 
-#: mkt/developers/forms.py:951
+#: mkt/developers/forms.py:946
 msgid "Agree"
 msgstr "Setuju"
 
-#: mkt/developers/forms.py:968
+#: mkt/developers/forms.py:963
 msgid "Please enter a valid email address."
 msgstr "Masukkan alamat email yang sah."
 
-#: mkt/developers/forms.py:971
+#: mkt/developers/forms.py:966
 msgid "Your email address"
 msgstr "Alamat email Anda"
 
-#: mkt/developers/forms.py:974
+#: mkt/developers/forms.py:969
 msgid "Text"
 msgstr "Teks"
 
-#: mkt/developers/forms.py:978
+#: mkt/developers/forms.py:973
 msgid "You must agree to the Privacy Policy."
 msgstr "Anda harus menyetujui Kebijakan Privasi."
 
-#: mkt/developers/forms.py:979 mkt/developers/forms_payments.py:397
+#: mkt/developers/forms.py:974 mkt/developers/forms_payments.py:397
 #: mkt/developers/templates/developers/apps/edit/language.html:9
 msgid "Country"
 msgstr "Negara"
 
-#: mkt/developers/forms.py:1000
+#: mkt/developers/forms.py:995
 #: mkt/developers/templates/developers/transactions.html:41
 #: mkt/lookup/templates/lookup/transaction_summary.html:27
 #: mkt/reviewers/templates/reviewers/apps_reviewing.html:21
@@ -2511,55 +2502,55 @@ msgstr "Negara"
 msgid "App"
 msgstr "Aplikasi"
 
-#: mkt/developers/forms.py:1002
+#: mkt/developers/forms.py:997
 msgid "Transaction Type"
 msgstr ""
 
-#: mkt/developers/forms.py:1005
+#: mkt/developers/forms.py:1000
 #: mkt/developers/templates/developers/transactions.html:44
 #: mkt/lookup/templates/lookup/transaction_summary.html:20
 msgid "Transaction ID"
 msgstr ""
 
-#: mkt/developers/forms.py:1011
+#: mkt/developers/forms.py:1006
 msgid "From"
 msgstr ""
 
-#: mkt/developers/forms.py:1014
+#: mkt/developers/forms.py:1009
 msgid "To"
 msgstr ""
 
-#: mkt/developers/forms.py:1025
+#: mkt/developers/forms.py:1020
 msgid "Web site"
 msgstr "Situs web"
 
-#: mkt/developers/forms.py:1026
+#: mkt/developers/forms.py:1021
 msgid "Command line"
 msgstr ""
 
-#: mkt/developers/forms.py:1047
+#: mkt/developers/forms.py:1042
 msgid ""
 "Make this the Active version of my app as soon as it has been reviewed and "
 "approved."
 msgstr ""
 
-#: mkt/developers/forms.py:1094 mkt/developers/forms.py:1152
+#: mkt/developers/forms.py:1089 mkt/developers/forms.py:1147
 msgid ""
 "This IARC certificate is already being used for another app. Please create a"
 " new IARC Ratings Certificate."
 msgstr ""
 
-#: mkt/developers/forms.py:1114
+#: mkt/developers/forms.py:1109
 msgid ""
 "This Certificate ID is not recognized by IARC, or is already attached to an "
 "app in the Firefox Marketplace."
 msgstr ""
 
-#: mkt/developers/forms.py:1136
+#: mkt/developers/forms.py:1131
 msgid "Please enter a valid submission ID."
 msgstr ""
 
-#: mkt/developers/forms.py:1187 mkt/developers/forms.py:1199
+#: mkt/developers/forms.py:1182 mkt/developers/forms.py:1194
 msgid "Invalid submission ID or security code."
 msgstr ""
 
@@ -3429,7 +3420,7 @@ msgstr ""
 #: mkt/developers/templates/developers/apps/owner.html:58
 #: mkt/developers/templates/developers/apps/version_edit.html:67
 #: mkt/developers/templates/developers/apps/edit/admin.html:130
-#: mkt/developers/templates/developers/apps/edit/basic.html:217
+#: mkt/developers/templates/developers/apps/edit/basic.html:200
 #: mkt/developers/templates/developers/apps/edit/details.html:79
 #: mkt/developers/templates/developers/apps/edit/support.html:62
 #: mkt/developers/templates/developers/apps/edit/technical.html:94
@@ -3764,7 +3755,7 @@ msgstr ""
 #: mkt/developers/templates/developers/apps/status.html:411
 #: mkt/developers/templates/developers/apps/version_edit.html:67
 #: mkt/developers/templates/developers/apps/edit/admin.html:130
-#: mkt/developers/templates/developers/apps/edit/basic.html:217
+#: mkt/developers/templates/developers/apps/edit/basic.html:200
 #: mkt/developers/templates/developers/apps/edit/details.html:79
 #: mkt/developers/templates/developers/apps/edit/support.html:62
 #: mkt/developers/templates/developers/apps/edit/technical.html:94
@@ -3787,7 +3778,7 @@ msgstr "atau"
 #: mkt/developers/templates/developers/apps/status.html:411
 #: mkt/developers/templates/developers/apps/version_edit.html:68
 #: mkt/developers/templates/developers/apps/edit/admin.html:132
-#: mkt/developers/templates/developers/apps/edit/basic.html:219
+#: mkt/developers/templates/developers/apps/edit/basic.html:202
 #: mkt/developers/templates/developers/apps/edit/details.html:81
 #: mkt/developers/templates/developers/apps/edit/support.html:64
 #: mkt/developers/templates/developers/apps/edit/technical.html:96
@@ -3998,17 +3989,7 @@ msgid ""
 "target=\"_blank\">documentation on Updating Apps</a>."
 msgstr ""
 
-#: mkt/developers/templates/developers/apps/edit/basic.html:103
-msgid "Hosted URL"
-msgstr ""
-
-#: mkt/developers/templates/developers/apps/edit/basic.html:109
-msgid ""
-"If your app has a URL where it is hosted, you can set it for users that want"
-" to try your app before installing it."
-msgstr ""
-
-#: mkt/developers/templates/developers/apps/edit/basic.html:121
+#: mkt/developers/templates/developers/apps/edit/basic.html:104
 #: mkt/lookup/templates/lookup/website_edit.html:41
 #: mkt/lookup/templates/lookup/website_summary.html:24
 #: mkt/reviewers/templates/reviewers/includes/details.html:138
@@ -4016,7 +3997,7 @@ msgstr ""
 msgid "Description"
 msgstr "Deskripsi"
 
-#: mkt/developers/templates/developers/apps/edit/basic.html:123
+#: mkt/developers/templates/developers/apps/edit/basic.html:106
 #: mkt/submit/forms.py:281
 msgid ""
 "The app description is one of the fields used to return search results in "
@@ -4025,23 +4006,23 @@ msgid ""
 "your app."
 msgstr ""
 
-#: mkt/developers/templates/developers/apps/edit/basic.html:146
+#: mkt/developers/templates/developers/apps/edit/basic.html:129
 #: mkt/reviewers/templates/reviewers/includes/details.html:63
 #: mkt/reviewers/templates/reviewers/includes/mobile_details.html:126
 msgid "Search Keywords"
 msgstr ""
 
-#: mkt/developers/templates/developers/apps/edit/basic.html:173
+#: mkt/developers/templates/developers/apps/edit/basic.html:156
 msgid "Release Notes"
 msgstr ""
 
-#: mkt/developers/templates/developers/apps/edit/basic.html:174
+#: mkt/developers/templates/developers/apps/edit/basic.html:157
 msgid ""
 "Information about changes in the latest release, new features, known bugs, "
 "and other useful information specific to this release/version."
 msgstr ""
 
-#: mkt/developers/templates/developers/apps/edit/basic.html:196
+#: mkt/developers/templates/developers/apps/edit/basic.html:179
 msgid ""
 "Categories are the primary way users browse through apps. Choose any that "
 "fit your app's functionality for the most exposure."
@@ -4415,7 +4396,7 @@ msgstr ""
 #: mkt/developers/templates/developers/apps/ratings/ratings_summary.html:8
 #: mkt/developers/templates/developers/apps/ratings/ratings_summary.html:20
 #: mkt/developers/templates/developers/includes/addons_edit_nav.html:12
-#: mkt/webapps/models.py:1440
+#: mkt/webapps/models.py:1437
 msgid "Content Ratings"
 msgstr ""
 
@@ -5385,7 +5366,7 @@ msgstr ""
 #: mkt/lookup/templates/lookup/user_summary.html:60
 #: mkt/reviewers/templates/reviewers/queue.html:35
 #: mkt/reviewers/templates/reviewers/includes/additional_review_table.html:26
-#: mkt/webapps/models.py:1446
+#: mkt/webapps/models.py:1443
 msgid "Payments"
 msgstr ""
 
@@ -8923,39 +8904,39 @@ msgstr ""
 msgid "Listed"
 msgstr "Terdaftar"
 
-#: mkt/webapps/models.py:1333
+#: mkt/webapps/models.py:1330
 msgid "You must provide a support email or URL."
 msgstr ""
 
-#: mkt/webapps/models.py:1335
+#: mkt/webapps/models.py:1332
 msgid "You must provide an app name."
 msgstr ""
 
-#: mkt/webapps/models.py:1337
+#: mkt/webapps/models.py:1334
 msgid "You must provide at least one device type."
 msgstr ""
 
-#: mkt/webapps/models.py:1340
+#: mkt/webapps/models.py:1337
 msgid "You must provide at least one category."
 msgstr ""
 
-#: mkt/webapps/models.py:1407
+#: mkt/webapps/models.py:1404
 msgid "You must set up content ratings."
 msgstr ""
 
-#: mkt/webapps/models.py:1409
+#: mkt/webapps/models.py:1406
 msgid "You must set up a payment account."
 msgstr ""
 
-#: mkt/webapps/models.py:1434
+#: mkt/webapps/models.py:1431
 msgid "This app's submission process has not been fully completed."
 msgstr ""
 
-#: mkt/webapps/models.py:1441
+#: mkt/webapps/models.py:1438
 msgid "This app needs to get a content rating."
 msgstr ""
 
-#: mkt/webapps/models.py:1447
+#: mkt/webapps/models.py:1444
 msgid "This app needs a payment account set up."
 msgstr ""
 
